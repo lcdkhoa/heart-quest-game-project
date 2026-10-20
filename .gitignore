@@ -1,0 +1,12 @@
+# Baseline HTML gốc — chỉ để tham khảo, không commit
+/_baseline/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude Code local
+.claude/settings.local.json
+.claude/worktrees/
