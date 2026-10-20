@@ -558,6 +558,9 @@
     { "id":"D-16", "date":"2026-10-21", "decision":"**Task 4: lớp lưu trữ + progress store.** Thêm `src/storage`: interface `ProgressRepository` (`persistent`), `LocalStorageProgressRepository` (key `heart_quest_progress`, kiểm schema zod, JSON hỏng/sai schema ⇒ bỏ qua), `MemoryProgressRepository`, `createDefaultRepository()` (localStorage chặn ⇒ bộ nhớ tạm), `createProgressStore` (tự viết trên `useSyncExternalStore`, không Zustand; nghe sự kiện `storage` để đồng bộ tab khác), `ProgressProvider` + banner “Tiến độ sẽ không được lưu trên thiết bị này.”.",
       "notes":"Quy ước: hành động `reset` ⇒ `emptyProgress()` + `repo.reset()`; reducer trả cùng tham chiếu thì không lưu; lỗi `QuotaExceededError` được nuốt và `persistent` chuyển false (giữ bản trong bộ nhớ). Ghi tuần tự qua hàng đợi promise. Không lệch khỏi brief.",
       "tags":["Storage","Testing"] },
+    { "id":"D-17", "date":"2026-10-21", "decision":"**Task 5: dịch vụ âm thanh dùng chung.** Thêm `src/audio`: `engine.ts` (port WebAudio từ baseline idx:61-65, `AudioContext` tạo lười ở lần bấm đầu và `resume()` nếu bị treo, không có WebAudio ⇒ bỏ qua), `settings.ts` (key `heart_quest_audio`, mặc định nhạc tắt/hiệu ứng bật, JSON hỏng ⇒ mặc định), `AudioProvider` với `useAudio`, `useMusicScene` và `<AudioToggles />` (nút “♫ Bật/Tắt nhạc”, “🔔 Bật / 🔕 Tắt hiệu ứng”) để HUD dùng lại.",
+      "notes":"Quy ước: 4 `Sfx` chung (success/error = successTone/badTone của baseline, tap = 660 Hz 0,08 s, fanfare = successTone thêm nốt 1319 Hz, dài và to hơn); không port âm riêng của từng game (Q13). Nhạc chỉ phát khi `music` bật VÀ có ít nhất một `useMusicScene` đang mount, dừng khi tab ẩn và phát lại khi hiện. Lệch có chủ ý so với baseline: hiệu ứng không còn phụ thuộc công tắc nhạc (cờ `sfx` riêng). `loadAudioSettings/saveAudioSettings` nhận storage tùy chọn để test.",
+      "tags":["Game","Testing"] },
   ];
 
   // <</DECISIONS>>
