@@ -95,3 +95,4 @@ export const REPAIR_RIGHT =
 export const REPAIR_WRONG_ORDER =
   "Trình tự đúng bắt đầu từ tổn thương → nút tiểu cầu → mạng fibrin → cục máu đông.";
 export const REPAIR_HINT = "Đặt tiểu cầu trước, sau đó tìm tiến trình từ tổn thương đến fibrin.";
+export const REPAIR_PICK_FIRST = "Hãy chọn một trong ba loại trước khi đưa tới vết thương.";

@@ -15,6 +15,7 @@ import {
   REPAIR_INITIAL_ORDER,
   REPAIR_NEED_PLUGS,
   REPAIR_ORDER_PROMPT,
+  REPAIR_PICK_FIRST,
   REPAIR_PLUGGED,
   REPAIR_PLUGS_GOAL,
   REPAIR_PROMPT,
@@ -64,7 +65,7 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
     }
     const n = plugs + 1;
     setPlugs(n);
-    play("tap");
+    play("success");
     setFeedback(n === REPAIR_PLUGS_GOAL ? { tone: "success", text: `🩹 ${REPAIR_PLUGGED}` } : null);
   };
 
@@ -149,6 +150,10 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
             state: plugged ? "ok" : undefined,
           },
         ]}
+        keepSelection
+        onTargetWithoutPick={() => {
+          if (!solved && !plugged) setFeedback({ tone: "info", text: REPAIR_PICK_FIRST });
+        }}
         onPlace={onPlace}
       />
       <Typography color="text.secondary" sx={{ mt: 1 }}>

@@ -19,8 +19,10 @@ const dropOnWound = async (name: RegExp) => {
   await click(name);
   await click(/^Vết thương/);
 };
+// pick the platelet ONCE, then tap the wound 4 times (selection persists as in the baseline)
 const plugAll = async () => {
-  for (let i = 0; i < 4; i++) await dropOnWound(/^✨ Tiểu cầu/);
+  await click(/^✨ Tiểu cầu/);
+  for (let i = 0; i < 4; i++) await click(/^Vết thương/);
 };
 const stepTexts = () =>
   Array.from(document.querySelectorAll("ol li")).map((li) => li.textContent ?? "");
@@ -75,6 +77,19 @@ describe("RepairVesselLevel", () => {
     await check();
     await click("Tiếp tục ➜");
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 1, hints: 0 });
+  });
+
+  it("tapping the wound with nothing selected shows the baseline prompt, no error", async () => {
+    const onComplete = setup();
+    await click(/^Vết thương/);
+    expect(
+      screen.getByText("Hãy chọn một trong ba loại trước khi đưa tới vết thương."),
+    ).toBeInTheDocument();
+    await plugAll();
+    await sortOrder();
+    await check();
+    await click("Tiếp tục ➜");
+    expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 0 });
   });
 
   it("check before 4 plugs shows guidance and no error", async () => {

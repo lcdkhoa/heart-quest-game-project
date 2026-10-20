@@ -34,6 +34,10 @@ interface TapOrDragProps {
   targets: readonly TapOrDragTarget[];
   onPlace(itemId: string, targetId: string): void;
   disabled?: boolean;
+  /** Keep the picked item selected after a placement (default: false). */
+  keepSelection?: boolean;
+  /** Called when a target is tapped while no item is picked (default: no-op). */
+  onTargetWithoutPick?(targetId: string): void;
   itemsTitle?: string;
   targetsTitle?: string;
 }
@@ -164,6 +168,8 @@ export default function TapOrDrag({
   targets,
   onPlace,
   disabled = false,
+  keepSelection = false,
+  onTargetWithoutPick,
   itemsTitle,
   targetsTitle,
 }: TapOrDragProps) {
@@ -179,7 +185,7 @@ export default function TapOrDrag({
 
   const place = (itemId: string, targetId: string) => {
     if (disabled) return;
-    setPicked(null);
+    if (!keepSelection) setPicked(null);
     onPlace(itemId, targetId);
   };
 
@@ -270,6 +276,7 @@ export default function TapOrDrag({
               }}
               onTap={() => {
                 if (picked !== null) place(picked, t.id);
+                else onTargetWithoutPick?.(t.id);
               }}
             />
           ))}

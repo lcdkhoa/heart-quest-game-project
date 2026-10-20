@@ -72,4 +72,27 @@ describe("TapOrDrag", () => {
       "bad",
     );
   });
+
+  it("keepSelection keeps the item picked so it can be placed repeatedly", async () => {
+    const onPlace = vi.fn();
+    renderWithProviders(
+      <TapOrDrag items={ITEMS} targets={TARGETS} onPlace={onPlace} keepSelection />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Alpha/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Slot 1/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Slot 1/ }));
+    expect(onPlace).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("button", { name: /Alpha/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("onTargetWithoutPick fires when a target is tapped with nothing picked", async () => {
+    const onPlace = vi.fn();
+    const without = vi.fn();
+    renderWithProviders(
+      <TapOrDrag items={ITEMS} targets={TARGETS} onPlace={onPlace} onTargetWithoutPick={without} />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Slot 2/ }));
+    expect(without).toHaveBeenCalledWith("t2");
+    expect(onPlace).not.toHaveBeenCalled();
+  });
 });
