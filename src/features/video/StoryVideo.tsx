@@ -56,7 +56,7 @@ export default function StoryVideo({
       endedOnce.current = true;
       setEnded(true);
       setPercent(100);
-      playSfxRef.current("success");
+      if (mode === "first") playSfxRef.current("success");
       onEndedRef.current();
     });
 

@@ -8,7 +8,7 @@ export default async function VideoPage({ params }: { params: Promise<{ chuong: 
   if (!chapter) notFound();
   return (
     <RouteGuard route={{ kind: "video", chapter: chapter.slug }}>
-      <ChapterVideo slug={chapter.slug} />
+      <ChapterVideo key={chapter.slug} slug={chapter.slug} />
     </RouteGuard>
   );
 }

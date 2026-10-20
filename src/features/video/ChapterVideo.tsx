@@ -60,13 +60,16 @@ export default function ChapterVideo({
         </Box>
 
         <StoryVideo
+          key={chapter.slug}
           chapter={chapter}
           mode={mode}
           adapterFactory={adapterFactory}
-          onEnded={() => void dispatch({ type: "markVideoWatched", chapter: slug })}
+          onEnded={() => {
+            if (mode === "first") void dispatch({ type: "markVideoWatched", chapter: slug });
+          }}
         />
 
-        {watched && (
+        {(mode === "review" || watched) && (
           <ModernButton
             onClick={() => router.push(`/${slug}/nhiem-vu`)}
             sx={{ mt: 3, minHeight: 48, px: 3, width: { xs: "100%", sm: "auto" } }}

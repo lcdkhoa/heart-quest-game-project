@@ -16,10 +16,12 @@ async function setup(progress = withPlayer()) {
 describe("ChapterVideo", () => {
   it("after the video ends marks it watched and shows the next button", async () => {
     const { fake, repo, router } = await setup();
-    await screen.findByRole("heading", { level: 1, name: "Vương quốc Máu" }).catch(() => null);
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/Vương quốc Máu/i);
     expect(screen.queryByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ })).toBeNull();
     await screen.findByRole("button", { name: "Phát" });
-    await act(async () => fake.finish());
+    await act(async () => {
+      fake.finish();
+    });
     const next = await screen.findByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ });
     expect((await repo.load())?.chapters["vuong-quoc-mau"].videoWatchedAt).toBeTruthy();
     await userEvent.click(next);
@@ -33,5 +35,25 @@ describe("ChapterVideo", () => {
     expect(await screen.findByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ })).toBeInTheDocument();
     expect(container.querySelector("video")).toHaveAttribute("controls");
     expect(screen.queryByRole("button", { name: "Phát" })).toBeNull();
+  });
+
+  it("a cleared chapter without videoWatchedAt still shows the next button immediately", async () => {
+    const cleared = withChapter1Cleared(withPlayer());
+    const ch = cleared.chapters["vuong-quoc-mau"];
+    await setup({
+      ...cleared,
+      chapters: { ...cleared.chapters, "vuong-quoc-mau": { ...ch, videoWatchedAt: null } },
+    });
+    expect(await screen.findByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ })).toBeInTheDocument();
+  });
+
+  it("review mode does not re-mark the video watched when it ends again", async () => {
+    const { fake, repo } = await setup(withChapter1Cleared(withPlayer()));
+    await screen.findByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ });
+    const before = (await repo.load())?.chapters["vuong-quoc-mau"].videoWatchedAt;
+    await act(async () => {
+      fake.finish();
+    });
+    expect((await repo.load())?.chapters["vuong-quoc-mau"].videoWatchedAt).toBe(before);
   });
 });
