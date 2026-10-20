@@ -1,0 +1,9 @@
+_baseline
+docs/changelogs.html
+.next
+node_modules
+coverage
+package-lock.json
+*.md
+.claude
+.superpowers

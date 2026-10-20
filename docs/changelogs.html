@@ -546,6 +546,9 @@
     { "id":"D-12", "date":"2026-10-20", "decision":"**Spec Next.js được duyệt; cổng deploy và giới hạn agent.** Spec `docs/specs/2026-10-20-nextjs-migration-design.md` ĐÃ DUYỆT. Cổng test trước deploy 22/10: lint + typecheck + unit (scoring, `canAccess`, storage) + 1 e2e golden path Desktop Chrome. Chương chưa có YouTube ID thật ⇒ phát mp4. Deploy tự động Vercel từ `main` (user nối repo); mốc 22/10 dùng `*.vercel.app`, domain Cloudflare làm sau. Giai đoạn 1 được push `main` khi milestone qua cổng kiểm chứng. **Tối đa 2 sub-agent chạy cùng lúc.**",
       "notes":"Dời sau 22/10: harness parity tự động, coverage 100%, Playwright mobile, iPhone thật. Q14: link/nút trong app ⇒ `ModernDialog`; Back trình duyệt không chặn; reload/đóng tab ⇒ `beforeunload` gốc, chỉ khi giữa level.",
       "tags":["Process","Testing","Video","Ops"] },
+    { "id":"D-13", "date":"2026-10-20", "decision":"**M0 scaffold: Next.js 16.4.2 + công cụ.** Đã dựng `package.json`, TypeScript 5.9.3 (strict, `@/*`), ESLint 9.39.5 + `eslint-config-next` 16.4.2 + `eslint-config-prettier`, Prettier 3.9.10 (cấu hình sao từ Ngôi Nhà Nhỏ), Vitest 4.1.12 (2 project `unit`/`dom`), Testing Library, Playwright 1.64.1 (Desktop Chrome), MUI 9.5.0, dnd-kit, zod 4.6.7. Next: `reactStrictMode`, `images.unoptimized`, CSP `frame-src`/`frame-ancestors`. Asset baseline sao vào `public/images` và `public/media`; mascot giải mã từ data URI ở g3.",
+      "notes":"Lệch có chủ ý: bỏ `cacheComponents`/`partialPrefetching` mà create-next-app 16.4.2 tự bật ở template `--empty` (hợp đồng trang tĩnh, không cần). React 19.3.1. `vitest@^4.1` + `@vitest/coverage-v8@^4.1` làm npm ERESOLVE (lỗi arborist) nên ghim cả hai ở 4.1.12. `tsconfig` thêm `types: [node, vitest/globals]`. `.prettierignore` bỏ qua `*.md`, `.claude`, `.superpowers`.",
+      "tags":["Process","Testing","Ops"] },
   ];
 
   // <</DECISIONS>>

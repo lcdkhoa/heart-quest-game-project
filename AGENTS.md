@@ -121,5 +121,16 @@ Agent ngoài hệ sinh thái Claude có thể nhận phần thực thi, nhưng p
 
 ## 5. Lệnh
 
-Chưa có (dự án chưa có `package.json`). Mở `_baseline/index.html` trực tiếp hoặc qua một static server để xem bản gốc.
-Mục này sẽ được cập nhật sau khi scaffold Next.js — không tự đoán lệnh trước đó.
+Package manager: npm (Node 24). Bản gốc tĩnh: mở `_baseline/index.html` trực tiếp hoặc qua static server.
+
+| Lệnh | Việc |
+| --- | --- |
+| `npm run dev` | Chạy dev server Next.js |
+| `npm run build` / `npm run start` | Build / chạy bản production |
+| `npm run lint` | `eslint .` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run format` / `npm run format:check` | Prettier ghi / kiểm tra |
+| `npm run test` | Toàn bộ Vitest (project `unit` + `dom`) |
+| `npm run test:unit` | Vitest project `unit` (node, `src/**/*.test.ts`) |
+| `npm run test:dom` | Vitest project `dom` (jsdom, `src/**/*.test.tsx`) |
+| `npm run test:e2e` | Playwright (build + start rồi chạy `e2e/`) |

@@ -10,3 +10,14 @@ Thumbs.db
 # Claude Code local
 .claude/settings.local.json
 .claude/worktrees/
+
+# Build / tooling
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
