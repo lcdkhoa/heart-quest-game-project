@@ -1,5 +1,5 @@
 // Data ported verbatim from _baseline/games/game2.html (g2:31-37, 70-71).
-// Not ported (spec Q4): the ■ symbol data of level 3 and "Tình huống 2" of level 5.
+// Not ported (spec Q4): the ■ antigen round of level 3 (■ stays only as a distractor symbol) and "Tình huống 2" of level 5.
 
 export const LEVEL_NAMES = [
   "Báo động xâm nhập",
@@ -165,3 +165,84 @@ export const VACCINE_CASE = {
   explain:
     "Vaccine chuẩn bị hệ miễn dịch nhận diện tác nhân gây bệnh; mức độ bảo vệ không tuyệt đối và phụ thuộc từng vaccine, bệnh và người được tiêm.",
 } as const;
+
+// ---- Level 3 (g2:39-66) ----
+
+export type Symbol3 = "▲" | "●" | "■";
+
+/** Spoken/ARIA name of each symbol (g2:41). */
+export const SYMBOL_NAME: Record<Symbol3, string> = {
+  "▲": "TAM GIÁC",
+  "●": "HÌNH TRÒN",
+  "■": "HÌNH VUÔNG",
+};
+
+export interface AntigenRound {
+  /** Symbol on the antigen. */
+  ag: Symbol3;
+  /** Symbol on each antibody (■ only appears as a distractor, spec Q4). */
+  ab: readonly Symbol3[];
+}
+
+export const ANTIGEN_ROUNDS: readonly AntigenRound[] = [
+  { ag: "▲", ab: ["▲", "●", "■"] },
+  { ag: "●", ab: ["■", "●", "▲"] },
+];
+
+export const SPEED_SECONDS = 15;
+/** Pause between the end of round 1 and the speed round (g2:63). */
+export const ROUND_PAUSE_MS = 650;
+export const ANTIGEN_NOTE = "Quan sát ký hiệu. Chọn kháng thể phù hợp.";
+export const ANTIGEN_MATCHED = "✅ Kháng thể đã gắn thành công!";
+export const ANTIGEN_ROUND1_DONE = "✅ Ghép chính xác! Chuẩn bị vòng tốc độ.";
+export const ANTIGEN_TIMEOUT = "Hết giờ! Bạn có thể làm lại vòng tốc độ.";
+export const ANTIGEN_Q_TITLE = "🧠 Giải thích nhanh";
+export const ANTIGEN_Q = "Tại sao kháng thể chỉ nhận diện một số kháng nguyên phù hợp?";
+export const ANTIGEN_OPTIONS: readonly string[] = [
+  "Do vùng gắn của kháng thể có tính đặc hiệu.",
+  "Vì kháng thể vận chuyển oxygen.",
+  "Vì mọi kháng thể đều giống nhau.",
+];
+export const ANTIGEN_ANSWER = 0;
+export const ANTIGEN_WIN = "Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.";
+export const ANTIGEN_WRONG = "Chưa đúng. Hãy suy nghĩ về vùng gắn đặc hiệu của kháng thể.";
+
+export const antigenMismatch = (picked: Symbol3, target: Symbol3) =>
+  `Chưa khớp: ${SYMBOL_NAME[picked]} khác ${SYMBOL_NAME[target]}. Hãy chọn ký hiệu giống kháng nguyên.`;
+
+// ---- Level 4 (g2:68) ----
+
+export interface MemoryEvent {
+  id: number;
+  text: string;
+}
+
+/** Display order is deliberately scrambled; the correct order is by `id` 0..3. */
+export const MEMORY_EVENTS: readonly MemoryEvent[] = [
+  { id: 2, text: "Hình thành quần thể tế bào nhớ" },
+  { id: 0, text: "Kháng nguyên lần đầu xâm nhập" },
+  { id: 3, text: "Cùng kháng nguyên xâm nhập lần hai" },
+  { id: 1, text: "Tế bào miễn dịch đặc hiệu được hoạt hóa" },
+];
+export const MEMORY_ORDER = [0, 1, 2, 3] as const;
+export const MEMORY_CHART_LABEL =
+  "Biểu đồ mô phỏng đáp ứng miễn dịch lần đầu chậm và thấp, lần hai nhanh và mạnh";
+export const MEMORY_CHART_NOTE = "Đây là đồ thị định tính, không thể hiện trị số đo thực tế.";
+export const MEMORY_STEP_TITLE = "1. Sắp xếp chuỗi sự kiện";
+export const MEMORY_EMPTY = "Chạm từng sự kiện theo thứ tự...";
+export const MEMORY_UNDO = "↶ Bỏ bước cuối";
+export const MEMORY_RESET = "↻ Làm lại";
+export const MEMORY_WRONG_ORDER =
+  "Thứ tự chưa hợp lý. Hãy bắt đầu từ lần đầu gặp kháng nguyên và chỉ sau đó mới có tế bào nhớ.";
+export const MEMORY_Q_TITLE = "2. Giải thích đồ thị";
+export const MEMORY_Q = "Yếu tố chính làm đáp ứng lần hai thường nhanh và mạnh hơn là gì?";
+export const MEMORY_OPTIONS: readonly string[] = [
+  "Cơ thể đã có tế bào nhớ đặc hiệu với kháng nguyên đó.",
+  "Hồng cầu sản xuất kháng thể nhiều gấp đôi.",
+  "Mọi vi khuẩn trong lần thứ hai đều yếu đi.",
+];
+export const MEMORY_ANSWER = 0;
+export const MEMORY_WIN =
+  "Tế bào nhớ đặc hiệu giúp đáp ứng miễn dịch thứ cấp thường nhanh và hiệu quả hơn.";
+export const MEMORY_WRONG =
+  "Hồng cầu không sản xuất kháng thể. Sự khác biệt gắn với trí nhớ miễn dịch đặc hiệu.";
