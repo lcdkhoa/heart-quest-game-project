@@ -1,0 +1,151 @@
+"use client";
+
+import { Box, Typography } from "@mui/material";
+import { useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { certFonts } from "@/app/fonts";
+import ModernButton from "@/components/ModernButton";
+import PageContainer from "@/components/PageContainer";
+import { useSnackbar } from "@/contexts/SnackbarContext";
+import { PageHeading } from "@/features/shell/RouteGuard";
+import { useProgress } from "@/storage/ProgressProvider";
+import { CSV_FILENAME, toCsv } from "./csv";
+import { certificateData, resultRows } from "./data";
+import { buildCertificatePdf, downloadBlob } from "./download";
+import { CERT_COPY } from "./draw";
+import { PDF_FILENAME } from "./pdf";
+
+const PDF_ERROR = "Không thể tạo PDF trên trình duyệt này. Bạn có thể bấm In và chọn Lưu thành PDF.";
+
+/** Shrinks the name step by step until it fits its box (the cqw font size handles the common case). */
+function useFitName(ref: RefObject<HTMLElement | null>, name: string) {
+  const fit = () => {
+    const el = ref.current;
+    if (!el) return;
+    let scale = 1;
+    el.style.setProperty("--cert-name-scale", "1");
+    while (el.scrollWidth > el.clientWidth && scale > 0.3) {
+      scale -= 0.03;
+      el.style.setProperty("--cert-name-scale", scale.toFixed(2));
+    }
+  };
+  useLayoutEffect(fit, [name]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (typeof document === "undefined" || !document.fonts) return;
+    let alive = true;
+    void document.fonts.ready.then(() => {
+      if (alive) fit();
+    });
+    return () => {
+      alive = false;
+    };
+  }, [name]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+export default function CertificateView() {
+  const router = useRouter();
+  const state = useProgress();
+  const snackbar = useSnackbar();
+  const nameRef = useRef<HTMLDivElement>(null);
+  const progress = state.status === "ready" ? state.progress : null;
+  const data = progress ? certificateData(progress) : null;
+  useFitName(nameRef, data?.name ?? "");
+
+  if (!progress || !data) return null;
+
+  const downloadPdf = async () => {
+    try {
+      const blob = await buildCertificatePdf(data, {
+        title: certFonts.title.style.fontFamily,
+        body: certFonts.body.style.fontFamily,
+      });
+      downloadBlob(blob, PDF_FILENAME);
+    } catch {
+      snackbar.error(PDF_ERROR);
+    }
+  };
+
+  const downloadCsv = () => {
+    const csv = `﻿${toCsv(resultRows(progress))}`;
+    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), CSV_FILENAME);
+  };
+
+  const dateLine = CERT_COPY.dateLine(data.completedDate);
+
+  return (
+    <PageContainer tier="reading">
+      <Box sx={{ textAlign: "center" }}>
+        <Typography
+          variant="overline"
+          sx={{ color: "var(--lh-blood-red)", fontWeight: 700, letterSpacing: "0.08em" }}
+        >
+          KHO BÁU ĐÃ ĐƯỢC MỞ
+        </Typography>
+        <PageHeading sx={{ fontSize: { xs: "1.5rem", sm: "2.25rem" } }}>
+          GIẤY CHỨNG NHẬN{" "}
+          <Box component="span" sx={{ color: "var(--lh-relic-gold)" }}>
+            NHÀ THÁM HIỂM
+          </Box>
+        </PageHeading>
+      </Box>
+
+      <div className="cert-sheet" id="certificate">
+        <div className="cert-inner">
+          <div>
+            <div className="cert-kicker">{CERT_COPY.kicker}</div>
+            <div className="cert-title">{CERT_COPY.title}</div>
+            <div className="cert-award">{CERT_COPY.award}</div>
+          </div>
+          <div style={{ width: "100%" }}>
+            <p className="cert-granted">{CERT_COPY.grantedTo}</p>
+            <div className="cert-name" ref={nameRef}>
+              {data.name}
+            </div>
+            <div className="cert-class">{data.classLabel}</div>
+          </div>
+          <p className="cert-text">
+            {CERT_COPY.body[0]}
+            <br />
+            {CERT_COPY.body[1]}
+          </p>
+          <div className="cert-badges" aria-hidden>
+            💎 🛡️ 💖
+          </div>
+          <div>
+            <div className="cert-rank">{data.rank}</div>
+            <div className="cert-score">{CERT_COPY.points(data.total)}</div>
+          </div>
+          <div className="cert-foot">
+            <div>
+              {dateLine && <div>{dateLine}</div>}
+              <div>{CERT_COPY.regions}</div>
+            </div>
+            <div>{CERT_COPY.signature}</div>
+          </div>
+        </div>
+      </div>
+
+      <Box sx={{ display: "flex", gap: 1.5, justifyContent: "center", flexWrap: "wrap", my: 2.5 }}>
+        <ModernButton onClick={() => void downloadPdf()} sx={{ minHeight: 44 }}>
+          📥 TẢI GIẤY CHỨNG NHẬN PDF
+        </ModernButton>
+        <ModernButton buttonVariant="secondary" onClick={() => window.print()} sx={{ minHeight: 44 }}>
+          🖨️ IN A4 NGANG
+        </ModernButton>
+        <ModernButton
+          buttonVariant="secondary"
+          onClick={() => router.push("/ban-do")}
+          sx={{ minHeight: 44 }}
+        >
+          🗺️ XEM BẢN ĐỒ
+        </ModernButton>
+        <ModernButton buttonVariant="ghost" onClick={downloadCsv} sx={{ minHeight: 44 }}>
+          📊 Xuất kết quả CSV
+        </ModernButton>
+      </Box>
+      <Typography sx={{ textAlign: "center", color: "text.secondary", fontSize: 13 }}>
+        Giấy chứng nhận được tạo ngay trên thiết bị. Tên và kết quả chưa được gửi lên máy chủ.
+      </Typography>
+    </PageContainer>
+  );
+}

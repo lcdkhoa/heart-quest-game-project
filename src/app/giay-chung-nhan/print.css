@@ -1,0 +1,78 @@
+/* Parchment certificate (HTML view). Scales with its own width so it matches the 1684x1190 canvas. */
+.cert-sheet {
+  --cert-ink: #4a2f1a;
+  --cert-ink-soft: #7a5535;
+  --cert-wax: #b3202a;
+  --cert-border: #c69b54;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 970px;
+  aspect-ratio: 297 / 210;
+  margin: 16px auto;
+  padding: 1.6cqw;
+  background: radial-gradient(circle at center, #fbf1d6 0%, #f2dfae 70%, #e3c98a 100%);
+  color: var(--cert-ink);
+  border: 5px solid var(--cert-border);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+  font-family: var(--font-cert-body), Georgia, serif;
+}
+
+.cert-inner {
+  position: relative;
+  height: 100%;
+  border: 3px double var(--cert-ink);
+  padding: 3.4cqw 5cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.cert-kicker { color: var(--cert-wax); font-size: 1.7cqw; font-weight: 600; letter-spacing: 0.08em; }
+.cert-title { font-family: var(--font-cert-title), Georgia, serif; font-weight: 700; font-size: 5cqw; line-height: 1.1; margin: 0.4cqw 0; }
+.cert-award { color: var(--cert-ink-soft); font-size: 2.1cqw; font-weight: 600; }
+.cert-granted { color: var(--cert-ink-soft); font-size: 1.8cqw; margin: 0; }
+.cert-name {
+  --cert-name-scale: 1;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  font-family: var(--font-cert-title), Georgia, serif;
+  font-weight: 700;
+  color: var(--cert-wax);
+  font-size: calc(5.7cqw * var(--cert-name-scale));
+  line-height: 1.2;
+  border-bottom: 2px solid var(--cert-ink);
+  padding-bottom: 0.3cqw;
+}
+.cert-class { color: var(--cert-ink-soft); font-size: 2cqw; font-weight: 600; margin-top: 0.6cqw; }
+.cert-text { font-size: 1.9cqw; line-height: 1.5; margin: 0; }
+.cert-badges { font-size: 3.6cqw; letter-spacing: 1.2cqw; }
+.cert-rank { font-family: var(--font-cert-title), Georgia, serif; font-weight: 700; font-size: 2.4cqw; }
+.cert-score { font-size: 1.8cqw; font-weight: 600; }
+.cert-foot { display: flex; align-items: flex-end; justify-content: space-between; width: 100%; font-size: 1.55cqw; color: var(--cert-ink-soft); text-align: left; }
+.cert-foot > :last-child { text-align: right; font-family: var(--font-cert-title), Georgia, serif; font-style: italic; font-size: 1.9cqw; color: var(--cert-ink); }
+
+.cert-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+
+@page { size: A4 landscape; margin: 0; }
+
+@media print {
+  html, body { background: #fff !important; }
+  /* Print only the certificate: hide everything else (HUD, footer, actions, snackbars). */
+  body * { visibility: hidden !important; }
+  .cert-sheet, .cert-sheet * { visibility: visible !important; }
+  .cert-sheet {
+    position: fixed;
+    inset: 0;
+    width: 297mm;
+    height: 210mm;
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+    page-break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

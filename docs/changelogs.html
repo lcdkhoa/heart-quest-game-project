@@ -597,6 +597,9 @@
     { "id":"D-29", "date":"2026-10-21", "decision":"**Task 17: cửa ải cuối + kho báu.** Thêm `GateBoard` (`/cua-ai-cuoi`) và `TreasureChest` (`/kho-bau`), đều bọc `RouteGuard`. Cổng: chọn bảo vật rồi chạm ổ khóa vai trò, câu chữ/thông báo nguyên văn idx:29 và idx:56, dòng gợi ý `role=\"status\"`; thứ tự ổ khóa được xáo bằng `rng` (prop, mặc định `Math.random`, Q18); ghép đủ 3 thì dispatch `solveGate` đúng một lần; nếu `gateSolvedAt` đã có thì hiện sẵn trạng thái đã mở. Kho báu: rương (aria-label “Mở rương kho báu”) và nút “✨ MỞ KHO BÁU” đều dispatch `issueCertificate` (bỏ qua nếu đã cấp), confetti 75, âm `success`, chuyển sang `/giay-chung-nhan`.",
       "notes":"Lệch có chủ ý duy nhất: thứ tự ổ khóa được xáo (Q18), baseline để cố định theo thứ tự chương. Chạm ổ khóa đã mở bị bỏ qua, bảo vật đã ghép bị vô hiệu như baseline.",
       "tags":["Game","Routing","Testing"] },
+    { "id":"D-30", "date":"2026-10-21", "decision":"**Task 18: trang giấy chứng nhận.** Thêm `CertificateView` (`/giay-chung-nhan`, bọc `RouteGuard`): tờ giấy da dựng bằng HTML/CSS (co theo container `cqw`, tên tự co bằng kiểm tra `scrollWidth`), nút tải PDF, In A4 ngang, Xem bản đồ, Xuất CSV. PDF vẽ canvas sau khi `document.fonts.load` cả hai font chứng nhận, bọc try/catch và báo snackbar khi lỗi. Câu chữ cố định nằm ở `CERT_COPY` trong `draw.ts`, dùng chung cho canvas và HTML. In: `@page A4 landscape margin 0`, chỉ in tờ chứng nhận, `print-color-adjust: exact`.",
+      "notes":"Sửa hai lỗi từ review Task 6: chân trang canvas dời lên để chữ cách viền trong ≥ 19 px; bỏ dòng 'Ngày hoàn thành' khi chưa có ngày (cả canvas và HTML). Lệch có chủ ý: bảng màu giấy da nằm trong `print.css` và `draw.ts` (canvas không đọc được biến theme). Kiểm tra trực quan (tên 65 ký tự, dấu chồng) hoãn sang e2e Task 20.",
+      "tags":["Certificate","Routing","Testing"] },
   ];
 
   // <</DECISIONS>>

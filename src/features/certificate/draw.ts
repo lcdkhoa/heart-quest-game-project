@@ -20,6 +20,22 @@ const BADGE_GOLD = "#d9a52b";
 
 type Ctx = CanvasRenderingContext2D;
 
+/** Fixed certificate copy, shared by the canvas renderer and the HTML view. */
+export const CERT_COPY = {
+  kicker: "♥ HEART QUEST · KHOA HỌC TỰ NHIÊN 8",
+  title: "GIẤY CHỨNG NHẬN",
+  award: "NHÀ THÁM HIỂM SỰ SỐNG",
+  grantedTo: "Trao tặng học sinh",
+  body: [
+    "Đã xuất sắc hoàn thành hành trình Giải cứu cơ thể – Mật mã Sự sống,",
+    "vượt qua ba vùng đất và khôi phục Hệ thống Sự sống.",
+  ],
+  regions: "3 / 3 vùng đất đã giải cứu",
+  signature: "Hồng Hồng phiêu lưu kí",
+  points: (total: number) => `${total} / 300 điểm`,
+  dateLine: (date: string) => (date ? `Ngày hoàn thành: ${date}` : ""),
+} as const;
+
 function seeded(seed: number): () => number {
   let s = seed;
   return () => {
@@ -167,18 +183,18 @@ export function drawCertificate(
 
   ctx.fillStyle = WAX;
   ctx.font = `600 28px ${fonts.body}`;
-  ctx.fillText("♥ HEART QUEST · KHOA HỌC TỰ NHIÊN 8", cx, 205);
+  ctx.fillText(CERT_COPY.kicker, cx, 205);
 
   ctx.fillStyle = INK;
   ctx.font = `700 84px ${fonts.title}`;
-  ctx.fillText("GIẤY CHỨNG NHẬN", cx, 300);
+  ctx.fillText(CERT_COPY.title, cx, 300);
 
   ctx.fillStyle = INK_SOFT;
   ctx.font = `600 36px ${fonts.body}`;
-  ctx.fillText("NHÀ THÁM HIỂM SỰ SỐNG", cx, 355);
+  ctx.fillText(CERT_COPY.award, cx, 355);
 
   ctx.font = `400 30px ${fonts.body}`;
-  ctx.fillText("Trao tặng học sinh", cx, 425);
+  ctx.fillText(CERT_COPY.grantedTo, cx, 425);
 
   const maxName = W - 2 * 160;
   const nameSize = fitFontSize((s) => {
@@ -202,8 +218,8 @@ export function drawCertificate(
 
   ctx.fillStyle = INK;
   ctx.font = `400 32px ${fonts.body}`;
-  ctx.fillText("Đã xuất sắc hoàn thành hành trình Giải cứu cơ thể – Mật mã Sự sống,", cx, 690);
-  ctx.fillText("vượt qua ba vùng đất và khôi phục Hệ thống Sự sống.", cx, 735);
+  ctx.fillText(CERT_COPY.body[0], cx, 690);
+  ctx.fillText(CERT_COPY.body[1], cx, 735);
 
   drawBadge(ctx, "drop", cx - 130, 815);
   drawBadge(ctx, "shield", cx, 815);
@@ -213,18 +229,20 @@ export function drawCertificate(
   ctx.font = `700 40px ${fonts.title}`;
   ctx.fillText(data.rank, cx, 925);
   ctx.font = `600 30px ${fonts.body}`;
-  ctx.fillText(`${data.total} / 300 điểm`, cx, 970);
+  ctx.fillText(CERT_COPY.points(data.total), cx, 970);
 
   ctx.textAlign = "left";
   ctx.font = `400 26px ${fonts.body}`;
   ctx.fillStyle = INK_SOFT;
-  ctx.fillText(`Ngày hoàn thành: ${data.completedDate}`, 190, 1010);
-  ctx.fillText("3 / 3 vùng đất đã giải cứu", 190, 1045);
+  // Baselines stay >= 19px above the inner border (y=1046) so descenders clear it.
+  const dateLine = CERT_COPY.dateLine(data.completedDate);
+  if (dateLine) ctx.fillText(dateLine, 190, 990);
+  ctx.fillText(CERT_COPY.regions, 190, 1020);
 
   ctx.textAlign = "right";
   ctx.font = `italic 400 32px ${fonts.title}`;
   ctx.fillStyle = INK;
-  ctx.fillText("Hồng Hồng phiêu lưu kí", W - 190, 1020);
+  ctx.fillText(CERT_COPY.signature, W - 190, 1020);
   ctx.strokeStyle = INK_SOFT;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
