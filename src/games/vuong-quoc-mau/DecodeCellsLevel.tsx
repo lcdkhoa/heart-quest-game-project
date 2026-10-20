@@ -25,13 +25,14 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
   const { play } = useAudio();
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [locked, setLocked] = useState(false);
   const [feedback, setFeedback] = useState<LevelFeedback | null>(null);
 
-  const finished = index >= clues.length;
-  const clue = clues[Math.min(index, clues.length - 1)];
+  const last = index >= clues.length - 1;
+  const clue = clues[index];
 
   const check = () => {
-    if (finished) return;
+    if (locked) return;
     if (selected === null) {
       setFeedback({ tone: "info", text: DECODE_PICK_FIRST });
       return;
@@ -40,14 +41,20 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
       session.award(POINTS);
       play("success");
       setFeedback({ tone: "success", text: `✅ ${clue.why}` });
-      setIndex(index + 1);
-      setSelected(null);
+      setLocked(true);
     } else {
       session.addError();
       session.penalize(3);
       play("error");
       setFeedback({ tone: "error", text: `🔍 ${DECODE_WRONG} Hãy thử lại.` });
     }
+  };
+
+  const next = () => {
+    setIndex(index + 1);
+    setSelected(null);
+    setLocked(false);
+    setFeedback(null);
   };
 
   const hint = () => {
@@ -70,10 +77,14 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
       hints={session.hints}
       feedback={feedback}
       actions={
-        finished ? (
-          <ModernButton onClick={finish} disabled={session.done}>
-            Tiếp tục ➜
-          </ModernButton>
+        locked ? (
+          last ? (
+            <ModernButton onClick={finish} disabled={session.done}>
+              Tiếp tục ➜
+            </ModernButton>
+          ) : (
+            <ModernButton onClick={next}>Tiếp tục →</ModernButton>
+          )
         ) : (
           <>
             <ModernButton onClick={check}>Kiểm tra</ModernButton>
@@ -87,11 +98,7 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
       <Typography color="text.secondary" sx={{ mb: 1.5 }}>
         {DECODE_GUIDE}
       </Typography>
-      {finished ? (
-        <Typography sx={{ fontSize: "1.16rem", fontWeight: 900 }}>
-          Em đã giải mã đủ 4 mẫu máu!
-        </Typography>
-      ) : (
+      {
         <>
           <Typography
             sx={{
@@ -119,6 +126,7 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
                 component="button"
                 type="button"
                 aria-pressed={selected === i}
+                disabled={locked}
                 onClick={() => setSelected(i)}
                 sx={{
                   minHeight: 44,
@@ -146,7 +154,7 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
             ))}
           </Box>
         </>
-      )}
+      }
     </LevelShell>
   );
 }

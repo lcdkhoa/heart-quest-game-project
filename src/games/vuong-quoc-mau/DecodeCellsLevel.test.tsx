@@ -19,9 +19,12 @@ const pick = (i: number) =>
 const check = () => userEvent.click(screen.getByRole("button", { name: "Kiểm tra" }));
 
 async function answerFrom(from: number) {
-  for (const c of clues.slice(from)) {
+  for (const [i, c] of clues.slice(from).entries()) {
     await pick(c.a);
     await check();
+    if (from + i < clues.length - 1) {
+      await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+    }
   }
 }
 
@@ -33,6 +36,19 @@ describe("DecodeCellsLevel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 40, max: 40, errors: 0, hints: 0 });
+  });
+
+  it("after a correct answer the question stays, hint and check are gone until Tiếp tục →", async () => {
+    setup();
+    await pick(clues[0].a);
+    await check();
+    expect(screen.getByText(clues[0].q)).toBeInTheDocument();
+    expect(screen.getByText(/Đó là hồng cầu trưởng thành ở người/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Gợi ý/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Kiểm tra" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+    expect(screen.getByText(clues[1].q)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Gợi ý/ })).toBeInTheDocument();
   });
 
   it("check with nothing selected asks to pick a sample", async () => {
@@ -56,6 +72,7 @@ describe("DecodeCellsLevel", () => {
     const onComplete = setup();
     await pick(clues[0].a);
     await check();
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
     await pick((clues[1].a + 1) % 4);
     await check();
     await answerFrom(1);
@@ -67,6 +84,7 @@ describe("DecodeCellsLevel", () => {
     const onComplete = setup();
     await pick(clues[0].a);
     await check();
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
     await userEvent.click(screen.getByRole("button", { name: /Gợi ý/ }));
     expect(screen.getByText(/Dựa vào cấu tạo/)).toBeInTheDocument();
     await answerFrom(1);

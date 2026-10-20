@@ -2,7 +2,6 @@
 
 import {
   DndContext,
-  KeyboardSensor,
   PointerSensor,
   TouchSensor,
   useDraggable,
@@ -90,7 +89,7 @@ function DraggableItem({
       onClick={onPick}
       sx={{
         ...baseButtonSx,
-        touchAction: "manipulation",
+        touchAction: "none",
         transform: CSS.Translate.toString(transform),
         position: "relative",
         zIndex: isDragging ? 2 : undefined,
@@ -172,13 +171,10 @@ export default function TapOrDrag({
   const targetEls = useRef<(HTMLButtonElement | null)[]>([]);
   const dndId = useId();
 
-  // Keyboard drag is handled by our own pick/arrow/place model (below): dnd-kit's
-  // KeyboardSensor is registered for its focus/announcement plumbing but its start
-  // keys are disabled so it cannot fight with the Space-to-pick handler.
+  // Keyboard placement is handled by our own pick/arrow/place model (below), so no KeyboardSensor.
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { keyboardCodes: { start: [], cancel: ["Escape"], end: [] } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
   );
 
   const place = (itemId: string, targetId: string) => {

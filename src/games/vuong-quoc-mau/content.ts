@@ -69,7 +69,6 @@ export const MATCH_GUIDE =
   "Chọn một thành phần rồi chạm chức năng, hoặc kéo thả trực tiếp. Từng thẻ chỉ được ghép một chỗ.";
 export const MATCH_INTRO =
   "Huyết tương cũng tham gia thử thách! Ghép 4 thành phần với chức năng tương ứng.";
-export const MATCH_NEED_ALL = "Hãy ghép đủ 4 cặp.";
 export const MATCH_RIGHT = "Ghép đúng cả 4 cặp, bao gồm huyết tương.";
 export const MATCH_HINT = "Nối vai trò vận chuyển khí, vận chuyển chất hòa tan, bảo vệ và cầm máu.";
 export const matchWrong = (failed: number[]) =>
