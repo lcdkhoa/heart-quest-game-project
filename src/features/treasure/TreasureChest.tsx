@@ -1,0 +1,81 @@
+"use client";
+
+import { Box, ButtonBase, Typography } from "@mui/material";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { useAudio, useMusicScene } from "@/audio/AudioProvider";
+import ModernButton from "@/components/ModernButton";
+import ModernPanel from "@/components/ModernPanel";
+import PageContainer from "@/components/PageContainer";
+import Confetti from "@/features/shell/Confetti";
+import { PageHeading } from "@/features/shell/RouteGuard";
+import { useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
+
+export default function TreasureChest() {
+  const router = useRouter();
+  const state = useProgress();
+  const dispatch = useProgressDispatch();
+  const { play } = useAudio();
+  useMusicScene();
+  const [opened, setOpened] = useState(false);
+  const busy = useRef(false);
+
+  if (state.status !== "ready") return null;
+  const hasCertificate = state.progress.certificateIssuedAt !== null;
+
+  const open = () => {
+    if (busy.current) return;
+    busy.current = true;
+    setOpened(true);
+    play("success");
+    if (!hasCertificate) void dispatch({ type: "issueCertificate" });
+    router.push("/giay-chung-nhan");
+  };
+
+  return (
+    <PageContainer tier="reading">
+      {opened && <Confetti count={75} />}
+      <ModernPanel sx={{ borderTop: "4px solid var(--lh-relic-gold)", textAlign: "center" }}>
+        <Box sx={{ display: "grid", gap: 2, justifyItems: "center" }}>
+          <Typography
+            variant="overline"
+            sx={{ color: "var(--lh-blood-red)", fontWeight: 700, letterSpacing: "0.08em" }}
+          >
+            CẢ BA NGUỒN SỨC MẠNH ĐÃ KHÔI PHỤC
+          </Typography>
+          <PageHeading sx={{ fontSize: { xs: "1.75rem", sm: "2.5rem" } }}>
+            🏆 KHO BÁU{" "}
+            <Box component="span" sx={{ color: "var(--lh-relic-gold)" }}>
+              SỰ SỐNG
+            </Box>
+          </PageHeading>
+          <Typography sx={{ color: "text.secondary", maxWidth: 520 }}>
+            Bạn đã vượt qua mọi thử thách! Bên trong chiếc rương là phần thưởng đặc biệt dành cho
+            nhà thám hiểm.
+          </Typography>
+          <ButtonBase
+            aria-label="Mở rương kho báu"
+            onClick={open}
+            sx={{
+              width: 160,
+              height: 160,
+              fontSize: 88,
+              borderRadius: "50%",
+              border: "3px solid var(--lh-relic-gold)",
+              backgroundColor: "background.default",
+              transition: "transform 200ms",
+              "&:hover": { transform: "scale(1.05)" },
+              "&.Mui-focusVisible": { outline: "3px solid", outlineColor: "primary.main" },
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            }}
+          >
+            <span aria-hidden>🧰</span>
+          </ButtonBase>
+          <ModernButton onClick={open} sx={{ minHeight: 44 }}>
+            ✨ MỞ KHO BÁU
+          </ModernButton>
+        </Box>
+      </ModernPanel>
+    </PageContainer>
+  );
+}
