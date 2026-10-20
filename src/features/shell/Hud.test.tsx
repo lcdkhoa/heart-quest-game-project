@@ -1,0 +1,50 @@
+import { usePathname } from "next/navigation";
+import { describe, expect, it, vi } from "vitest";
+import { screen, userEvent } from "../../../test/render";
+import Hud from "./Hud";
+import { renderShell, withChapter1Cleared, withPlayer } from "./shellTestUtils";
+
+describe("Hud", () => {
+  it("shows '⭐ 0 / 300' and the player's name", async () => {
+    vi.mocked(usePathname).mockReturnValue("/ban-do");
+    await renderShell(<Hud />, { progress: withPlayer("Lan") });
+    expect(await screen.findByText("🌟 Lan")).toBeInTheDocument();
+    expect(screen.getByText("⭐ 0 / 300")).toBeInTheDocument();
+  });
+
+  it("adds up cleared chapters", async () => {
+    vi.mocked(usePathname).mockReturnValue("/ban-do");
+    await renderShell(<Hud />, { progress: withChapter1Cleared(withPlayer()) });
+    expect(await screen.findByText("⭐ 89 / 300")).toBeInTheDocument();
+  });
+
+  it("hides the map button on /ban-do, shows it elsewhere", async () => {
+    vi.mocked(usePathname).mockReturnValue("/ban-do");
+    const a = await renderShell(<Hud />, { progress: withPlayer() });
+    await screen.findByText("⭐ 0 / 300");
+    expect(screen.queryByRole("button", { name: /Bản đồ/ })).not.toBeInTheDocument();
+    a.unmount();
+
+    vi.mocked(usePathname).mockReturnValue("/vuong-quoc-mau/nhiem-vu");
+    const b = await renderShell(<Hud />, { progress: withPlayer() });
+    await userEvent.click(await screen.findByRole("button", { name: /Bản đồ/ }));
+    expect(b.router.push).toHaveBeenCalledWith("/ban-do");
+  });
+
+  it("offers audio toggles and opens the profile dialog", async () => {
+    vi.mocked(usePathname).mockReturnValue("/ban-do");
+    await renderShell(<Hud />, { progress: withPlayer() });
+    expect(await screen.findByRole("button", { name: /Bật nhạc/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /hiệu ứng/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Hồ sơ/ }));
+    expect(await screen.findByLabelText(/Tên nhà thám hiểm/)).toHaveValue("Lan");
+  });
+
+  it("hides the map and profile buttons on the welcome page", async () => {
+    vi.mocked(usePathname).mockReturnValue("/");
+    await renderShell(<Hud />, { progress: null });
+    expect(await screen.findByText("🌟 Nhà thám hiểm")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Hồ sơ/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Bản đồ/ })).not.toBeInTheDocument();
+  });
+});

@@ -32,12 +32,12 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
 }
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({
+  useRouter: vi.fn(() => ({
     push: vi.fn(),
     replace: vi.fn(),
     back: vi.fn(),
     prefetch: vi.fn(),
-  }),
+  })),
   usePathname: vi.fn(() => "/"),
   useParams: () => ({}),
   useSearchParams: () => new URLSearchParams(),

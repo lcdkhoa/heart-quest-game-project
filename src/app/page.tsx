@@ -1,3 +1,10 @@
+import RouteGuard from "@/features/shell/RouteGuard";
+import WelcomeForm from "@/features/shell/WelcomeForm";
+
 export default function Home() {
-  return <main>Hồng Hồng phiêu lưu kí</main>;
+  return (
+    <RouteGuard route={{ kind: "welcome" }}>
+      <WelcomeForm />
+    </RouteGuard>
+  );
 }

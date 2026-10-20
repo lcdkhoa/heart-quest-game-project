@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { certFonts, fontBody, fontDisplay } from "./fonts";
+import Hud, { AppFooter } from "@/features/shell/Hud";
 import Providers from "./Providers";
 
 export const metadata: Metadata = {
@@ -17,8 +18,12 @@ const fontClasses = [
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="vi" className={fontClasses}>
-      <body>
-        <Providers>{children}</Providers>
+      <body style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+        <Providers>
+          <Hud />
+          {children}
+          <AppFooter />
+        </Providers>
       </body>
     </html>
   );
