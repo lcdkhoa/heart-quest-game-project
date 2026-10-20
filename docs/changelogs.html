@@ -555,6 +555,9 @@
     { "id":"D-15", "date":"2026-10-21", "decision":"**Task 3: nội dung 3 chương + domain thuần.** Thêm `src/content` (types, `CHAPTERS`, `getChapter`, `chapterMax`, `parseLevelSegment`; văn bản NFC nguyên văn từ baseline, max level [40,15,20] / 5×100 / [20,50,30]) và `src/domain` (`progress`, reducers `setPlayer/markVideoWatched/recordLevel/solveGate/issueCertificate`, `scoring`, `progression.canAccess`, `player`). Tất cả hàm thuần, `now` truyền vào, reducer không mutate.",
       "notes":"Quy ước: `recordLevel` giữ lượt raw cao nhất (hòa điểm giữ lượt cũ), `clearedAt` đặt một lần; `chapterScore` = 0 nếu chương chưa clear; `setPlayer` so tên sau `normalizeName` (cùng tên đổi lớp ⇒ giữ tiến độ, khác tên ⇒ tiến độ mới). Giới hạn: tên ≤ 65 ký tự, lớp ≤ 20. Không lệch khỏi brief.",
       "tags":["Game","Routing","Testing"] },
+    { "id":"D-16", "date":"2026-10-21", "decision":"**Task 4: lớp lưu trữ + progress store.** Thêm `src/storage`: interface `ProgressRepository` (`persistent`), `LocalStorageProgressRepository` (key `heart_quest_progress`, kiểm schema zod, JSON hỏng/sai schema ⇒ bỏ qua), `MemoryProgressRepository`, `createDefaultRepository()` (localStorage chặn ⇒ bộ nhớ tạm), `createProgressStore` (tự viết trên `useSyncExternalStore`, không Zustand; nghe sự kiện `storage` để đồng bộ tab khác), `ProgressProvider` + banner “Tiến độ sẽ không được lưu trên thiết bị này.”.",
+      "notes":"Quy ước: hành động `reset` ⇒ `emptyProgress()` + `repo.reset()`; reducer trả cùng tham chiếu thì không lưu; lỗi `QuotaExceededError` được nuốt và `persistent` chuyển false (giữ bản trong bộ nhớ). Ghi tuần tự qua hàng đợi promise. Không lệch khỏi brief.",
+      "tags":["Storage","Testing"] },
   ];
 
   // <</DECISIONS>>
