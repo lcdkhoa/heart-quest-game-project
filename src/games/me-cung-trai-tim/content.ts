@@ -192,3 +192,8 @@ export const PATH: readonly PathNode[] = [
     side: "top",
   },
 ];
+
+// Route level progress (g3:1010, 1197-1203): PATH index each fork leads to, and how many
+// PATH segments a correct answer at each fork completes.
+export const ROUTE_TARGETS = [1, 3, 5, 6, 10] as const;
+export const ROUTE_ADVANCE = [1, 2, 2, 1, 1] as const;
