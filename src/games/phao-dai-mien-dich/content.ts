@@ -1,0 +1,167 @@
+// Data ported verbatim from _baseline/games/game2.html (g2:31-37, 70-71).
+// Not ported (spec Q4): the ■ symbol data of level 3 and "Tình huống 2" of level 5.
+
+export const LEVEL_NAMES = [
+  "Báo động xâm nhập",
+  "Điều động bạch cầu",
+  "Giải mã kháng nguyên",
+  "Trí nhớ miễn dịch",
+  "Lá chắn vaccine",
+] as const;
+
+export interface LevelTexts {
+  instruction: string;
+  guide: string;
+  hint: string;
+}
+
+/** (instruction, guide, hint) per level, g2:33-37 (instruction = the short line the baseline shows). */
+export const TEXTS: readonly LevelTexts[] = [
+  {
+    instruction: "Tìm 3 vi khuẩn và giải thích đường xâm nhập.",
+    guide: "Chạm vào vi khuẩn 🦠, tránh tế bào thường.",
+    hint: "Hãy ưu tiên các mẫu nằm gần vết thương và có hình trực khuẩn, cầu khuẩn hoặc vi khuẩn xoắn.",
+  },
+  {
+    instruction: "Điều khiển bạch cầu bắt 3 vi khuẩn.",
+    guide: "Chạm ô cạnh nhau để di chuyển.",
+    hint: "Chọn ô kề cạnh theo chiều ngang/dọc; khi bạch cầu đứng sát vi khuẩn, chạm trực tiếp lên vi khuẩn.",
+  },
+  {
+    instruction: "Ghép kháng thể đúng. Vòng cuối có đồng hồ!",
+    guide: "So khớp hình dạng kháng nguyên – kháng thể.",
+    hint: "So sánh ký hiệu ở giữa kháng nguyên với ký hiệu trên đầu kháng thể.",
+  },
+  {
+    instruction: "Sắp xếp sự kiện và đọc đồ thị.",
+    guide: "Chạm các thẻ theo trình tự.",
+    hint: "Thứ tự logic: gặp kháng nguyên → hoạt hóa tế bào miễn dịch → tạo tế bào nhớ → gặp lại cùng kháng nguyên.",
+  },
+  {
+    instruction: "Chọn mọi nhận định đúng về vaccine.",
+    guide: "Có thể chọn nhiều đáp án, không đoán mò.",
+    hint: "Vaccine giúp cơ thể chuẩn bị đáp ứng miễn dịch; không bảo đảm hiệu quả tuyệt đối và không phải là kháng sinh.",
+  },
+];
+
+export const START_FEEDBACK = "⚡ Bắt đầu nào!";
+
+export const LESSONS: readonly string[] = [
+  "Da là hàng rào bảo vệ ban đầu.",
+  "Bạch cầu thực bào bắt giữ và tiêu hóa tác nhân lạ.",
+  "Kháng thể nhận diện kháng nguyên đặc hiệu.",
+  "Tế bào nhớ hỗ trợ đáp ứng khi gặp lại kháng nguyên.",
+  "Vaccine giúp tạo hoặc củng cố miễn dịch phòng bệnh.",
+];
+
+// ---- Level 1 (g2:35) ----
+
+export type SampleKind =
+  "bacteria-rod" | "bacteria-cocci" | "bacteria-spiral" | "rbc" | "body" | "platelet" | "debris";
+
+export interface Sample {
+  kind: SampleKind;
+  bacterium: boolean;
+}
+
+/** Position of each of the 16 slots, in % of the field: [left, top]. */
+export const SLOTS: readonly (readonly [number, number])[] = [
+  [12, 22],
+  [24, 18],
+  [35, 27],
+  [49, 21],
+  [63, 24],
+  [77, 19],
+  [17, 50],
+  [31, 46],
+  [44, 53],
+  [58, 48],
+  [73, 52],
+  [84, 44],
+  [23, 71],
+  [38, 74],
+  [54, 70],
+  [69, 73],
+];
+
+const s = (kind: SampleKind, bacterium = false): Sample => ({ kind, bacterium });
+
+/** Unshuffled objects; the level shuffles them into SLOTS. */
+export const SAMPLES: readonly Sample[] = [
+  s("bacteria-rod", true),
+  s("bacteria-cocci", true),
+  s("bacteria-spiral", true),
+  s("rbc"),
+  s("rbc"),
+  s("rbc"),
+  s("body"),
+  s("body"),
+  s("body"),
+  s("platelet"),
+  s("platelet"),
+  s("debris"),
+  s("debris"),
+  s("body"),
+  s("rbc"),
+  s("platelet"),
+];
+
+export const INTRUSION_SIDE = "Đừng chọn vội. Chọn sai sẽ bị trừ điểm thưởng.";
+export const INTRUSION_LEGEND = "🔬 Có 16 mẫu quan sát • chỉ 3 mẫu là vi khuẩn xâm nhập thật sự";
+export const INTRUSION_FOUND_SOME = "📡 Đúng một mẫu vi khuẩn! Hãy tiếp tục rà soát.";
+export const INTRUSION_FOUND_ALL =
+  "🧪 Đã xác định đủ 3 vị trí xâm nhập. Giờ hãy giải thích vì sao vi khuẩn có thể vào cơ thể.";
+export const INTRUSION_WRONG_SAMPLE =
+  "Mẫu này là thành phần của cơ thể hoặc mảnh vụn mô, chưa đủ dấu hiệu của vi khuẩn. Hãy quan sát lại hình dạng.";
+export const INTRUSION_WHY_TITLE = "Vì sao vi khuẩn dễ xâm nhập ở vị trí này?";
+export const INTRUSION_WHY: readonly string[] = [
+  "Vết thương làm gián đoạn hàng rào da, tạo đường cho vi khuẩn đi vào mô.",
+  "Hồng cầu thoát ra ngoài nên tự biến thành vi khuẩn gây bệnh.",
+  "Mọi tế bào có nhân trong vùng mô đều là tác nhân lạ.",
+];
+export const INTRUSION_WHY_ANSWER = 0;
+export const INTRUSION_WIN =
+  "Chính xác! Da là hàng rào bảo vệ đầu tiên. Khi da bị tổn thương, vi khuẩn có thể xâm nhập vào mô qua vết thương.";
+export const INTRUSION_WHY_WRONG =
+  "Chưa đúng. Hồng cầu không biến thành vi khuẩn, và không phải mọi tế bào có nhân đều là tác nhân gây bệnh.";
+
+// ---- Level 2 (g2:37) ----
+
+export const GRID_SIZE = 5;
+export const GRID_START = 22;
+export const GRID_TARGETS: readonly number[] = [6, 13, 18];
+export const DISPATCH_LEGEND =
+  "🧬 Chạm ô cạnh bạch cầu (⬆ ⬇ ⬅ ➡). Vị trí tế bào được cập nhật chính xác trên lưới.";
+export const DISPATCH_EAT = "🛡️ Bạch cầu vươn chân giả, bao lấy và tiêu hóa vi khuẩn!";
+export const DISPATCH_JUMP =
+  "Bạch cầu chỉ di chuyển tới ô liền kề. Hãy hoạch định lộ trình thay vì nhảy ô!";
+export const DISPATCH_Q_TITLE = "🧠 Báo cáo chiến thuật";
+export const DISPATCH_Q = "Phát biểu nào mô tả đúng cơ chế thực bào?";
+export const DISPATCH_OPTIONS: readonly string[] = [
+  "Bạch cầu nhận diện tác nhân, dùng chân giả bao lấy và tiêu hóa trong tế bào.",
+  "Bạch cầu tiết huyết sắc tố làm vi khuẩn biến mất ngay.",
+  "Bạch cầu biến vi khuẩn thành hồng cầu để tái sử dụng.",
+];
+export const DISPATCH_ANSWER = 0;
+export const DISPATCH_WIN =
+  "Thực bào là quá trình bạch cầu bắt giữ, bao lấy và tiêu hóa tác nhân lạ.";
+export const DISPATCH_WRONG =
+  "Sai cơ chế. Huyết sắc tố thuộc hồng cầu, không phải phương tiện thực bào.";
+
+// ---- Level 5, tình huống 1 only (g2:70) ----
+
+export const VACCINE_CASE = {
+  title: "Tình huống 1: Trước đợt tiêm chủng",
+  context:
+    "Lớp 8A chuẩn bị tham gia buổi truyền thông về vaccine. Hội đồng cần chọn tất cả nhận định khoa học phù hợp.",
+  opts: [
+    "Vaccine có thể kích thích cơ thể tạo đáp ứng miễn dịch đặc hiệu và trí nhớ miễn dịch.",
+    "Tiêm vaccine đồng nghĩa chắc chắn không bao giờ mắc bệnh.",
+    "Vaccine giúp giảm nguy cơ mắc một số bệnh và/hoặc giảm nguy cơ bệnh nặng, tùy loại vaccine.",
+    "Vaccine có tác dụng điều trị tức thời mọi bệnh nhiễm khuẩn.",
+    "Tiêm chủng theo hướng dẫn chuyên môn góp phần bảo vệ sức khỏe cộng đồng.",
+  ],
+  ans: [0, 2, 4],
+  explain:
+    "Vaccine chuẩn bị hệ miễn dịch nhận diện tác nhân gây bệnh; mức độ bảo vệ không tuyệt đối và phụ thuộc từng vaccine, bệnh và người được tiêm.",
+} as const;
