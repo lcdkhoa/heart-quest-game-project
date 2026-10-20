@@ -1,0 +1,150 @@
+// ─── Tier 2 — SEMANTIC tokens (single brand "Nhà Nhỏ") ───────────────────────
+// Assigns MEANING to the tier-1 ramps: surfaces, text, actions, borders,
+// feedback. Values are the hand-tuned, AA-verified scheme from littlehouse
+// `src/brands/nha-nho.ts`. Also emits the `--lh-*` CSS variables (incl. the
+// Heart Quest game accents) that theme.ts places on :root. Light-only.
+//
+// Components must read from here (via `theme.palette.*` or `var(--lh-*)`) —
+// never from raw hex, never from tier-1 ramps directly.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import { ramps } from "./brand.config";
+
+const { primary, accent, premium, neutral, success, error, info } = ramps;
+
+export interface SemanticColor {
+  main: string;
+  light: string;
+  dark: string;
+  contrastText: string;
+}
+
+export interface SemanticScheme {
+  primary: SemanticColor;
+  secondary: SemanticColor;
+  success: SemanticColor;
+  warning: SemanticColor;
+  error: SemanticColor;
+  info: SemanticColor;
+  background: {
+    default: string;
+    paper: string;
+    body: string;
+    header: string;
+    footer: string;
+  };
+  text: { primary: string; secondary: string; disabled: string };
+  divider: string;
+  action: { hover: string; selected: string; focus: string };
+  table: { headerBg: string; headerText: string; rowBg: string };
+}
+
+export const semantic: SemanticScheme = {
+  primary: {
+    main: primary[600], // pine — 7.9:1 on white
+    light: primary[400],
+    dark: primary[700],
+    contrastText: "#FFFFFF",
+  },
+  secondary: {
+    // Son — celebration accent. Reserved for rare highlight moments, NOT error.
+    main: accent[600], // 5.6:1 with white text
+    light: accent[300],
+    dark: accent[700],
+    contrastText: "#FFFFFF",
+  },
+  success: {
+    main: success[500], // leaf — 4.9:1 on white
+    light: success[300],
+    dark: success[700],
+    contrastText: "#FFFFFF",
+  },
+  warning: {
+    // Straw — also the premium tier identity color.
+    main: premium[500], // 5.5:1 with dark text
+    light: premium[300],
+    dark: premium[700],
+    contrastText: "#2E2410",
+  },
+  error: {
+    main: error[500], // crimson — 5.7:1 on white
+    light: error[300],
+    dark: error[700],
+    contrastText: "#FFFFFF",
+  },
+  info: {
+    main: info[500], // lake — 5.6:1 on white
+    light: info[300],
+    dark: info[700],
+    contrastText: "#FFFFFF",
+  },
+  background: {
+    default: neutral[50], // linen page
+    paper: neutral[0], // cards
+    body: neutral[100], // subtle raised surface
+    header: "rgba(250,247,242,0.80)", // glassy chrome
+    footer: neutral[100],
+  },
+  text: {
+    primary: "#24211B", // "gỗ mun" — warm near-black ink
+    secondary: neutral[600], // 5.8:1 on white
+    disabled: neutral[400],
+  },
+  divider: neutral[200],
+  action: {
+    hover: "rgba(31,92,67,0.06)",
+    selected: "rgba(31,92,67,0.10)",
+    focus: "rgba(31,92,67,0.18)",
+  },
+  table: {
+    headerBg: primary[50],
+    headerText: primary[800],
+    rowBg: neutral[0],
+  },
+};
+
+/** `r,g,b` triple tinting elevation shadows — forest-tinted. */
+export const SHADOW_RGB_LIGHT = "28,36,28";
+
+// ── `--lh-*` CSS variables ───────────────────────────────────────────────────
+// Emitted on :root by theme.ts so plain CSS and non-MUI surfaces can consume
+// semantic roles without importing the theme.
+
+export function semanticCssVars(): Record<string, string> {
+  const s = semantic;
+  return {
+    "--lh-surface-page": s.background.default,
+    "--lh-surface-card": s.background.paper,
+    "--lh-surface-raised": s.background.body,
+    "--lh-text-primary": s.text.primary,
+    "--lh-text-secondary": s.text.secondary,
+    "--lh-text-disabled": s.text.disabled,
+    "--lh-border-subtle": s.divider,
+    "--lh-action-primary": s.primary.main,
+    "--lh-action-primary-strong": s.primary.dark,
+    "--lh-action-on-primary": s.primary.contrastText,
+    "--lh-accent": s.secondary.main,
+    "--lh-feedback-success": s.success.main,
+    "--lh-feedback-warning": s.warning.main,
+    "--lh-feedback-error": s.error.main,
+    "--lh-feedback-info": s.info.main,
+    // Game accents (Heart Quest): treasure/relic gold from the `premium` ramp,
+    // blood red from the `accent` ramp.
+    "--lh-relic-gold": premium[500],
+    "--lh-blood-red": accent[600],
+    // Chrome details consumed by theme.ts component overrides.
+    "--lh-selection-bg": primary[100],
+    "--lh-tooltip-bg": neutral[0],
+    "--lh-tooltip-text": neutral[900],
+    "--lh-tooltip-border": neutral[200],
+    "--lh-shadow-rgb": SHADOW_RGB_LIGHT,
+    // Neutral overlays/hairlines.
+    "--lh-overlay-faint": "rgba(0,0,0,0.01)",
+    "--lh-overlay-soft": "rgba(0,0,0,0.02)",
+    "--lh-track": "rgba(0,0,0,0.05)",
+    "--lh-hairline": "rgba(0,0,0,0.05)",
+    "--lh-hero-gradient": `linear-gradient(135deg, ${primary[50]} 0%, ${accent[50]} 100%)`,
+    "--lh-media-gradient": `linear-gradient(135deg, ${primary[50]} 0%, ${primary[100]} 100%)`,
+    "--lh-card-glass": neutral[0],
+  };
+}
