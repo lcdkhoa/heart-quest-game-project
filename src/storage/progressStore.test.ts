@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import { emptyProgress } from "@/domain/progress";
+import { LocalStorageProgressRepository } from "./LocalStorageProgressRepository";
 import { MemoryProgressRepository } from "./MemoryProgressRepository";
 import { STORAGE_KEY, type ProgressRepository } from "./ProgressRepository";
 import { createProgressStore } from "./progressStore";
@@ -120,5 +121,19 @@ describe("progressStore", () => {
     await store.dispatch({ type: "solveGate" });
     const s = store.getSnapshot();
     expect(s.status === "ready" && s.persistent).toBe(false);
+  });
+
+  it("resets to emptyProgress when another tab clears storage", async () => {
+    localStorage.clear();
+    const store = createProgressStore(new LocalStorageProgressRepository(), clock);
+    const off = store.subscribe(() => {});
+    await store.dispatch({ type: "solveGate" });
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY, newValue: null }));
+    await vi.waitFor(() => {
+      const s = store.getSnapshot();
+      expect(s.status === "ready" && s.progress).toEqual(emptyProgress());
+    });
+    off();
   });
 });

@@ -14,9 +14,11 @@ export class LocalStorageProgressRepository implements ProgressRepository {
   async load(): Promise<Progress | null> {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw === null) return this.memory;
+      if (raw === null) return this.ok ? null : this.memory;
       return parseProgress(JSON.parse(raw));
-    } catch {
+    } catch (e) {
+      if (e instanceof SyntaxError) return null;
+      this.ok = false;
       return this.memory;
     }
   }
@@ -25,6 +27,7 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     this.memory = p;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+      this.memory = null;
     } catch {
       this.ok = false;
     }

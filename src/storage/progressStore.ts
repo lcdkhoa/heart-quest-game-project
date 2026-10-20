@@ -53,6 +53,7 @@ export function createProgressStore(
   let state: StoreState = LOADING;
   const listeners = new Set<() => void>();
   let writes: Promise<void> = Promise.resolve();
+  let rev = 0;
 
   function setReady(progress: Progress) {
     state = { status: "ready", progress, persistent: repo.persistent };
@@ -67,7 +68,9 @@ export function createProgressStore(
     });
 
   async function reload() {
+    const startedAt = rev;
     const loaded = await repo.load().catch(() => null);
+    if (rev !== startedAt) return; // a local dispatch won the race
     setReady(loaded ?? emptyProgress());
   }
 
@@ -97,6 +100,7 @@ export function createProgressStore(
       const current = state.progress;
       const next = reduce(current, action, clock());
       if (next === current && action.type !== "reset") return;
+      rev++;
       setReady(next);
       writes = writes.then(async () => {
         try {
