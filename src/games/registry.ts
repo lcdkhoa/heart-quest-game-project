@@ -11,6 +11,7 @@ import type { LevelProps } from "./engine/types";
 const LEVELS: Partial<Record<string, ComponentType<LevelProps>>> = {
   "vuong-quoc-mau:1": dynamic(() => import("./vuong-quoc-mau/DecodeCellsLevel")),
   "vuong-quoc-mau:2": dynamic(() => import("./vuong-quoc-mau/MatchFunctionsLevel")),
+  "vuong-quoc-mau:3": dynamic(() => import("./vuong-quoc-mau/RepairVesselLevel")),
   "me-cung-trai-tim:1": dynamic(() => import("./me-cung-trai-tim/HeartLevel")),
   "me-cung-trai-tim:2": dynamic(() => import("./me-cung-trai-tim/RouteLevel")),
   "me-cung-trai-tim:3": dynamic(() => import("./me-cung-trai-tim/FixMapLevel")),

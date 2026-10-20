@@ -73,3 +73,25 @@ export const MATCH_RIGHT = "Ghép đúng cả 4 cặp, bao gồm huyết tương
 export const MATCH_HINT = "Nối vai trò vận chuyển khí, vận chuyển chất hòa tan, bảo vệ và cầm máu.";
 export const matchWrong = (failed: number[]) =>
   `Vị trí ${failed.join(", ")} chưa đúng. Ô màu đỏ cần chỉnh lại.`;
+
+// Level 3 — repair vessel (g1:23, g1:31-32, g1:34)
+export const REPAIR_GUIDE =
+  "Ba loại thành phần hữu hình đang trôi trong mạch máu. Hãy tự xác định thành phần tham gia cầm máu, kéo đúng loại vào vết thương và hoàn thiện quy trình đông máu.";
+export const REPAIR_PROMPT =
+  "Trong 3 loại dưới đây, em sẽ chọn loại nào để sửa chữa thành mạch? Kéo thả lên vết thương; trên điện thoại có thể chạm chọn loại rồi chạm vào vết thương.";
+export const REPAIR_WOUND_HINT = "Chọn đúng loại tế bào/mảnh tế bào và đưa vào vết thương.";
+export const REPAIR_ORDER_PROMPT = "Sau đó sắp xếp các giai đoạn cầm máu:";
+export const REPAIR_PLUGS_GOAL = 4;
+export const REPAIR_INITIAL_ORDER: readonly number[] = [2, 0, 3, 1];
+export const REPAIR_WRONG_RED = "Hồng cầu có chức năng chủ yếu là vận chuyển khí.";
+export const REPAIR_WRONG_WHITE = "Bạch cầu chủ yếu tham gia bảo vệ cơ thể.";
+export const REPAIR_WRONG_SUFFIX = "Hãy tìm thành phần trực tiếp tạo nút cầm máu.";
+export const REPAIR_PLUGGED =
+  "Chính xác! Tiểu cầu tập trung tại vùng tổn thương, tạo nút cầm máu ban đầu. Tiếp tục sắp xếp trình tự đông máu.";
+export const REPAIR_NEED_PLUGS =
+  "Em hãy lựa chọn đúng thành phần máu và đưa đến vết thương đủ 4 lượt.";
+export const REPAIR_RIGHT =
+  "Đúng! Tiểu cầu tạo nút ban đầu và fibrin tạo mạng giúp cục máu đông bền hơn.";
+export const REPAIR_WRONG_ORDER =
+  "Trình tự đúng bắt đầu từ tổn thương → nút tiểu cầu → mạng fibrin → cục máu đông.";
+export const REPAIR_HINT = "Đặt tiểu cầu trước, sau đó tìm tiến trình từ tổn thương đến fibrin.";
