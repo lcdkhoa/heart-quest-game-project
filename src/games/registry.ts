@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { ChapterSlug } from "@/content/types";
 import type { LevelProps } from "./engine/types";
@@ -7,7 +8,10 @@ import type { LevelProps } from "./engine/types";
  *   "vuong-quoc-mau:1": dynamic(() => import("./chapter1/Level1")),
  * Unregistered levels resolve to `null` and the level page shows a placeholder.
  */
-const LEVELS: Partial<Record<string, ComponentType<LevelProps>>> = {};
+const LEVELS: Partial<Record<string, ComponentType<LevelProps>>> = {
+  "me-cung-trai-tim:1": dynamic(() => import("./me-cung-trai-tim/HeartLevel")),
+  "me-cung-trai-tim:3": dynamic(() => import("./me-cung-trai-tim/FixMapLevel")),
+};
 
 export function getLevelComponent(
   slug: ChapterSlug,
