@@ -198,8 +198,13 @@ export default function IntrusionLevel({ onComplete, rng }: LevelProps) {
         {`Đã phát hiện: ${found.size}/${TARGET_COUNT}`}
       </Typography>
       <Typography color="text.secondary">{INTRUSION_SIDE}</Typography>
-      {asking && !won && (
-        <Choices title={INTRUSION_WHY_TITLE} options={INTRUSION_WHY} onPick={answer} />
+      {asking && (
+        <Choices
+          title={INTRUSION_WHY_TITLE}
+          options={INTRUSION_WHY}
+          disabled={won}
+          onPick={answer}
+        />
       )}
     </LevelShell>
   );

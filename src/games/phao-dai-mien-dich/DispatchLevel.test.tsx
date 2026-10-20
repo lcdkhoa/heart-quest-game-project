@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AudioProvider } from "@/audio/AudioProvider";
 import { renderWithProviders, screen, userEvent } from "../../../test/render";
-import { DISPATCH_OPTIONS } from "./content";
+import { DISPATCH_OPTIONS, DISPATCH_Q } from "./content";
 import DispatchLevel from "./DispatchLevel";
 
 function setup() {
@@ -38,6 +38,9 @@ describe("DispatchLevel", () => {
     expect(screen.getByText("Vi khuẩn còn: 0 • Bước đi: 3")).toBeInTheDocument();
     await answer(0);
     expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
+    expect(screen.getByText(DISPATCH_Q)).toBeInTheDocument();
+    for (const t of DISPATCH_OPTIONS)
+      expect(screen.getByRole("button", { name: t })).toBeDisabled();
     await next();
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
@@ -60,10 +63,12 @@ describe("DispatchLevel", () => {
     await userEvent.keyboard("{ArrowUp}");
     expect(cell(17)).toHaveTextContent("🛡️");
     expect(cell(22)).toHaveTextContent("");
+    expect(document.activeElement).toBe(cell(17));
     await userEvent.keyboard("{ArrowRight}");
     expect(cell(18)).toBeEmptyDOMElement();
     expect(screen.getByText("Vi khuẩn còn: 2 • Bước đi: 1")).toBeInTheDocument();
     expect(cell(17)).toHaveTextContent("🛡️");
+    expect(document.activeElement).toBe(cell(17));
   });
 
   it("arrow keys stop at the edge without error", async () => {

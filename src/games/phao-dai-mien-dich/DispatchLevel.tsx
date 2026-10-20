@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useAudio } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
@@ -55,6 +55,7 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
     text: START_FEEDBACK,
   });
 
+  const cells = useRef<(HTMLButtonElement | null)[]>([]);
   const asking = targets.size === 0;
 
   const fail = (text: string) => {
@@ -83,10 +84,14 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const to = neighbour(pos, e.key);
     if (!e.key.startsWith("Arrow")) return;
     e.preventDefault();
-    if (to !== null) goTo(to);
+    const to = neighbour(pos, e.key);
+    if (to === null || asking) return;
+    // The white cell moves to `to`, unless `to` holds a bacterium (eaten in place).
+    const landing = targets.has(to) ? pos : to;
+    goTo(to);
+    cells.current[landing]?.focus();
   };
 
   const answer = (i: number) => {
@@ -154,6 +159,9 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
               key={i}
               component="button"
               type="button"
+              ref={(el: HTMLButtonElement | null) => {
+                cells.current[i] = el;
+              }}
               aria-label={`Ô ${i + 1}`}
               aria-current={here ? "true" : undefined}
               onClick={() => goTo(i)}
@@ -187,11 +195,12 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
       <Typography component="h2" sx={{ fontSize: "1.16rem", fontWeight: 900, mt: 1.5 }}>
         {`Vi khuẩn còn: ${targets.size} • Bước đi: ${moves}`}
       </Typography>
-      {asking && !won && (
+      {asking && (
         <Choices
           title={DISPATCH_Q_TITLE}
           question={DISPATCH_Q}
           options={DISPATCH_OPTIONS}
+          disabled={won}
           onPick={answer}
         />
       )}

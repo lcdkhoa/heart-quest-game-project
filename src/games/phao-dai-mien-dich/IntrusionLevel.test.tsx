@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AudioProvider } from "@/audio/AudioProvider";
 import { seeded, shuffle } from "@/games/engine/rng";
 import { renderWithProviders, screen, userEvent } from "../../../test/render";
-import { INTRUSION_WHY, SAMPLES } from "./content";
+import { INTRUSION_WHY, INTRUSION_WHY_TITLE, SAMPLES } from "./content";
 import IntrusionLevel from "./IntrusionLevel";
 
 function setup() {
@@ -40,6 +40,8 @@ describe("IntrusionLevel", () => {
     await answer(0);
     expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByText(INTRUSION_WHY_TITLE)).toBeInTheDocument();
+    for (const t of INTRUSION_WHY) expect(screen.getByRole("button", { name: t })).toBeDisabled();
     await next();
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
