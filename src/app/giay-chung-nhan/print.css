@@ -1,16 +1,21 @@
 /* Parchment certificate (HTML view). Scales with its own width so it matches the 1684x1190 canvas. */
+/* Parchment palette: mirrors the constants at the top of src/features/certificate/draw.ts
+   (canvas cannot read CSS variables). Keep the two in sync. */
 .cert-sheet {
   --cert-ink: #4a2f1a;
   --cert-ink-soft: #7a5535;
   --cert-wax: #b3202a;
   --cert-border: #c69b54;
+  --cert-paper-light: #fbf1d6;
+  --cert-paper-mid: #f2dfae;
+  --cert-paper-dark: #e3c98a;
+  box-sizing: border-box;
   container-type: inline-size;
   width: 100%;
   max-width: 970px;
   aspect-ratio: 297 / 210;
   margin: 16px auto;
-  padding: 1.6cqw;
-  background: radial-gradient(circle at center, #fbf1d6 0%, #f2dfae 70%, #e3c98a 100%);
+  background: radial-gradient(circle at center, var(--cert-paper-light) 0%, var(--cert-paper-mid) 70%, var(--cert-paper-dark) 100%);
   color: var(--cert-ink);
   border: 5px solid var(--cert-border);
   box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
@@ -20,13 +25,21 @@
 .cert-inner {
   position: relative;
   height: 100%;
-  border: 3px double var(--cert-ink);
-  padding: 3.4cqw 5cqw;
+  box-sizing: border-box;
+  padding: 5cqw 6.6cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
+}
+
+.cert-inner::before {
+  content: "";
+  position: absolute;
+  inset: 1.6cqw;
+  border: 3px double var(--cert-ink);
+  pointer-events: none;
 }
 
 .cert-kicker { color: var(--cert-wax); font-size: 1.7cqw; font-weight: 600; letter-spacing: 0.08em; }
@@ -48,7 +61,8 @@
 }
 .cert-class { color: var(--cert-ink-soft); font-size: 2cqw; font-weight: 600; margin-top: 0.6cqw; }
 .cert-text { font-size: 1.9cqw; line-height: 1.5; margin: 0; }
-.cert-badges { font-size: 3.6cqw; letter-spacing: 1.2cqw; }
+.cert-badges { display: flex; gap: 1.2cqw; }
+.cert-badges svg { width: 5.4cqw; height: 5.4cqw; }
 .cert-rank { font-family: var(--font-cert-title), Georgia, serif; font-weight: 700; font-size: 2.4cqw; }
 .cert-score { font-size: 1.8cqw; font-weight: 600; }
 .cert-foot { display: flex; align-items: flex-end; justify-content: space-between; width: 100%; font-size: 1.55cqw; color: var(--cert-ink-soft); text-align: left; }
@@ -59,18 +73,25 @@
 @page { size: A4 landscape; margin: 0; }
 
 @media print {
-  html, body { background: #fff !important; }
-  /* Print only the certificate: hide everything else (HUD, footer, actions, snackbars). */
-  body * { visibility: hidden !important; }
-  .cert-sheet, .cert-sheet * { visibility: visible !important; }
+  /* Display-based isolation: nothing but the certificate stays in the layout, so no blank pages. */
+  .no-print,
+  .MuiSnackbar-root { display: none !important; }
+  html, body {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
   .cert-sheet {
-    position: fixed;
-    inset: 0;
+    display: block;
     width: 297mm;
     height: 210mm;
     max-width: none;
     margin: 0;
     box-shadow: none;
+    break-inside: avoid;
     page-break-inside: avoid;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;

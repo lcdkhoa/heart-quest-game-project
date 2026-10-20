@@ -23,6 +23,7 @@ export default function Hud() {
   return (
     <Box
       component="header"
+      className="no-print"
       sx={{
         position: "sticky",
         top: 0,
@@ -114,6 +115,7 @@ export function AppFooter() {
   return (
     <Box
       component="footer"
+      className="no-print"
       sx={{
         mt: "auto",
         py: 3,

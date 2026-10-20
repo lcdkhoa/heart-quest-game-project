@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CERT_COPY, CERT_HEIGHT, drawCertificate } from "./draw";
+
+class FakePath2D {
+  constructor(public d?: string) {}
+}
+vi.stubGlobal("Path2D", FakePath2D);
 
 function recorder() {
   const texts: { text: string; y: number }[] = [];

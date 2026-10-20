@@ -58,6 +58,14 @@ describe("CertificateView", () => {
     expect(screen.getByText(/Ngày hoàn thành: 20\/10\/2026/)).toBeInTheDocument();
   });
 
+  it("draws the three badges as svg, with no emoji", async () => {
+    const { container } = await view();
+    await screen.findByText("NGUYỄN LAN");
+    const badges = container.querySelector(".cert-badges");
+    expect(badges?.querySelectorAll("svg")).toHaveLength(3);
+    expect(badges?.textContent).not.toMatch(/[💎🛡💖]/u);
+  });
+
   it("hides the date line when there is no completion date", async () => {
     await view({ ...done(), certificateIssuedAt: null });
     await screen.findByText("NGUYỄN LAN");

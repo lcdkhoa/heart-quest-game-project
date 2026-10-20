@@ -1,3 +1,4 @@
+import { BADGE_COLORS, BADGE_PATHS, BADGE_RADIUS, type BadgeKind } from "./badges";
 import { fitFontSize } from "./fit";
 import type { CertificateData } from "./data";
 
@@ -14,9 +15,6 @@ const ROLL_LIGHT = "#d9b97a";
 const ROLL_DARK = "#a77b43";
 const WAX = "#b3202a";
 const WAX_DARK = "#7d1219";
-const BADGE_RED = "#d2434d";
-const BADGE_BLUE = "#3f7fbf";
-const BADGE_GOLD = "#d9a52b";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -131,39 +129,20 @@ function drawSeal(ctx: Ctx, cx: number, cy: number): void {
   ctx.fill();
 }
 
-type BadgeKind = "drop" | "shield" | "heart";
-
-/** Relic badges drawn with paths (no emoji glyphs). */
+/** Relic badges drawn with paths (no emoji glyphs); geometry shared with the HTML view. */
 function drawBadge(ctx: Ctx, kind: BadgeKind, cx: number, cy: number): void {
   ctx.lineWidth = 4;
-  ctx.strokeStyle = INK;
-  ctx.fillStyle = PAPER_LIGHT;
+  ctx.strokeStyle = BADGE_COLORS.ink;
+  ctx.fillStyle = BADGE_COLORS.paper;
   ctx.beginPath();
-  ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+  ctx.arc(cx, cy, BADGE_RADIUS, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  if (kind === "drop") {
-    ctx.fillStyle = BADGE_RED;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 26);
-    ctx.bezierCurveTo(cx + 26, cy + 2, cx + 22, cy + 26, cx, cy + 26);
-    ctx.bezierCurveTo(cx - 22, cy + 26, cx - 26, cy + 2, cx, cy - 26);
-    ctx.fill();
-  } else if (kind === "shield") {
-    ctx.fillStyle = BADGE_BLUE;
-    ctx.beginPath();
-    ctx.moveTo(cx - 22, cy - 22);
-    ctx.lineTo(cx + 22, cy - 22);
-    ctx.lineTo(cx + 22, cy + 4);
-    ctx.quadraticCurveTo(cx + 22, cy + 22, cx, cy + 30);
-    ctx.quadraticCurveTo(cx - 22, cy + 22, cx - 22, cy + 4);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    ctx.fillStyle = BADGE_GOLD;
-    heartPath(ctx, cx, cy, 22);
-    ctx.fill();
-  }
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = BADGE_COLORS[kind];
+  ctx.fill(new Path2D(BADGE_PATHS[kind]));
+  ctx.restore();
 }
 
 export function drawCertificate(

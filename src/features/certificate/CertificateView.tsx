@@ -10,6 +10,7 @@ import { useSnackbar } from "@/contexts/SnackbarContext";
 import { PageHeading } from "@/features/shell/RouteGuard";
 import { useProgress } from "@/storage/ProgressProvider";
 import { CSV_FILENAME, toCsv } from "./csv";
+import { BADGE_COLORS, BADGE_KINDS, BADGE_PATHS, BADGE_RADIUS } from "./badges";
 import { certificateData, resultRows } from "./data";
 import { buildCertificatePdf, downloadBlob } from "./download";
 import { CERT_COPY } from "./draw";
@@ -73,8 +74,11 @@ export default function CertificateView() {
   const dateLine = CERT_COPY.dateLine(data.completedDate);
 
   return (
-    <PageContainer tier="reading">
-      <Box sx={{ textAlign: "center" }}>
+    <PageContainer
+      tier="reading"
+      sx={{ "@media print": { maxWidth: "none", p: 0, m: 0, display: "block" } }}
+    >
+      <Box className="no-print" sx={{ textAlign: "center" }}>
         <Typography
           variant="overline"
           sx={{ color: "var(--lh-blood-red)", fontWeight: 700, letterSpacing: "0.08em" }}
@@ -109,7 +113,12 @@ export default function CertificateView() {
             {CERT_COPY.body[1]}
           </p>
           <div className="cert-badges" aria-hidden>
-            💎 🛡️ 💖
+            {BADGE_KINDS.map((kind) => (
+              <svg key={kind} viewBox="-48 -48 96 96" focusable="false" data-badge={kind}>
+                <circle r={BADGE_RADIUS} fill={BADGE_COLORS.paper} stroke={BADGE_COLORS.ink} strokeWidth={4} />
+                <path d={BADGE_PATHS[kind]} fill={BADGE_COLORS[kind]} />
+              </svg>
+            ))}
           </div>
           <div>
             <div className="cert-rank">{data.rank}</div>
@@ -125,7 +134,10 @@ export default function CertificateView() {
         </div>
       </div>
 
-      <Box sx={{ display: "flex", gap: 1.5, justifyContent: "center", flexWrap: "wrap", my: 2.5 }}>
+      <Box
+        className="no-print"
+        sx={{ display: "flex", gap: 1.5, justifyContent: "center", flexWrap: "wrap", my: 2.5 }}
+      >
         <ModernButton onClick={() => void downloadPdf()} sx={{ minHeight: 44 }}>
           📥 TẢI GIẤY CHỨNG NHẬN PDF
         </ModernButton>
@@ -143,7 +155,10 @@ export default function CertificateView() {
           📊 Xuất kết quả CSV
         </ModernButton>
       </Box>
-      <Typography sx={{ textAlign: "center", color: "text.secondary", fontSize: 13 }}>
+      <Typography
+        className="no-print"
+        sx={{ textAlign: "center", color: "text.secondary", fontSize: 13 }}
+      >
         Giấy chứng nhận được tạo ngay trên thiết bị. Tên và kết quả chưa được gửi lên máy chủ.
       </Typography>
     </PageContainer>
