@@ -9,6 +9,8 @@ import type { LevelProps } from "./engine/types";
  * Unregistered levels resolve to `null` and the level page shows a placeholder.
  */
 const LEVELS: Partial<Record<string, ComponentType<LevelProps>>> = {
+  "vuong-quoc-mau:1": dynamic(() => import("./vuong-quoc-mau/DecodeCellsLevel")),
+  "vuong-quoc-mau:2": dynamic(() => import("./vuong-quoc-mau/MatchFunctionsLevel")),
   "me-cung-trai-tim:1": dynamic(() => import("./me-cung-trai-tim/HeartLevel")),
   "me-cung-trai-tim:2": dynamic(() => import("./me-cung-trai-tim/RouteLevel")),
   "me-cung-trai-tim:3": dynamic(() => import("./me-cung-trai-tim/FixMapLevel")),
