@@ -54,12 +54,15 @@ Shell chỉ chấp nhận khi: đang ở màn game, chưa nhận lần nào, `e.
 | Ngôn ngữ | Chỉ tiếng Việt, không i18n. |
 | Hành vi | Được phép đổi so với baseline, nhưng **phải hỏi user kỹ** từng thay đổi khi soạn spec/plan. |
 | Styling | MUI + design token; tham khảo và copy common component từ `D:\personal_repo\littlehouse-project` (Ngôi Nhà Nhỏ) để quy chuẩn; được sáng tạo thêm vì đây là web game học, module con của Ngôi Nhà Nhỏ. **Theo brand sáng của Ngôi Nhà Nhỏ + điểm nhấn game** (không giữ nền tối của baseline). |
-| Video | Online: link YouTube theo component video của Ngôi Nhà Nhỏ (tạm mock link). Offline: dùng mp4 của baseline đóng gói kèm app — **chỉ** khi offline. Luật "xem hết mới mở nhiệm vụ": đang thảo luận. |
-| Route | Slug tiếng Việt không dấu: `/`, `/ban-do`, `/vuong-quoc-mau`, `/phao-dai-mien-dich`, `/me-cung-trai-tim`, `/cua-ai-cuoi`, `/kho-bau`, `/giay-chung-nhan`. Mỗi level là route riêng `/<chuong>/nhiem-vu-<n>`. Vào route chưa mở khóa → kiểm tra đã pass chặng/level trước chưa, chưa thì quay về. |
+| Video | Online: link YouTube theo component video của Ngôi Nhà Nhỏ (tạm mock link). mp4 của baseline đóng gói kèm app (`public/media`), dùng khi YouTube không dùng được — offline, bị chặn, lỗi (D-11). Nút "Bước vào nhiệm vụ" chỉ xuất hiện khi video tới cuối. Lần xem đầu: ẩn thanh tua, điều khiển tự làm (Phát/Tạm dừng, Lùi 10 giây, Xem lại từ đầu). Từ lần hai: điều khiển mặc định, tua tự do (D-09). |
+| Route | Slug tiếng Việt không dấu: `/`, `/ban-do`, `/vuong-quoc-mau`, `/phao-dai-mien-dich`, `/me-cung-trai-tim`, `/cua-ai-cuoi`, `/kho-bau`, `/giay-chung-nhan`. Trang giới thiệu nhiệm vụ của chương: `/<chuong>/nhiem-vu`. Mỗi level là route riêng `/<chuong>/nhiem-vu-<n>`. Vào route chưa mở khóa → kiểm tra đã pass chặng/level trước chưa, chưa thì quay về. |
 | Dữ liệu | Chưa có người dùng thật → schema mới hoàn toàn, không migrate dữ liệu baseline, không cần version. |
 | Chứng nhận | Giữ cách dựng PDF từ canvas như baseline; phong cách cuộn giấy da thời trung cổ. |
-| Deploy | Hiện tại Vercel; sau này có thể Oracle hoặc Azure/AWS → tránh phụ thuộc tính năng riêng của Vercel. |
-| Offline | Cho phép PWA chạy offline. |
+| Deploy | Hiện tại Vercel; sau này có thể Oracle hoặc Azure/AWS → tránh phụ thuộc tính năng riêng của Vercel. DNS do Cloudflare quản lý. |
+| Offline | Cho phép PWA chạy offline — **giai đoạn 2** (sau bản web). |
+| Hạn & phạm vi | Bản web chơi trọn 3 chương lên Vercel **trước 2026-10-22**. PWA, Docker/standalone, backend: giai đoạn 2. |
+| Backend (sau) | Dùng chung tài khoản Ngôi Nhà Nhỏ (better-auth của littlehouse). |
+| Hành vi chi tiết | Xem `docs/specs/2026-10-20-nextjs-migration-design.md` §12 (Q1–Q28) và D-10, D-11. |
 | Tên miền | Hiện độc lập; khi deploy: `honghongphieuluuki.ngoinhanho.com.vn`. |
 
 ## 3. Quy tắc bắt buộc
@@ -80,6 +83,7 @@ Shell chỉ chấp nhận khi: đang ở màn game, chưa nhận lần nào, `e.
 - Author duy nhất: **lcdkhoa**. Dùng git config local của repo, không dựa vào config global.
 - **Không** thêm `Co-Authored-By`, không thêm dòng "Generated with …" vào commit message hay PR description.
 - Chỉ commit / push khi user yêu cầu. Không force-push, không `--no-verify`.
+  - Ngoại lệ đã được duyệt cho **giai đoạn 1** (D-12): được push lên `main` khi một milestone đã qua đủ cổng kiểm chứng. Vercel deploy tự động từ `main`.
 
 - Remote: `origin` = `https://github.com/lcdkhoa/heart-quest`.
 
@@ -110,6 +114,8 @@ Shell chỉ chấp nhận khi: đang ở màn game, chưa nhận lần nào, `e.
 | Thực thi | **Senior Dev** | Code + test theo plan đã duyệt |
 
 Định nghĩa vai trò cho Claude Code: `.claude/agents/{sa,pm,ba,qa,senior-dev}.md`. Agent khác dùng các file này làm mô tả vai trò.
+
+**Giới hạn sub-agent:** tối đa **2** sub-agent chạy cùng lúc. Cần nhiều vai/task hơn thì chạy theo đợt, mỗi đợt ≤ 2.
 
 Agent ngoài hệ sinh thái Claude có thể nhận phần thực thi, nhưng phải tuân thủ toàn bộ file này và chỉ làm theo plan đã được duyệt.
 
