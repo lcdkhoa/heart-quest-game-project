@@ -16,6 +16,7 @@ const LEVELS: Partial<Record<string, ComponentType<LevelProps>>> = {
   "phao-dai-mien-dich:2": dynamic(() => import("./phao-dai-mien-dich/DispatchLevel")),
   "phao-dai-mien-dich:3": dynamic(() => import("./phao-dai-mien-dich/AntigenLevel")),
   "phao-dai-mien-dich:4": dynamic(() => import("./phao-dai-mien-dich/MemoryLevel")),
+  "phao-dai-mien-dich:5": dynamic(() => import("./phao-dai-mien-dich/VaccineLevel")),
   "me-cung-trai-tim:1": dynamic(() => import("./me-cung-trai-tim/HeartLevel")),
   "me-cung-trai-tim:2": dynamic(() => import("./me-cung-trai-tim/RouteLevel")),
   "me-cung-trai-tim:3": dynamic(() => import("./me-cung-trai-tim/FixMapLevel")),

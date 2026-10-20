@@ -246,3 +246,28 @@ export const MEMORY_WIN =
   "Tế bào nhớ đặc hiệu giúp đáp ứng miễn dịch thứ cấp thường nhanh và hiệu quả hơn.";
 export const MEMORY_WRONG =
   "Hồng cầu không sản xuất kháng thể. Sự khác biệt gắn với trí nhớ miễn dịch đặc hiệu.";
+
+// ---- Level 5 texts (g2:70) ----
+
+export const VACCINE_KICKER = "HỘI ĐỒNG CHUYÊN GIA NHÍ • PHIÊN 1/1";
+export const VACCINE_SIDE =
+  "Hãy cân nhắc từng phương án. Chọn sai, Hồng Hồng sẽ giải thích để bạn sửa.";
+export const VACCINE_VERIFY = "🔍 Trình bày kết luận hội đồng";
+export const VACCINE_EMPTY = "Hội đồng cần lựa chọn các nhận định trước khi kết luận.";
+export const VACCINE_REASON_TITLE = "🎤 Bảo vệ kết luận";
+export const VACCINE_REASON_Q =
+  "Một bạn hỏi: “Tiêm vaccine rồi có cần phòng bệnh nữa không?”. Đâu là cách lý giải thuyết phục?";
+export const VACCINE_REASON_OPTIONS: readonly string[] = [
+  "Vẫn cần, vì vaccine không bảo vệ tuyệt đối trong mọi trường hợp và cần kết hợp biện pháp phòng bệnh khác.",
+  "Không cần, vaccine thay thế hoàn toàn hàng rào da và vệ sinh.",
+  "Không cần, vì vaccine loại bỏ mọi tác nhân gây bệnh trong môi trường.",
+];
+export const VACCINE_REASON_ANSWER = 0;
+export const VACCINE_REASON_WRONG =
+  "Lý giải chưa chính xác. Hãy liên hệ đến mức bảo vệ và trí nhớ miễn dịch.";
+export const VACCINE_WIN =
+  "Vaccine kích thích miễn dịch nhưng không thay thế mọi biện pháp phòng bệnh.";
+export const vaccineSelectionWrong = (missed: number, wrong: number) =>
+  `Chưa chính xác: có ${missed} nhận định đúng chưa được chọn và ${wrong} nhận định chưa đúng đang được chọn. Hãy đọc lại, không chọn bằng cách đoán mò.`;
+
+export const LESSONS_TITLE = "5 BÀI HỌC CỦA BIỆT ĐỘI MIỄN DỊCH";
