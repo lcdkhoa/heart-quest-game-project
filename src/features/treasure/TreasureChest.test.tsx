@@ -3,7 +3,10 @@ import { screen, userEvent, waitFor } from "../../../test/render";
 import { renderShell, withAllCleared, withPlayer } from "../shell/shellTestUtils";
 import TreasureChest from "./TreasureChest";
 
-const solved = () => ({ ...withAllCleared(withPlayer()), gateSolvedAt: "2026-10-20T08:00:00.000Z" });
+const solved = () => ({
+  ...withAllCleared(withPlayer()),
+  gateSolvedAt: "2026-10-20T08:00:00.000Z",
+});
 
 describe("TreasureChest", () => {
   it("opening dispatches issueCertificate and navigates to /giay-chung-nhan", async () => {

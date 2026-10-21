@@ -15,7 +15,12 @@
   max-width: 970px;
   aspect-ratio: 297 / 210;
   margin: 16px auto;
-  background: radial-gradient(circle at center, var(--cert-paper-light) 0%, var(--cert-paper-mid) 70%, var(--cert-paper-dark) 100%);
+  background: radial-gradient(
+    circle at center,
+    var(--cert-paper-light) 0%,
+    var(--cert-paper-mid) 70%,
+    var(--cert-paper-dark) 100%
+  );
   color: var(--cert-ink);
   border: 5px solid var(--cert-border);
   box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
@@ -42,10 +47,29 @@
   pointer-events: none;
 }
 
-.cert-kicker { color: var(--cert-wax); font-size: 1.7cqw; font-weight: 600; letter-spacing: 0.08em; }
-.cert-title { font-family: var(--font-cert-title), Georgia, serif; font-weight: 700; font-size: 5cqw; line-height: 1.1; margin: 0.4cqw 0; }
-.cert-award { color: var(--cert-ink-soft); font-size: 2.1cqw; font-weight: 600; }
-.cert-granted { color: var(--cert-ink-soft); font-size: 1.8cqw; margin: 0; }
+.cert-kicker {
+  color: var(--cert-wax);
+  font-size: 1.7cqw;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.cert-title {
+  font-family: var(--font-cert-title), Georgia, serif;
+  font-weight: 700;
+  font-size: 5cqw;
+  line-height: 1.1;
+  margin: 0.4cqw 0;
+}
+.cert-award {
+  color: var(--cert-ink-soft);
+  font-size: 2.1cqw;
+  font-weight: 600;
+}
+.cert-granted {
+  color: var(--cert-ink-soft);
+  font-size: 1.8cqw;
+  margin: 0;
+}
 .cert-name {
   --cert-name-scale: 1;
   width: 100%;
@@ -59,24 +83,72 @@
   border-bottom: 2px solid var(--cert-ink);
   padding-bottom: 0.3cqw;
 }
-.cert-class { color: var(--cert-ink-soft); font-size: 2cqw; font-weight: 600; margin-top: 0.6cqw; }
-.cert-text { font-size: 1.9cqw; line-height: 1.5; margin: 0; }
-.cert-badges { display: flex; gap: 1.2cqw; }
-.cert-badges svg { width: 5.4cqw; height: 5.4cqw; }
-.cert-rank { font-family: var(--font-cert-title), Georgia, serif; font-weight: 700; font-size: 2.4cqw; }
-.cert-score { font-size: 1.8cqw; font-weight: 600; }
-.cert-foot { display: flex; align-items: flex-end; justify-content: space-between; width: 100%; font-size: 1.55cqw; color: var(--cert-ink-soft); text-align: left; }
-.cert-foot > :last-child { text-align: right; font-family: var(--font-cert-title), Georgia, serif; font-style: italic; font-size: 1.9cqw; color: var(--cert-ink); }
+.cert-class {
+  color: var(--cert-ink-soft);
+  font-size: 2cqw;
+  font-weight: 600;
+  margin-top: 0.6cqw;
+}
+.cert-text {
+  font-size: 1.9cqw;
+  line-height: 1.5;
+  margin: 0;
+}
+.cert-badges {
+  display: flex;
+  gap: 1.2cqw;
+}
+.cert-badges svg {
+  width: 5.4cqw;
+  height: 5.4cqw;
+}
+.cert-rank {
+  font-family: var(--font-cert-title), Georgia, serif;
+  font-weight: 700;
+  font-size: 2.4cqw;
+}
+.cert-score {
+  font-size: 1.8cqw;
+  font-weight: 600;
+}
+.cert-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 1.55cqw;
+  color: var(--cert-ink-soft);
+  text-align: left;
+}
+.cert-foot > :last-child {
+  text-align: right;
+  font-family: var(--font-cert-title), Georgia, serif;
+  font-style: italic;
+  font-size: 1.9cqw;
+  color: var(--cert-ink);
+}
 
-.cert-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+.cert-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
 
-@page { size: A4 landscape; margin: 0; }
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
 
 @media print {
   /* Display-based isolation: nothing but the certificate stays in the layout, so no blank pages. */
   .no-print,
-  .MuiSnackbar-root { display: none !important; }
-  html, body {
+  .MuiSnackbar-root {
+    display: none !important;
+  }
+  html,
+  body {
     display: block !important;
     height: auto !important;
     min-height: 0 !important;

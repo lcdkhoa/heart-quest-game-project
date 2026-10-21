@@ -48,6 +48,27 @@ export const completedProgress = () => ({
   certificateIssuedAt: T,
 });
 
+/** Chapter 1 cleared only. */
+export const chapter1ClearedProgress = () => ({
+  ...playerOnly(),
+  chapters: {
+    ...playerOnly().chapters,
+    "vuong-quoc-mau": chapter([40, 15, 20]),
+  },
+});
+
+/** All 3 chapters cleared, gate unsolved. */
+export const allChaptersClearedProgress = () => ({
+  player: { name: "Lan", className: "8A1" },
+  chapters: {
+    "vuong-quoc-mau": chapter([40, 15, 20]),
+    "phao-dai-mien-dich": chapter([100, 100, 100, 100, 100]),
+    "me-cung-trai-tim": chapter([20, 50, 30]),
+  },
+  gateSolvedAt: null,
+  certificateIssuedAt: null,
+});
+
 /** Writes progress before any page script runs (only when nothing is stored yet). */
 export async function seedProgress(page: Page, progress: unknown) {
   await page.addInitScript(
@@ -55,5 +76,15 @@ export async function seedProgress(page: Page, progress: unknown) {
       if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, value);
     },
     [STORAGE_KEY, JSON.stringify(progress)] as const,
+  );
+}
+
+/** Pre-seeds heart_quest_map_seen milestone. */
+export async function seedMapSeen(page: Page, seen: number) {
+  await page.addInitScript(
+    ([key, value]) => {
+      window.localStorage.setItem(key, String(value));
+    },
+    ["heart_quest_map_seen", seen] as const,
   );
 }

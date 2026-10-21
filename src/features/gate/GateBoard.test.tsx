@@ -6,8 +6,10 @@ import { renderShell, withAllCleared, withPlayer } from "../shell/shellTestUtils
 import GateBoard from "./GateBoard";
 
 const cleared = () => withAllCleared(withPlayer());
-const roleBtn = (i: number) => screen.getByRole("button", { name: new RegExp(CHAPTERS[i].relicRole) });
-const relicBtn = (i: number) => screen.getByRole("button", { name: new RegExp(CHAPTERS[i].relicName) });
+const roleBtn = (i: number) =>
+  screen.getByRole("button", { name: new RegExp(CHAPTERS[i].relicRole) });
+const relicBtn = (i: number) =>
+  screen.getByRole("button", { name: new RegExp(CHAPTERS[i].relicName) });
 
 async function setup(rng?: () => number, progress = cleared()) {
   const r = await renderShell(<GateBoard rng={rng} />, { progress });
@@ -49,7 +51,9 @@ describe("GateBoard", () => {
       await userEvent.click(relicBtn(i));
       await userEvent.click(roleBtn(i));
     }
-    expect(screen.getByRole("status")).toHaveTextContent("Xuất sắc! Tất cả ổ khóa đã được giải mã.");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Xuất sắc! Tất cả ổ khóa đã được giải mã.",
+    );
     await waitFor(async () => expect((await repo.load())?.gateSolvedAt).toBeTruthy());
     await userEvent.click(screen.getByRole("button", { name: "✨ MỞ CỔNG KHO BÁU" }));
     expect(router.push).toHaveBeenCalledWith("/kho-bau");
@@ -65,8 +69,13 @@ describe("GateBoard", () => {
   });
 
   it("already solved gate renders open with the continue button", async () => {
-    const { router } = await setup(undefined, { ...cleared(), gateSolvedAt: "2026-10-20T08:00:00.000Z" });
-    expect(screen.getByRole("status")).toHaveTextContent("Xuất sắc! Tất cả ổ khóa đã được giải mã.");
+    const { router } = await setup(undefined, {
+      ...cleared(),
+      gateSolvedAt: "2026-10-20T08:00:00.000Z",
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Xuất sắc! Tất cả ổ khóa đã được giải mã.",
+    );
     await userEvent.click(screen.getByRole("button", { name: "✨ MỞ CỔNG KHO BÁU" }));
     expect(router.push).toHaveBeenCalledWith("/kho-bau");
   });

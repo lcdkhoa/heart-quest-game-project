@@ -1,10 +1,10 @@
-import MapBoard from "@/features/shell/MapBoard";
+import AdventureMap from "@/features/map/AdventureMap";
 import RouteGuard from "@/features/shell/RouteGuard";
 
 export default function MapPage() {
   return (
     <RouteGuard route={{ kind: "map" }}>
-      <MapBoard />
+      <AdventureMap />
     </RouteGuard>
   );
 }

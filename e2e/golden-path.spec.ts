@@ -14,11 +14,20 @@ test("golden path: welcome -> 3 chapters -> gate -> treasure -> certificate PDF"
   await expect(page.getByText(/Xin chào Nguyễn Văn An!/)).toBeVisible();
 
   await playChapter1(page);
-  await expect(page.getByText("Đã giải cứu 1 / 3")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Tinh thể Máu: đã có" })).toBeVisible();
+  await expect(page.locator('[aria-live="polite"]')).toContainText(
+    "Đã mở khóa Pháo đài Miễn dịch!",
+  );
+
   await playChapter2(page);
-  await expect(page.getByText("Đã giải cứu 2 / 3")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Lá chắn Bảo vệ: đã có" })).toBeVisible();
+  await expect(page.locator('[aria-live="polite"]')).toContainText("Đã mở khóa Mê cung Trái tim!");
+
   await playChapter3(page);
-  await expect(page.getByText("Đã giải cứu 3 / 3")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Trái tim Năng lượng: đã có" })).toBeVisible();
+  await expect(page.locator('[aria-live="polite"]')).toContainText(
+    "Đủ ba bảo vật rồi! Vào Cửa ải cuối thôi!",
+  );
 
   await openTreasure(page);
 

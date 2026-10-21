@@ -19,13 +19,19 @@ const press = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" }).click();
 
 /** Shared by the three chapters: map -> video (ended) -> briefing -> first level. */
-async function enterChapter(page: Page, chapterName: string) {
-  await page.getByRole("button", { name: new RegExp(chapterName) }).click();
-  await expect(page.getByRole("heading", { level: 1, name: chapterName })).toBeVisible();
+async function enterChapter(page: Page, ch: (typeof CHAPTERS)[number]) {
+  await page
+    .getByRole("button", {
+      name: new RegExp(`^Chương ${ch.order}: ${ch.mapName}`),
+    })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: ch.name })).toBeVisible();
   await expect(page.locator("video")).toBeVisible();
   await page.evaluate(() => {
     const v = document.querySelector("video")!;
-    v.currentTime = v.duration;
+    if (Number.isFinite(v.duration)) {
+      v.currentTime = v.duration;
+    }
     v.dispatchEvent(new Event("ended"));
   });
   await press(page, /BƯỚC VÀO NHIỆM VỤ/);
@@ -47,7 +53,7 @@ async function levelDone(page: Page, next: RegExp) {
 
 export async function playChapter1(page: Page) {
   const ch = CHAPTERS[0];
-  await enterChapter(page, ch.name);
+  await enterChapter(page, ch);
 
   // 1. Giải mã tế bào
   await expect(page).toHaveURL(/nhiem-vu-1$/);
@@ -80,7 +86,7 @@ export async function playChapter1(page: Page) {
 
 export async function playChapter2(page: Page) {
   const ch = CHAPTERS[1];
-  await enterChapter(page, ch.name);
+  await enterChapter(page, ch);
 
   // 1. Báo động xâm nhập: sample positions are random and every name is "Mẫu vật N", so the 3
   // bacteria are found by their green glyph (a decorative svg inside each sample button).
@@ -125,7 +131,7 @@ export async function playChapter2(page: Page) {
 
 export async function playChapter3(page: Page) {
   const ch = CHAPTERS[2];
-  await enterChapter(page, ch.name);
+  await enterChapter(page, ch);
 
   // 1. Bốn ngăn tim
   for (const n of ["Tâm nhĩ phải", "Tâm thất phải", "Tâm nhĩ trái", "Tâm thất trái"]) {
@@ -148,7 +154,7 @@ export async function playChapter3(page: Page) {
 
 /** Map -> gate (match relics to roles) -> treasure chest -> certificate. */
 export async function openTreasure(page: Page) {
-  await press(page, "🔑 MỞ CỔNG KHO BÁU");
+  await press(page, /^Cửa ải cuối/);
   await expect(page).toHaveURL(/\/cua-ai-cuoi$/);
   for (const ch of CHAPTERS) {
     await press(page, new RegExp(ch.relicName));

@@ -57,7 +57,9 @@ describe("RepairVesselLevel", () => {
   it("dropping red/white cell counts an error with baseline feedback", async () => {
     const onComplete = setup();
     await dropOnWound(/^🔴 Hồng cầu/);
-    expect(screen.getByText(/Hồng cầu có chức năng chủ yếu là vận chuyển khí\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Hồng cầu có chức năng chủ yếu là vận chuyển khí\./),
+    ).toBeInTheDocument();
     await dropOnWound(/^⚪ Bạch cầu/);
     expect(screen.getByText(/Bạch cầu chủ yếu tham gia bảo vệ cơ thể\./)).toBeInTheDocument();
     await plugAll();

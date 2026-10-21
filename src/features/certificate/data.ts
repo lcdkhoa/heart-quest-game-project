@@ -39,7 +39,15 @@ export function certificateData(p: Progress, locale: "vi-VN" = "vi-VN"): Certifi
 export function resultRows(p: Progress): (string | number)[][] {
   const total = totalScore(p);
   const header: (string | number)[] = [
-    "Họ tên", "Lớp", "Chặng 1", "Chặng 2", "Chặng 3", "Tổng điểm", "Số bảo vật", "Danh hiệu", "Ngày",
+    "Họ tên",
+    "Lớp",
+    "Chặng 1",
+    "Chặng 2",
+    "Chặng 3",
+    "Tổng điểm",
+    "Số bảo vật",
+    "Danh hiệu",
+    "Ngày",
   ];
   const row: (string | number)[] = [
     p.player?.name ?? "",

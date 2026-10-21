@@ -10,6 +10,7 @@ export interface MapNodeButtonProps {
   isPop?: boolean;
   isShake?: boolean;
   onPointerDown?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onTouchStart?: () => void;
   onClick?: () => void;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -25,6 +26,7 @@ export default function MapNodeButton({
   isPop = false,
   isShake = false,
   onPointerDown,
+  onTouchStart,
   onClick,
   onMouseEnter,
   onMouseLeave,
@@ -61,6 +63,7 @@ export default function MapNodeButton({
       aria-label={node.ariaLabel}
       aria-disabled={isLocked ? "true" : "false"}
       onPointerDown={onPointerDown}
+      onTouchStart={onTouchStart}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -82,6 +85,7 @@ export default function MapNodeButton({
         cursor: isLocked ? "default" : "pointer",
         outline: "none",
         zIndex: isCurrent ? 5 : 3,
+        pointerEvents: "auto",
         touchAction: "manipulation",
         "&:focus-visible": {
           outline: "3px solid",

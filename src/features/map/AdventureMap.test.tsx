@@ -3,11 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "../../../test/render";
 import { MAP_SEEN_KEY } from "./mapSeen";
 import AdventureMap from "./AdventureMap";
-import {
-  renderShell,
-  withChapter1Cleared,
-  withPlayer,
-} from "../shell/shellTestUtils";
+import { renderShell, withChapter1Cleared, withPlayer } from "../shell/shellTestUtils";
 
 // Mock audio
 const mockPlay = vi.fn();
@@ -102,7 +98,9 @@ describe("AdventureMap", () => {
     expect(successCalls).toHaveLength(1);
 
     // Speech bubble appeared
-    expect(screen.getByText("Đã mở khóa Pháo đài Miễn dịch!", { selector: ".say" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Đã mở khóa Pháo đài Miễn dịch!", { selector: ".say" }),
+    ).toBeInTheDocument();
 
     // Live region updated
     const liveRegion = screen.getByTestId("map-live-region");

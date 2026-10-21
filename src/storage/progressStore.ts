@@ -10,8 +10,7 @@ import {
 import { STORAGE_KEY, type ProgressRepository } from "./ProgressRepository";
 
 export type StoreState =
-  | { status: "loading" }
-  | { status: "ready"; progress: Progress; persistent: boolean };
+  { status: "loading" } | { status: "ready"; progress: Progress; persistent: boolean };
 
 export type ProgressAction =
   | { type: "setPlayer"; player: Player }

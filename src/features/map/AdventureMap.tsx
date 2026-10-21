@@ -30,10 +30,7 @@ export default function AdventureMap() {
   const progress = state.status === "ready" ? state.progress : null;
   const hasPlayer = Boolean(progress?.player);
 
-  const currentMilestone = useMemo(
-    () => (progress ? milestone(progress) : 0),
-    [progress],
-  );
+  const currentMilestone = useMemo(() => (progress ? milestone(progress) : 0), [progress]);
 
   const playSfx = useCallback(
     (sfx: "success" | "error") => {
@@ -61,15 +58,12 @@ export default function AdventureMap() {
     playSfx,
   });
 
-  const nodes = useMemo(
-    () => (progress ? buildMapModel(progress) : []),
-    [progress],
-  );
+  const nodes = useMemo(() => (progress ? buildMapModel(progress) : []), [progress]);
 
   // Active desktop hover preview node
   const [activePreviewNodeId, setActivePreviewNodeId] = useState<string | null>(null);
   // Active mobile/touch bottom sheet node
-  const [activeSheetNode, setActiveSheetNode] = useState<typeof nodes[0] | null>(null);
+  const [activeSheetNode, setActiveSheetNode] = useState<(typeof nodes)[0] | null>(null);
 
   const lastPointerTypeRef = useRef<string>("mouse");
   const cardHoverRef = useRef<boolean>(false);
@@ -90,8 +84,12 @@ export default function AdventureMap() {
     lastPointerTypeRef.current = e.pointerType || "mouse";
   }, []);
 
+  const handleTouchStart = useCallback(() => {
+    lastPointerTypeRef.current = "touch";
+  }, []);
+
   const handleNodeClick = useCallback(
-    (node: typeof nodes[0]) => {
+    (node: (typeof nodes)[0]) => {
       if (running) {
         fastForward();
       }
@@ -102,8 +100,7 @@ export default function AdventureMap() {
       }
 
       const isTouch =
-        lastPointerTypeRef.current === "touch" ||
-        lastPointerTypeRef.current === "pen";
+        lastPointerTypeRef.current === "touch" || lastPointerTypeRef.current === "pen";
 
       if (isTouch) {
         if (activeSheetNode?.id === node.id) {
@@ -122,7 +119,7 @@ export default function AdventureMap() {
     [running, fastForward, activeSheetNode, nudgeLocked, router],
   );
 
-  const handleNodeMouseEnter = useCallback((node: typeof nodes[0]) => {
+  const handleNodeMouseEnter = useCallback((node: (typeof nodes)[0]) => {
     if (lastPointerTypeRef.current === "mouse") {
       setActivePreviewNodeId(node.id);
     }
@@ -220,12 +217,12 @@ export default function AdventureMap() {
         data-testid="map-live-region"
         sx={{
           position: "absolute",
-          width: 1,
-          height: 1,
+          width: "1px",
+          height: "1px",
           p: 0,
-          m: -1,
+          margin: "-1px",
           overflow: "hidden",
-          clip: "rect(0 0 0 0)",
+          clip: "rect(0, 0, 0, 0)",
           whiteSpace: "nowrap",
           border: 0,
         }}
@@ -249,7 +246,8 @@ export default function AdventureMap() {
             Bản đồ phiêu lưu
           </PageHeading>
           <Typography sx={{ color: "text.secondary", mt: 0.5 }}>
-            Xin chào {playerName}! Đưa Hồng Hồng đi qua ba vùng đất trong cơ thể và mang về đủ ba bảo vật.
+            Xin chào {playerName}! Đưa Hồng Hồng đi qua ba vùng đất trong cơ thể và mang về đủ ba
+            bảo vật.
           </Typography>
         </Box>
 
@@ -333,12 +331,7 @@ export default function AdventureMap() {
             zIndex: 6,
           }}
         >
-          <HongHongSprite
-            running={running}
-            facing={facing}
-            atNode={atNode}
-            durMs={durMs}
-          />
+          <HongHongSprite running={running} facing={facing} atNode={atNode} durMs={durMs} />
 
           {/* Hong Hong Speech Bubble */}
           {say && (
@@ -384,7 +377,14 @@ export default function AdventureMap() {
         >
           <Box
             component="ol"
-            sx={{ listStyle: "none", m: 0, p: 0, width: "100%", height: "100%", position: "relative" }}
+            sx={{
+              listStyle: "none",
+              m: 0,
+              p: 0,
+              width: "100%",
+              height: "100%",
+              position: "relative",
+            }}
           >
             {nodes.map((node) => (
               <Box
@@ -404,6 +404,7 @@ export default function AdventureMap() {
                   isPop={popKey === node.id}
                   isShake={shakeKey === node.id}
                   onPointerDown={handlePointerDown}
+                  onTouchStart={handleTouchStart}
                   onClick={() => handleNodeClick(node)}
                   onMouseEnter={() => handleNodeMouseEnter(node)}
                   onMouseLeave={handleNodeMouseLeave}
