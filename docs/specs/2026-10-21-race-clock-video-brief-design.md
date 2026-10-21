@@ -1,9 +1,9 @@
 # Heart Quest: đồng hồ thi đua, điều khiển video, bảng nhiệm vụ chương (2026-10-21)
 
-**Trạng thái:** bản nháp, chờ user duyệt.
+**Trạng thái:** user duyệt 2026-10-21.
 **Nguồn:**
 - đề xuất của giáo viên (đồng hồ để phân thắng thua khi bằng điểm);
-- user duyệt mockup UI: https://claude.ai/artifact/PbbkqvreFYAdfXYEtP8BAx;
+- user duyệt mockup UI: https://claude.ai/artifact/PbbkqvreFYAdfXYEtP8BAx (bản v2, khớp spec). Bản sao trong repo: `docs/mockups/2026-10-21-race-clock-video-brief/mockup.html` kèm ảnh tham chiếu `desktop-*.png` (1280px) và `mobile-*.png` (375px);
 - phân tích 4 vai SA, BA, PM, QA trên HEAD `3657393`.
 
 **Plan thực thi:** `docs/plans/2026-10-21-race-clock-video-brief.md`.
@@ -152,6 +152,7 @@ File: `src/features/video/StoryVideo.tsx`, `ChapterVideo.tsx`, icon mới trong 
   - nút "⚡ BƯỚC VÀO NHIỆM VỤ" và "Xem lại video";
   - khi xuất hiện, focus chuyển vào nút CTA;
   - bấm "Xem lại video" thì end-card ẩn và video phát lại từ đầu. Mode vẫn là `first`; nút CTA chuyển xuống ô dưới (O11).
+  - **dưới `sm` (điện thoại):** ẩn huy hiệu và tiêu đề; chỉ còn nút CTA thu gọn (cao 44px) ở giữa và nút "Xem lại video" dạng chỉ-icon (40×40, `aria-label="Xem lại video"`) ở góc trên phải. Không được tràn khỏi khung video ở bề rộng 320px.
 - **Ô CTA cố định** ngay dưới hàng nút, giữ chỗ để bố cục không nhảy:
   - trước khi xem xong: gợi ý có ổ khóa "Xem hết video để mở khóa nhiệm vụ của chương." (không phải nút);
   - sau khi xem xong: "✓ Bạn đã xem xong câu chuyện."; nút "⚡ BƯỚC VÀO NHIỆM VỤ" (rộng toàn màn hình trên điện thoại) chỉ có ở ô này khi end-card đang ẩn (O11);
@@ -168,7 +169,7 @@ File: `src/features/video/StoryVideo.tsx`, `ChapterVideo.tsx`, icon mới trong 
   - "Bảo vật: `relicSymbol` `mapRelicName`".
 - **Hồng Hồng** (`/images/hong-hong.webp`) cùng bong bóng thoại chứa `chapter.intro`.
 - **Đường nhiệm vụ** (`<ol>`):
-  - Ngang trên `md` trở lên, dọc trên điện thoại, nối bằng nét đứt.
+  - Ngang từ breakpoint `sm` (600px) trở lên, dọc dưới `sm`, nối bằng nét đứt.
   - Mỗi nhiệm vụ có một trong ba trạng thái:
     - **đã qua:** xanh, dấu ✓, nhãn `raw/max` lấy từ `levels[n]`;
     - **hiện tại** (`firstUnpassedLevel`): đỏ, nhịp sáng (tắt khi reduced-motion), nhãn "Sẵn sàng";
