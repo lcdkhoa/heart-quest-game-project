@@ -8,6 +8,12 @@ import {
   rankFor,
   totalScore,
 } from "@/domain/scoring";
+import {
+  chapterElapsedMs,
+  formatHms,
+  gateElapsedTotalMs,
+  totalElapsedMs,
+} from "@/domain/stageClock";
 
 export interface CertificateData {
   name: string;
@@ -38,6 +44,7 @@ export function certificateData(p: Progress, locale: "vi-VN" = "vi-VN"): Certifi
 
 export function resultRows(p: Progress): (string | number)[][] {
   const total = totalScore(p);
+  const totalMs = totalElapsedMs(p);
   const header: (string | number)[] = [
     "Họ tên",
     "Lớp",
@@ -45,6 +52,8 @@ export function resultRows(p: Progress): (string | number)[][] {
     "Chặng 2",
     "Chặng 3",
     "Tổng điểm",
+    "Tổng thời gian (giây)",
+    "Tổng thời gian",
     "Số bảo vật",
     "Danh hiệu",
     "Ngày",
@@ -54,6 +63,8 @@ export function resultRows(p: Progress): (string | number)[][] {
     p.player?.className ?? "",
     ...CHAPTERS.map((c) => chapterScore(p, c.slug)),
     total,
+    Math.floor(totalMs / 1000),
+    formatHms(totalMs),
     clearedCount(p),
     rankFor(total),
     formatDate(p.certificateIssuedAt, "vi-VN"),
@@ -62,5 +73,11 @@ export function resultRows(p: Progress): (string | number)[][] {
     header.push(`Lỗi chặng ${i + 1}`, `Gợi ý chặng ${i + 1}`);
     row.push(chapterErrors(p, c.slug), chapterHints(p, c.slug));
   });
+  CHAPTERS.forEach((c, i) => {
+    header.push(`Thời gian chặng ${i + 1} (giây)`);
+    row.push(Math.floor(chapterElapsedMs(p, c.slug) / 1000));
+  });
+  header.push("Thời gian cửa ải cuối (giây)");
+  row.push(Math.floor(gateElapsedTotalMs(p) / 1000));
   return [header, row];
 }
