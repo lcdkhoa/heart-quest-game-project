@@ -1,7 +1,8 @@
 "use client";
 
-import { Box, ButtonBase, Typography } from "@mui/material";
-import { BADGE_COLORS, BADGE_PATHS } from "@/features/certificate/badges";
+import { Box, ButtonBase } from "@mui/material";
+import { BADGE_PATHS, type BadgeKind } from "@/features/certificate/badges";
+import { tokens } from "@/styles/color";
 import { buildWaypoints } from "./layout";
 import type { MapNode } from "./mapModel";
 
@@ -47,18 +48,34 @@ export default function MapNodeButton({
   const isGate = node.kind === "gate";
   const isTreasure = node.kind === "treasure";
 
-  const discSize = isGate ? 56 : 68;
+  let relicKind: BadgeKind | null = null;
+  let chapterNum: number | null = null;
+  if (node.id === "vuong-quoc-mau") {
+    relicKind = "drop";
+    chapterNum = 1;
+  } else if (node.id === "phao-dai-mien-dich") {
+    relicKind = "shield";
+    chapterNum = 2;
+  } else if (node.id === "me-cung-trai-tim") {
+    relicKind = "heart";
+    chapterNum = 3;
+  }
 
-  // Icon geometry
-  let relicKind: "drop" | "shield" | "heart" | null = null;
-  if (node.id === "vuong-quoc-mau") relicKind = "drop";
-  else if (node.id === "phao-dai-mien-dich") relicKind = "shield";
-  else if (node.id === "me-cung-trai-tim") relicKind = "heart";
+  const clsNames = [
+    "node",
+    isGate ? "sm" : "",
+    isCurrent ? "s-current" : isCleared ? "s-cleared" : "s-locked",
+    isPop ? "pop" : "",
+    isShake ? "shake" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <ButtonBase
       component="button"
       type="button"
+      className={clsNames}
       data-node-id={node.id}
       aria-label={node.ariaLabel}
       aria-disabled={isLocked ? "true" : "false"}
@@ -73,60 +90,44 @@ export default function MapNodeButton({
         position: "absolute",
         left: { xs: xp, md: xl },
         top: { xs: yp, md: yl },
+        width: { xs: isGate ? 50 : 64, md: isGate ? 58 : 74 },
+        height: { xs: isGate ? 50 : 64, md: isGate ? 58 : 74 },
         transform: "translate(-50%, -50%)",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        minWidth: 44,
-        minHeight: 44,
-        p: 0.5,
+        p: 0,
+        border: 0,
+        background: "none",
         borderRadius: "50%",
-        cursor: isLocked ? "default" : "pointer",
-        outline: "none",
+        cursor: isLocked ? "not-allowed" : "pointer",
         zIndex: isCurrent ? 5 : 3,
+        font: "inherit",
+        color: "inherit",
         pointerEvents: "auto",
         touchAction: "manipulation",
+        WebkitTapHighlightColor: "transparent",
+        outline: "none",
+        "&:hover, &:focus-visible": {
+          zIndex: 8,
+        },
         "&:focus-visible": {
-          outline: "3px solid",
-          outlineColor: "primary.main",
-          outlineOffset: "4px",
+          outline: "none",
+        },
+        "&:focus-visible .disc": {
+          outline: `4px solid ${tokens.primary[600]}`,
+          outlineOffset: "5px",
         },
         "@media (hover: hover) and (pointer: fine)": {
           "&:hover .disc": {
-            transform: isLocked ? "none" : "scale(1.08)",
-            boxShadow: isLocked ? "none" : 4,
+            transform: isLocked ? "none" : "translateY(-3px)",
           },
+          "&:active .disc": {
+            transform: isLocked ? "none" : "translateY(3px)",
+          },
+        },
+        "&:hover .bubble, &:focus-visible .bubble": {
+          opacity: 0,
         },
       }}
     >
-      {/* ─── Glowing ring for current node ─── */}
-      {isCurrent && (
-        <Box
-          component="span"
-          className="ring"
-          aria-hidden="true"
-          sx={{
-            position: "absolute",
-            width: discSize + 12,
-            height: discSize + 12,
-            borderRadius: "50%",
-            border: "3px solid",
-            borderColor: "secondary.main",
-            animation: "node-ring 1.9s ease-out infinite",
-            pointerEvents: "none",
-            "@keyframes node-ring": {
-              "0%": { transform: "scale(0.85)", opacity: 0.85 },
-              "100%": { transform: "scale(1.45)", opacity: 0 },
-            },
-            "@media (prefers-reduced-motion: reduce)": {
-              animation: "none",
-              display: "none",
-            },
-          }}
-        />
-      )}
-
       {/* ─── Callout bubble for current node ─── */}
       {isCurrent && (
         <Box
@@ -135,28 +136,41 @@ export default function MapNodeButton({
           aria-hidden="true"
           sx={{
             position: "absolute",
-            bottom: "calc(100% + 14px)",
             left: "50%",
+            bottom: { xs: "calc(100% + 14px)", md: "calc(100% + 16px)" },
             transform: "translateX(-50%)",
-            px: 1.5,
-            py: 0.5,
-            borderRadius: 999,
-            backgroundColor: "primary.main",
-            color: "primary.contrastText",
+            px: { xs: "13px", md: "15px" },
+            pt: { xs: "4px", md: "5px" },
+            pb: { xs: "5px", md: "6px" },
+            borderRadius: "999px",
+            bgcolor: tokens.primary[600],
+            color: "#FFFFFF",
             fontFamily: "'Baloo 2', sans-serif",
-            fontWeight: 800,
-            fontSize: "0.95rem",
+            fontWeight: 700,
+            fontSize: { xs: "15px", md: "17px" },
             lineHeight: 1.2,
             whiteSpace: "nowrap",
-            boxShadow: "0 3px 0 #113828",
+            boxShadow: `0 4px 0 ${tokens.primary[800]}`,
             animation: "node-nudge 1.6s ease-in-out infinite",
+            transition: "opacity .15s",
             pointerEvents: "none",
+            "&::after": {
+              content: '""',
+              position: "absolute",
+              left: "50%",
+              top: "100%",
+              ml: { xs: "-6px", md: "-7px" },
+              borderStyle: "solid",
+              borderWidth: { xs: "6px", md: "7px" },
+              borderColor: "transparent",
+              borderTopColor: tokens.primary[600],
+            },
             "@keyframes node-nudge": {
               "0%, 100%": { transform: "translate(-50%, 0)" },
               "50%": { transform: "translate(-50%, -5px)" },
             },
             "@media (prefers-reduced-motion: reduce)": {
-              animation: "none",
+              animation: "none !important",
             },
           }}
         >
@@ -170,17 +184,32 @@ export default function MapNodeButton({
         className="disc"
         sx={{
           position: "relative",
-          width: discSize,
-          height: discSize,
+          width: "100%",
+          height: "100%",
           borderRadius: "50%",
           display: "grid",
           placeItems: "center",
-          backgroundColor: isLocked ? "#E7E1D6" : isCleared ? "background.paper" : "#FFFFFF",
-          color: isLocked ? "text.disabled" : "text.primary",
-          border: isCurrent ? "4px solid" : isCleared ? "3px solid" : "2px solid",
-          borderColor: isCurrent ? "secondary.main" : isCleared ? "primary.main" : "divider",
-          boxShadow: isCurrent ? 3 : 1,
-          transition: "transform 0.2s ease, box-shadow 0.2s ease",
+          border: { xs: "4px solid #FFFFFF", md: "5px solid #FFFFFF" },
+          bgcolor: isCurrent
+            ? tokens.accent[600]
+            : isCleared
+              ? tokens.premium[300]
+              : tokens.neutral[200],
+          color: isCurrent ? "#FFFFFF" : isCleared ? tokens.premium[800] : tokens.neutral[600],
+          boxShadow: {
+            xs: isCurrent
+              ? `0 6px 0 ${tokens.accent[800]}, 0 12px 20px -10px rgba(51,48,42,.6)`
+              : isCleared
+                ? `0 6px 0 ${tokens.premium[600]}, 0 12px 20px -10px rgba(51,48,42,.5)`
+                : `0 6px 0 ${tokens.neutral[400]}`,
+            md: isCurrent
+              ? `0 7px 0 ${tokens.accent[800]}, 0 14px 22px -10px rgba(51,48,42,.6)`
+              : isCleared
+                ? `0 7px 0 ${tokens.premium[600]}, 0 14px 22px -10px rgba(51,48,42,.5)`
+                : `0 7px 0 ${tokens.neutral[400]}`,
+          },
+          cursor: isLocked ? "not-allowed" : "pointer",
+          transition: "transform .15s ease",
           animation: isShake
             ? "node-shake 0.45s ease"
             : isPop
@@ -198,15 +227,58 @@ export default function MapNodeButton({
           },
           "@media (prefers-reduced-motion: reduce)": {
             animation: "none !important",
+            transition: "none !important",
           },
         }}
       >
-        {/* Disc Content: Lock / Badges / Gate / Treasure */}
+        {/* Ring: child of disc, inset -4px */}
+        {isCurrent && (
+          <Box
+            component="span"
+            className="ring"
+            aria-hidden="true"
+            sx={{
+              position: "absolute",
+              inset: "-4px",
+              borderRadius: "50%",
+              border: `4px solid ${tokens.accent[600]}`,
+              animation: "node-ring 1.9s ease-out infinite",
+              pointerEvents: "none",
+              "@keyframes node-ring": {
+                "0%": { transform: "scale(0.92)", opacity: 0.85 },
+                "100%": { transform: "scale(1.55)", opacity: 0 },
+              },
+              "@media (prefers-reduced-motion: reduce)": {
+                animation: "none !important",
+                display: "none",
+              },
+            }}
+          />
+        )}
+
+        {/* Disc Content */}
         {isLocked ? (
           <svg
+            className="ic"
             viewBox="0 0 24 24"
-            width={isGate ? 20 : 24}
-            height={isGate ? 20 : 24}
+            width={isGate ? 24 : 30}
+            height={isGate ? 24 : 30}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+        ) : isGate ? (
+          <svg
+            className="ic"
+            viewBox="0 0 24 24"
+            width={26}
+            height={26}
             fill="none"
             stroke="currentColor"
             strokeWidth="2.5"
@@ -214,129 +286,136 @@ export default function MapNodeButton({
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-        ) : isGate ? (
-          <svg
-            viewBox="0 0 24 24"
-            width="26"
-            height="26"
-            fill="none"
-            stroke={isCleared ? BADGE_COLORS.shield : "var(--lh-pine-ink)"}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 21V9a8 8 0 0 1 16 0v12" />
-            <path d="M9 21v-6a3 3 0 0 1 6 0v6" />
+            <path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M9 21v-7a3 3 0 0 1 6 0v7" />
           </svg>
         ) : isTreasure ? (
           <svg
+            className="ic"
             viewBox="0 0 24 24"
-            width="28"
-            height="28"
+            width={28}
+            height={28}
             fill="none"
-            stroke={isCleared ? BADGE_COLORS.heart : "var(--lh-amber)"}
-            strokeWidth="2.5"
+            stroke="currentColor"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <rect x="2" y="7" width="20" height="14" rx="2" />
-            <path d="M2 11h20" />
-            <path d="M12 7v8" />
+            <path d="M3 10h18v10H3z" />
+            <path d="M3 10c0-4 3-6 9-6s9 2 9 6" />
+            <path d="M10 13h4v3h-4z" />
           </svg>
+        ) : isCurrent && chapterNum !== null ? (
+          <Box
+            component="span"
+            className="num"
+            sx={{
+              fontFamily: "'Baloo 2', sans-serif",
+              fontWeight: 800,
+              fontSize: { xs: "28px", md: "32px" },
+              lineHeight: 1,
+              mt: "4px",
+              color: "#FFFFFF",
+            }}
+          >
+            {chapterNum}
+          </Box>
         ) : relicKind ? (
           <svg
             viewBox="-30 -30 60 60"
-            width={discSize * 0.55}
-            height={discSize * 0.55}
+            width={isGate ? 24 : 30}
+            height={isGate ? 24 : 30}
             style={{ display: "block" }}
             aria-hidden="true"
           >
-            <path
-              d={BADGE_PATHS[relicKind]}
-              fill={isCleared ? BADGE_COLORS[relicKind] : "var(--lh-pine-ink)"}
-            />
+            <path d={BADGE_PATHS[relicKind]} fill="currentColor" />
           </svg>
         ) : null}
-
-        {/* ─── Cleared Checkmark Badge ─── */}
-        {isCleared && (
-          <Box
-            component="span"
-            className="tick-badge"
-            aria-hidden="true"
-            sx={{
-              position: "absolute",
-              top: -4,
-              right: -4,
-              width: 20,
-              height: 20,
-              borderRadius: "50%",
-              backgroundColor: "success.main",
-              color: "#FFFFFF",
-              display: "grid",
-              placeItems: "center",
-              fontSize: "0.75rem",
-              fontWeight: 900,
-              boxShadow: 1,
-            }}
-          >
-            ✓
-          </Box>
-        )}
       </Box>
 
-      {/* ─── Nameplate underneath ─── */}
+      {/* ─── Cleared Checkmark Badge (.badge) ─── */}
+      {isCleared && (
+        <Box
+          component="span"
+          className="badge"
+          aria-hidden="true"
+          sx={{
+            position: "absolute",
+            right: "-6px",
+            top: "-6px",
+            width: { xs: 26, md: 28 },
+            height: { xs: 26, md: 28 },
+            borderRadius: "50%",
+            display: "grid",
+            placeItems: "center",
+            bgcolor: tokens.success[600],
+            color: "#FFFFFF",
+            border: "3px solid #FFFFFF",
+            pointerEvents: "none",
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width={15}
+            height={15}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12.5l5 4.5 9-10" />
+          </svg>
+        </Box>
+      )}
+
+      {/* ─── Nameplate underneath (.plate) ─── */}
       <Box
         component="span"
-        className="plate-box"
+        className="plate"
+        aria-hidden="true"
         sx={{
-          mt: 0.75,
-          px: 1.25,
-          py: 0.25,
-          borderRadius: 1.5,
-          backgroundColor: "rgba(255, 255, 255, 0.94)",
-          border: "1px solid",
-          borderColor: "divider",
-          boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
+          position: "absolute",
+          left: "50%",
+          top: { xs: "calc(100% + 12px)", md: "calc(100% + 14px)" },
+          transform: "translateX(-50%)",
+          px: { xs: "10px", md: "12px" },
+          pt: { xs: "3px", md: "4px" },
+          pb: { xs: "5px", md: "6px" },
+          borderRadius: { xs: "10px", md: "12px" },
+          bgcolor: "#FFFFFF",
           textAlign: "center",
-          maxWidth: 130,
+          whiteSpace: "nowrap",
+          lineHeight: 1.15,
+          boxShadow: "0 3px 0 rgba(51,48,42,.14)",
           pointerEvents: "none",
         }}
       >
-        <Typography
-          component="span"
-          className="plate"
+        <Box
+          component="b"
           sx={{
             display: "block",
-            fontSize: "0.8rem",
-            fontWeight: 800,
+            fontFamily: "'Baloo 2', sans-serif",
+            fontWeight: 700,
+            fontSize: { xs: "15px", md: "16px" },
             lineHeight: 1.2,
-            color: isLocked ? "text.disabled" : "text.primary",
-            whiteSpace: "normal",
-            wordBreak: "break-word",
+            color: isLocked ? tokens.neutral[600] : tokens.neutral[900],
           }}
         >
           {node.plate}
-        </Typography>
+        </Box>
         {node.plateSub && (
-          <Typography
-            component="span"
-            className="plate-sub"
+          <Box
+            component="small"
             sx={{
               display: "block",
-              fontSize: "0.7rem",
-              fontWeight: 600,
-              color: "text.secondary",
-              lineHeight: 1.1,
+              fontSize: { xs: "11.5px", md: "12px" },
+              color: tokens.neutral[600],
             }}
           >
             {node.plateSub}
-          </Typography>
+          </Box>
         )}
       </Box>
     </ButtonBase>
