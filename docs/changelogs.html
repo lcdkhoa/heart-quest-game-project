@@ -612,6 +612,9 @@
     { "id":"D-34", "date":"2026-10-21", "decision":"**Giai đoạn 1.1: Spec bản đồ đi cảnh `/ban-do` được duyệt (U1–U14).** Thay lưới 3 thẻ chương cũ bằng bản đồ đi cảnh game gồm 5 điểm (3 chương, Cửa ải cuối, Kho báu), hai bố cục (ngang 1200×760, dọc 360×960). Thêm model thuần `mapModel.ts` (`buildMapModel`, `milestone` theo tiền tố dài nhất, `restingWaypoint`), toạ độ bezier và waypoint `layout.ts`. Bổ sung `mapName`, `mapLabel`, `mapRelicName` trong `ChapterDef` với bất biến viết hoa bằng tiếng Việt.",
       "notes":"Tách biệt hoàn toàn `Progress` schema (không đổi). Bất biến điểm mở ⇔ `canAccess().ok` được chứng minh trên cả 32 tổ hợp cờ. Kho báu dẫn tới `/giay-chung-nhan` khi đã có giấy, `/kho-bau` khi đang chơi. Hồng cầu trang trí có tâm nhạt hơn viền theo nguyên lý sinh học U8.",
       "tags":["Design","Routing","Docs"] },
+    { "id":"D-35", "date":"2026-10-21", "decision":"**Lưu trữ mốc bản đồ đã thấy và tính toán timeline nhảy.** Thêm `mapSeen.ts` đọc/ghi key `heart_quest_map_seen` (giá trị nguyên 0..5, nuốt lỗi storage hỏng/ném ngoại lệ) và `reveal.ts` (`planReveal`, `buildHopTimeline`). Cố ý không đưa mốc vào schema `Progress` để tránh `parseProgress` trả `null` làm mất dữ liệu người chơi hiện hữu.",
+      "notes":"Timeline nhảy tính thời gian từng chặng (hạt 330 ms, bước ẩn 240 ms, trễ đầu 450 ms), tự động co giãn tỉ lệ để tổng thời gian không vượt quá 6000 ms. Hướng quay mặt `facing` được xác định theo chiều di chuyển trục x.",
+      "tags":["Model","Storage"] },
   ];
 
   // <</DECISIONS>>
