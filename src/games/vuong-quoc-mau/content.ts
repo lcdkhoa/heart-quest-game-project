@@ -1,14 +1,19 @@
-// Data ported verbatim from _baseline/games/game1.html (g1:16, g1:20-25, g1:29, g1:34).
+// Data ported from _baseline/games/game1.html (g1:16, g1:20-25, g1:29, g1:34).
+// Updated 2026-10-21 per teacher feedback: parts use vector icons, straw plasma copy & unified functions.
 // `cases` (dead code in the baseline) is intentionally not ported.
 
 export const LEVEL_NAMES = ["Giải mã tế bào", "Nối mạch kiến thức", "Vá thành mạch"] as const;
 
-/** [name, emoji] */
-export const parts: readonly (readonly [string, string])[] = [
-  ["Hồng cầu", "🔴"],
-  ["Bạch cầu", "⚪"],
-  ["Tiểu cầu", "✨"],
-  ["Huyết tương", "💧"],
+export interface BloodPartDef {
+  name: string;
+  icon: "rbc" | "wbc" | "platelet" | "plasma";
+}
+
+export const parts: readonly BloodPartDef[] = [
+  { name: "Hồng cầu", icon: "rbc" },
+  { name: "Bạch cầu", icon: "wbc" },
+  { name: "Tiểu cầu", icon: "platelet" },
+  { name: "Huyết tương", icon: "plasma" },
 ];
 
 export interface Clue {
@@ -27,7 +32,7 @@ export const clues: readonly Clue[] = [
   {
     q: "Một mẫu là phần chất lỏng màu vàng nhạt, chiếm hơn một nửa thể tích máu. Mẫu nào?",
     a: 3,
-    why: "Huyết tương là phần lỏng của máu.",
+    why: "Huyết tương là thành phần dịch lỏng màu vàng nhạt của máu, có chức năng vận chuyển các chất và góp phần duy trì máu ở trạng thái lỏng.",
   },
   {
     q: "Dưới kính hiển vi có một tế bào có nhân, có thể đổi hình dạng và tham gia bảo vệ cơ thể. Đó là gì?",
@@ -42,7 +47,7 @@ export const clues: readonly Clue[] = [
 ];
 
 export const fns: readonly string[] = [
-  "Vận chuyển nhiều chất hòa tan và nhiệt trong cơ thể",
+  "Vận chuyển các chất và góp phần duy trì máu ở trạng thái lỏng",
   "Tham gia tạo nút cầm máu tại vị trí tổn thương",
   "Vận chuyển oxygen nhờ hemoglobin",
   "Tham gia bảo vệ cơ thể trước tác nhân gây bệnh",
@@ -70,7 +75,8 @@ export const MATCH_GUIDE =
 export const MATCH_INTRO =
   "Huyết tương cũng tham gia thử thách! Ghép 4 thành phần với chức năng tương ứng.";
 export const MATCH_RIGHT = "Ghép đúng cả 4 cặp, bao gồm huyết tương.";
-export const MATCH_HINT = "Nối vai trò vận chuyển khí, vận chuyển chất hòa tan, bảo vệ và cầm máu.";
+export const MATCH_HINT =
+  "Nối vai trò vận chuyển khí, vận chuyển các chất và duy trì máu ở trạng thái lỏng, bảo vệ và cầm máu.";
 export const matchWrong = (failed: number[]) =>
   `Vị trí ${failed.join(", ")} chưa đúng. Ô màu đỏ cần chỉnh lại.`;
 

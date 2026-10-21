@@ -58,7 +58,7 @@ export async function playChapter1(page: Page) {
   // 1. Giải mã tế bào
   await expect(page).toHaveURL(/nhiem-vu-1$/);
   for (const [i, c] of clues.entries()) {
-    await page.getByRole("button", { name: new RegExp(parts[c.a][0]) }).click();
+    await page.getByRole("button", { name: new RegExp(parts[c.a].name) }).click();
     await press(page, "Kiểm tra");
     if (i < clues.length - 1) await press(page, "Tiếp tục →");
   }
@@ -66,14 +66,14 @@ export async function playChapter1(page: Page) {
 
   // 2. Nối mạch kiến thức
   for (const [target, part] of answers.entries()) {
-    await press(page, new RegExp(`^${parts[part][1]} ${parts[part][0]}`));
+    await press(page, new RegExp(`^${parts[part].name}`));
     await press(page, new RegExp(`^Vị trí ${target + 1}\\b`));
   }
   await press(page, "Kiểm tra");
   await levelDone(page, /nhiem-vu-3$/);
 
   // 3. Vá thành mạch: pick the platelet once, tap the wound 4 times, then sort the clotting steps.
-  await press(page, /^✨ Tiểu cầu/);
+  await press(page, /^Tiểu cầu/);
   for (let i = 0; i < 4; i++) await press(page, /^Vết thương/);
   await press(page, `Đưa lên: ${clot[0]}`);
   await press(page, `Đưa lên: ${clot[1]}`);

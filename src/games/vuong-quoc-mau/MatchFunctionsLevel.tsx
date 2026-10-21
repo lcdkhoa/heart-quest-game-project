@@ -8,6 +8,7 @@ import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import TapOrDrag from "@/games/engine/TapOrDrag";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
+import BloodPartIcon from "./BloodPartIcon";
 import {
   LEVEL_NAMES,
   MATCH_GUIDE,
@@ -116,9 +117,10 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
         disabled={solved}
         itemsTitle="Thành phần máu"
         targetsTitle="Chức năng"
-        items={parts.map(([name, emoji], i) => ({
+        items={parts.map((p, i) => ({
           id: String(i),
-          label: `${emoji} ${name}`,
+          label: p.name,
+          icon: <BloodPartIcon part={p.icon} style={{ fontSize: 20 }} />,
           note: usedParts.has(i) ? "✓ Đã ghép" : undefined,
         }))}
         targets={fns.map((f, i) => {
@@ -126,7 +128,11 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
           return {
             id: String(i),
             label: `Vị trí ${i + 1} ${f}`,
-            filled: v === undefined ? "Chưa ghép" : `${parts[v][1]} ${parts[v][0]}`,
+            filled: v === undefined ? "Chưa ghép" : parts[v].name,
+            filledIcon:
+              v === undefined ? undefined : (
+                <BloodPartIcon part={parts[v].icon} style={{ fontSize: 20 }} />
+              ),
             state:
               solved || (v !== undefined && !wrong.includes(i) && wrong.length > 0)
                 ? ("ok" as const)

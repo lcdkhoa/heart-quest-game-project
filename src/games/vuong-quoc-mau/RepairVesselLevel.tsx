@@ -8,6 +8,7 @@ import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import TapOrDrag from "@/games/engine/TapOrDrag";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
+import BloodPartIcon from "./BloodPartIcon";
 import {
   LEVEL_NAMES,
   REPAIR_GUIDE,
@@ -31,9 +32,9 @@ import {
 const MAX = 20;
 
 const CELLS = [
-  { id: "red", label: "🔴 Hồng cầu" },
-  { id: "white", label: "⚪ Bạch cầu" },
-  { id: "platelet", label: "✨ Tiểu cầu" },
+  { id: "red", name: "Hồng cầu", icon: "rbc" },
+  { id: "white", name: "Bạch cầu", icon: "wbc" },
+  { id: "platelet", name: "Tiểu cầu", icon: "platelet" },
 ] as const;
 
 const MOVES = [
@@ -141,12 +142,24 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
         disabled={solved || plugged}
         itemsTitle="Thành phần máu"
         targetsTitle="Thành mạch"
-        items={CELLS.map((c) => ({ id: c.id, label: c.label }))}
+        items={CELLS.map((c) => ({
+          id: c.id,
+          label: c.name,
+          icon: <BloodPartIcon part={c.icon} style={{ fontSize: 20 }} />,
+        }))}
         targets={[
           {
             id: "wound",
             label: "Vết thương, thả hoặc chạm để đặt thành phần máu",
-            filled: plugs > 0 ? "✨".repeat(plugs) : undefined,
+            filled: plugs > 0 ? `${plugs} tiểu cầu` : undefined,
+            filledIcon:
+              plugs > 0 ? (
+                <span style={{ display: "inline-flex", gap: 4 }}>
+                  {Array.from({ length: plugs }).map((_, i) => (
+                    <BloodPartIcon key={i} part="platelet" style={{ fontSize: 20 }} />
+                  ))}
+                </span>
+              ) : undefined,
             state: plugged ? "ok" : undefined,
           },
         ]}

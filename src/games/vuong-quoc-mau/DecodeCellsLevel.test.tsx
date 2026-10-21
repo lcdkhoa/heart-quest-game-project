@@ -15,7 +15,7 @@ function setup() {
 }
 
 const pick = (i: number) =>
-  userEvent.click(screen.getByRole("button", { name: new RegExp(parts[i][0]) }));
+  userEvent.click(screen.getByRole("button", { name: new RegExp(parts[i].name) }));
 const check = () => userEvent.click(screen.getByRole("button", { name: "Kiểm tra" }));
 
 async function answerFrom(from: number) {
@@ -91,5 +91,22 @@ describe("DecodeCellsLevel", () => {
     expect(screen.queryByRole("button", { name: /Gợi ý/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 38, max: 40, errors: 0, hints: 1 });
+  });
+
+  it("sample 2 (plasma) displays exact teacher copy upon correct selection", async () => {
+    setup();
+    // Advance past sample 1 (clues[0])
+    await pick(clues[0].a);
+    await check();
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+
+    // Now on sample 2 (clues[1])
+    await pick(clues[1].a);
+    await check();
+    expect(
+      screen.getByText(
+        `✅ Huyết tương là thành phần dịch lỏng màu vàng nhạt của máu, có chức năng vận chuyển các chất và góp phần duy trì máu ở trạng thái lỏng.`,
+      ),
+    ).toBeInTheDocument();
   });
 });

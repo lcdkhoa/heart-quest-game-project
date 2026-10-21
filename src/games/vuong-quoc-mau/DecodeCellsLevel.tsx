@@ -7,6 +7,7 @@ import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
+import BloodPartIcon from "./BloodPartIcon";
 import {
   DECODE_GUIDE,
   DECODE_HINT,
@@ -120,9 +121,9 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
               gap: 1.25,
             }}
           >
-            {parts.map(([name, emoji], i) => (
+            {parts.map((p, i) => (
               <Box
-                key={name}
+                key={p.name}
                 component="button"
                 type="button"
                 aria-pressed={selected === i}
@@ -146,10 +147,20 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
                   },
                 }}
               >
-                <Box component="span" aria-hidden sx={{ display: "block", fontSize: 42 }}>
-                  {emoji}
+                <Box
+                  component="span"
+                  aria-hidden
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    fontSize: 42,
+                    mb: 0.5,
+                  }}
+                >
+                  <BloodPartIcon part={p.icon} />
                 </Box>
-                <b>{name}</b>
+                <b>{p.name}</b>
               </Box>
             ))}
           </Box>

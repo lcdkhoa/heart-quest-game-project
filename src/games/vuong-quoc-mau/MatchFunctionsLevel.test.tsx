@@ -15,9 +15,7 @@ function setup() {
 }
 
 const place = async (target: number, part: number) => {
-  await userEvent.click(
-    screen.getByRole("button", { name: new RegExp(`^${parts[part][1]} ${parts[part][0]}`) }),
-  );
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${parts[part].name}`) }));
   await userEvent.click(
     screen.getByRole("button", { name: new RegExp(`^Vị trí ${target + 1}\\b`) }),
   );
@@ -60,14 +58,39 @@ describe("MatchFunctionsLevel", () => {
     expect(onComplete).toHaveBeenCalledWith({ raw: 15, max: 15, errors: 1, hints: 0 });
   });
 
-  it("hint counts and shows the baseline hint", async () => {
+  it("hint counts and shows the updated plasma hint", async () => {
     const onComplete = setup();
     await userEvent.click(screen.getByRole("button", { name: /Gợi ý/ }));
-    expect(screen.getByText(/Nối vai trò vận chuyển khí/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Nối vai trò vận chuyển khí, vận chuyển các chất và duy trì máu ở trạng thái lỏng, bảo vệ và cầm máu\./,
+      ),
+    ).toBeInTheDocument();
     for (let t = 0; t < 4; t++) await place(t, answers[t]);
     await check();
     expect(screen.queryByRole("button", { name: /Gợi ý/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 15, max: 15, errors: 0, hints: 1 });
+  });
+
+  it("plasma card has [data-part='plasma'] and accessible name starting with Huyết tương", () => {
+    setup();
+    const btn = screen.getByRole("button", { name: /^Huyết tương/ });
+    expect(btn).toBeInTheDocument();
+    const icon = btn.querySelector('[data-part="plasma"]');
+    expect(icon).toBeInTheDocument();
+  });
+
+  it("slot 1 after match displays new function and matched plasma icon", async () => {
+    setup();
+    await place(0, answers[0]);
+    const slot = screen.getByRole("button", {
+      name: new RegExp(
+        `^Vị trí 1 Vận chuyển các chất và góp phần duy trì máu ở trạng thái lỏng\\s+Huyết tương`,
+      ),
+    });
+    expect(slot).toBeInTheDocument();
+    const icon = slot.querySelector('[data-part="plasma"]');
+    expect(icon).toBeInTheDocument();
   });
 });

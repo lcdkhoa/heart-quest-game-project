@@ -21,7 +21,7 @@ const dropOnWound = async (name: RegExp) => {
 };
 // pick the platelet ONCE, then tap the wound 4 times (selection persists as in the baseline)
 const plugAll = async () => {
-  await click(/^✨ Tiểu cầu/);
+  await click(/^Tiểu cầu/);
   for (let i = 0; i < 4; i++) await click(/^Vết thương/);
 };
 const stepTexts = () =>
@@ -56,11 +56,11 @@ describe("RepairVesselLevel", () => {
 
   it("dropping red/white cell counts an error with baseline feedback", async () => {
     const onComplete = setup();
-    await dropOnWound(/^🔴 Hồng cầu/);
+    await dropOnWound(/^Hồng cầu/);
     expect(
       screen.getByText(/Hồng cầu có chức năng chủ yếu là vận chuyển khí\./),
     ).toBeInTheDocument();
-    await dropOnWound(/^⚪ Bạch cầu/);
+    await dropOnWound(/^Bạch cầu/);
     expect(screen.getByText(/Bạch cầu chủ yếu tham gia bảo vệ cơ thể\./)).toBeInTheDocument();
     await plugAll();
     await sortOrder();
@@ -116,5 +116,16 @@ describe("RepairVesselLevel", () => {
     await check();
     await click("Tiếp tục ➜");
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 1 });
+  });
+
+  it("wound target displays platelet count in accessible name and exact number of platelet icons", async () => {
+    setup();
+    await click(/^Tiểu cầu/);
+    await click(/^Vết thương/);
+    await click(/^Vết thương/);
+    const wound = screen.getByRole("button", { name: /Vết thương.*2 tiểu cầu/ });
+    expect(wound).toBeInTheDocument();
+    const icons = wound.querySelectorAll('[data-part="platelet"]');
+    expect(icons).toHaveLength(2);
   });
 });
