@@ -5,13 +5,13 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import CheckIcon from "@/components/icons/CheckIcon";
 import LockIcon from "@/components/icons/LockIcon";
-import ModernButton from "@/components/ModernButton";
 import PageContainer from "@/components/PageContainer";
 import { getChapter } from "@/content/chapters";
 import type { ChapterSlug } from "@/content/types";
 import { firstUnpassedLevel } from "@/domain/progression";
 import { chapterScore } from "@/domain/scoring";
 import { useProgress } from "@/storage/ProgressProvider";
+import QuestCtaButton from "./QuestCtaButton";
 
 const pulseAnimation = {
   boxShadow: "0 0 0 0 rgba(var(--lh-blood-rgb), 0.5)",
@@ -581,41 +581,12 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
               </Box>
             </Typography>
 
-            <ModernButton
+            <QuestCtaButton
+              fullWidthOnMobile
               onClick={() => router.push(`/${slug}/nhiem-vu-${targetLevel}`)}
-              sx={{
-                backgroundColor: "var(--lh-blood-red)",
-                borderColor: "var(--lh-blood-red)",
-                color: "var(--lh-on-media)",
-                fontWeight: 800,
-                fontFamily: "var(--font-display)",
-                fontSize: "1.05rem",
-                minHeight: 52,
-                px: 3,
-                width: { xs: "100%", sm: "auto" },
-                whiteSpace: "nowrap",
-                boxShadow: "0 6px 0 var(--lh-blood-shadow)",
-                transform: "translateY(-3px)",
-                "&:hover": {
-                  backgroundColor: "var(--lh-blood-red)",
-                  transform: "translateY(-1px)",
-                  boxShadow: "0 4px 0 var(--lh-blood-shadow)",
-                },
-                "&:active": {
-                  transform: "translateY(2px)",
-                  boxShadow: "0 1px 0 var(--lh-blood-shadow)",
-                },
-                "@media (prefers-reduced-motion: reduce)": {
-                  transition: "none !important",
-                  transform: "none !important",
-                },
-              }}
             >
-              <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
-                ⚡
-              </Box>{" "}
               {ctaLabel}
-            </ModernButton>
+            </QuestCtaButton>
           </Box>
         </Box>
       </Box>
