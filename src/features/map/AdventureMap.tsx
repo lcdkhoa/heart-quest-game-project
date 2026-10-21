@@ -408,77 +408,104 @@ export default function AdventureMap() {
 
         {/* ─── Hong Hong Guide Character ─── */}
         <Box
-          data-testid="hong-hong-guide"
-          data-pos={pos}
-          className={`hh-guide${running ? " running" : ""}${atNode ? " at-node" : ""}`}
           sx={{
             position: "absolute",
-            left: {
-              xs: `${(currentWpPort.x / 3.6).toFixed(3)}%`,
-              md: `${(currentWpLand.x / 12).toFixed(3)}%`,
-            },
-            top: {
-              xs: `${(currentWpPort.y / 9.6).toFixed(3)}%`,
-              md: `${(currentWpLand.y / 7.6).toFixed(3)}%`,
-            },
-            transitionProperty: "left, top, transform",
-            transitionTimingFunction: "linear",
-            transitionDuration: `${durMs}ms`,
+            inset: 0,
+            overflow: "clip",
             pointerEvents: "none",
             zIndex: 6,
-            "& .hh": {
-              width: { xs: "56px !important", md: "64px !important" },
-              height: { xs: "66px !important", md: "76px !important" },
-              transform: atNode
-                ? {
-                    xs: "translate(calc(-50% - 50px), -72%) !important",
-                    md: "translate(calc(-50% - 58px), -72%) !important",
-                  }
-                : "translate(-50%, -92%) !important",
-              "& .hh-shadow": {
-                width: { xs: "36px !important", md: "42px !important" },
-                height: { xs: "9px !important", md: "10px !important" },
-                ml: { xs: "-18px !important", md: "-21px !important" },
-              },
-            },
           }}
         >
-          <HongHongSprite running={running} facing={facing} atNode={atNode} durMs={durMs} />
-
-          {/* Hong Hong Speech Bubble */}
-          {say && (
-            <Box
-              className="say"
-              sx={{
-                position: "absolute",
-                left: "50%",
-                bottom: "calc(100% + 12px)",
-                transform: "translateX(-50%)",
-                width: "max-content",
-                maxWidth: 240,
-                px: 1.75,
-                py: 1,
-                borderRadius: 3.5,
-                backgroundColor: "background.paper",
-                color: "text.primary",
-                fontSize: "0.88rem",
-                fontWeight: 700,
-                lineHeight: 1.3,
-                textAlign: "center",
-                boxShadow: "0 10px 24px -10px rgba(33, 31, 27, 0.45)",
-                border: "1px solid",
-                borderColor: "divider",
-                animation: "say-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1)",
-                zIndex: 8,
-                "@keyframes say-pop": {
-                  "0%": { transform: "translate(-50%, 6px) scale(0.85)", opacity: 0 },
-                  "100%": { transform: "translate(-50%, 0) scale(1)", opacity: 1 },
+          <Box
+            data-testid="hong-hong-guide"
+            data-pos={pos}
+            className={`hh-guide${running ? " running" : ""}${atNode ? " at-node" : ""}`}
+            style={{
+              transform: "translate(var(--hh-x), var(--hh-y))",
+            }}
+            sx={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              zIndex: 6,
+              "--hh-x": {
+                xs: `${(currentWpPort.x / 3.6).toFixed(3)}%`,
+                md: `${(currentWpLand.x / 12).toFixed(3)}%`,
+              },
+              "--hh-y": {
+                xs: `${(currentWpPort.y / 9.6).toFixed(3)}%`,
+                md: `${(currentWpLand.y / 7.6).toFixed(3)}%`,
+              },
+              transitionProperty: "transform",
+              transitionTimingFunction: "linear",
+              transitionDuration: `${durMs}ms`,
+              "& .hh": {
+                left: 0,
+                top: 0,
+                width: { xs: "56px !important", md: "64px !important" },
+                height: { xs: "66px !important", md: "76px !important" },
+                transform: atNode
+                  ? {
+                      xs: "translate(calc(-50% - 50px), -72%) !important",
+                      md: "translate(calc(-50% - 58px), -72%) !important",
+                    }
+                  : "translate(-50%, -92%) !important",
+                "& .hh-shadow": {
+                  width: { xs: "36px !important", md: "42px !important" },
+                  height: { xs: "9px !important", md: "10px !important" },
+                  ml: { xs: "-18px !important", md: "-21px !important" },
                 },
-              }}
-            >
-              {say}
+              },
+            }}
+          >
+            <Box sx={{ position: "absolute", left: 0, top: 0, width: 0, height: 0 }}>
+              <HongHongSprite running={running} facing={facing} atNode={atNode} durMs={durMs} />
+
+              {/* Hong Hong Speech Bubble */}
+              {say && (
+                <Box
+                  className="say"
+                  sx={{
+                    position: "absolute",
+                    left: atNode ? { xs: "-50px", md: "-58px" } : "0px",
+                    bottom: atNode ? { xs: "56px", md: "65px" } : { xs: "70px", md: "80px" },
+                    transform: "translateX(-50%)",
+                    width: "max-content",
+                    maxWidth: 240,
+                    px: 1.75,
+                    py: 1,
+                    borderRadius: 3.5,
+                    backgroundColor: "background.paper",
+                    color: "text.primary",
+                    fontSize: "0.88rem",
+                    fontWeight: 700,
+                    lineHeight: 1.3,
+                    textAlign: "center",
+                    boxShadow: "0 10px 24px -10px rgba(33, 31, 27, 0.45)",
+                    border: "1px solid",
+                    borderColor: "divider",
+                    animation: "say-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1)",
+                    zIndex: 8,
+                    "&::after": {
+                      content: '""',
+                      position: "absolute",
+                      left: "50%",
+                      top: "100%",
+                      marginLeft: "-7px",
+                      border: "7px solid transparent",
+                      borderTopColor: "background.paper",
+                    },
+                    "@keyframes say-pop": {
+                      "0%": { transform: "translate(-50%, 6px) scale(0.85)", opacity: 0 },
+                      "100%": { transform: "translate(-50%, 0) scale(1)", opacity: 1 },
+                    },
+                  }}
+                >
+                  {say}
+                </Box>
+              )}
             </Box>
-          )}
+          </Box>
         </Box>
 
         {/* ─── Navigation of 5 Map Nodes ─── */}

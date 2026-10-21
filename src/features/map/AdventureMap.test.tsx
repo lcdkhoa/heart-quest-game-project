@@ -594,4 +594,23 @@ describe("AdventureMap", () => {
 
     view.unmount();
   });
+
+  it("Hong Hong guide moves with transform instead of left/top", async () => {
+    await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withPlayer("Bảo") },
+    );
+
+    const hongHong = await screen.findByTestId("hong-hong-guide");
+    expect(hongHong).toBeInTheDocument();
+
+    // Style of the wrapper contains translate(
+    expect(hongHong.style.transform).toMatch(/translate\(/);
+
+    // No left or top set according to waypoint
+    expect(hongHong.style.left).toBeFalsy();
+    expect(hongHong.style.top).toBeFalsy();
+  });
 });
