@@ -19,14 +19,22 @@ describe("ImmuneGlyphs", () => {
   });
 
   describe("Antibody", () => {
-    it.each(SHAPES)("renders paratope %s with data-shape and aria-hidden", (shape) => {
-      const { container } = render(<Antibody paratope={shape} />);
-      const svg = container.querySelector("svg");
-      expect(svg).toBeInTheDocument();
-      expect(svg).toHaveAttribute("aria-hidden", "true");
-      expect(svg).toHaveAttribute("data-shape", shape);
-      expect(container.querySelectorAll("mask, clipPath")).toHaveLength(0);
-      expect(container.innerHTML).toContain("var(--lh-feedback-info)");
-    });
+    it.each(SHAPES)(
+      "renders paratope %s with data-shape and aria-hidden without stroke attribute",
+      (shape) => {
+        const { container } = render(<Antibody paratope={shape} />);
+        const svg = container.querySelector("svg");
+        expect(svg).toBeInTheDocument();
+        expect(svg).toHaveAttribute("aria-hidden", "true");
+        expect(svg).toHaveAttribute("data-shape", shape);
+        expect(container.querySelectorAll("mask, clipPath")).toHaveLength(0);
+        expect(container.innerHTML).toContain("var(--lh-feedback-info)");
+
+        // M2: No stroke on Antibody
+        const path = container.querySelector("path");
+        expect(path).not.toHaveAttribute("stroke");
+        expect(path).not.toHaveAttribute("stroke-width");
+      },
+    );
   });
 });
