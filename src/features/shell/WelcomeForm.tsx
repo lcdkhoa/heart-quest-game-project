@@ -125,7 +125,8 @@ export default function WelcomeForm() {
             </Box>
 
             <Typography variant="body2" sx={{ color: "text.secondary", mt: 2.5 }}>
-              🎬 3 video • 🎮 11 thử thách • 💎 3 bảo vật • 🏆 Giấy chứng nhận. Tiến độ được lưu tự
+              Hành trình nhập vai phiêu lưu kỳ thú bên trong cơ thể người, nơi bạn cùng Hồng Hồng
+              vượt qua các chặng thử thách kiến thức để giải mã mật mã sự sống. Tiến độ được lưu tự
               động.
             </Typography>
           </Box>

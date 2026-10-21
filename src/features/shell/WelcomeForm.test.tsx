@@ -24,7 +24,8 @@ describe("WelcomeForm", () => {
 
   it("uses the revised autosave copy and no 'AI' branding", async () => {
     await renderShell(<WelcomeForm />);
-    expect(await screen.findByText(/Tiến độ được lưu tự động\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Hành trình nhập vai phiêu lưu kỳ thú/)).toBeInTheDocument();
+    expect(screen.getByText(/Tiến độ được lưu tự động\./)).toBeInTheDocument();
     expect(screen.queryByText(/\bAI\b/)).not.toBeInTheDocument();
   });
 });
