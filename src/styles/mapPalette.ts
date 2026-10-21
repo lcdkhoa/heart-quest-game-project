@@ -1,9 +1,31 @@
 /**
  * Decorative and map-specific color tokens for Heart Quest Adventure Map.
  * Brand tokens adhere to Ngôi Nhà Nhỏ design ramps (brand.config.ts).
- * Biological and decorative tokens are defined here with explanatory notes (spec §6).
+ * Colors not present in brand ramps are defined here with PT class comments (spec §6, plan §2.2, §3).
  */
 export const mapPalette = {
+  // PT shadows (plan §3)
+  shadow: {
+    frame: "rgba(51, 48, 42, 0.55)", // PT .frame
+    card: "rgba(33, 31, 27, 0.5)", // PT .card
+    cardHairline: "rgba(33, 31, 27, 0.06)", // PT .card border
+    sheet: "rgba(33, 31, 27, 0.55)", // PT .sheet
+    plate: "rgba(51, 48, 42, 0.14)", // PT .plate
+    bead: "rgba(51, 48, 42, 0.16)", // PT .bead
+    say: "rgba(33, 31, 27, 0.45)", // PT .say
+    hh: "rgba(51, 48, 42, 0.22)", // PT .hh-shadow
+    nodeCurrent: "rgba(51, 48, 42, 0.6)", // PT .s-current .disc
+    nodeCleared: "rgba(51, 48, 42, 0.5)", // PT .s-cleared .disc
+  },
+
+  // PT colors not in brand ramps (plan §3)
+  special: {
+    leukocyteNucleus: "#8E7CC3", // PT leukocyte nucleus
+    hhInnerCenter: "#C2402A", // PT .hh-body
+    hhBlush: "#F28B7B", // PT .hh-body blush
+    hhEye: "#3B1A12", // PT .hh-body eye
+  },
+
   // Sea and waves
   plasmaSea: "#FAF7F2", // Linen paper ground ("Biển huyết tương")
   wave: "#D9EAE0", // Primary 100 gentle sea ripples

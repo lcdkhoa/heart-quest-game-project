@@ -7,6 +7,8 @@ import { useAudio, useMusicScene } from "@/audio/AudioProvider";
 import PageContainer from "@/components/PageContainer";
 import { PageHeading } from "@/features/shell/RouteGuard";
 import { useProgress } from "@/storage/ProgressProvider";
+import { tokens } from "@/styles/color";
+import { mapPalette } from "@/styles/mapPalette";
 import HongHongSprite from "./HongHongSprite";
 import { buildWaypoints } from "./layout";
 import { buildMapModel, milestone } from "./mapModel";
@@ -208,7 +210,15 @@ export default function AdventureMap() {
   const currentWpPort = PORTRAIT_WPS[pos] ?? { x: 150, y: 830 };
 
   return (
-    <PageContainer tier="content">
+    <PageContainer
+      tier="wide"
+      sx={{
+        maxWidth: 1232,
+        px: { xs: "16px", sm: "24px" },
+        py: { xs: "20px", sm: "28px" },
+        pb: { xs: "40px", sm: "48px" },
+      }}
+    >
       {/* ─── Screen Reader Live Region ─── */}
       <Box
         component="div"
@@ -230,22 +240,43 @@ export default function AdventureMap() {
         {liveMessage}
       </Box>
 
-      {/* ─── Header: Page Heading, Greeting & Relic Bag ─── */}
+      {/* ─── Header: Page Heading, Greeting & Relic Bag (PT .head) ─── */}
       <Box
+        className="head"
         sx={{
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "space-between",
           alignItems: "flex-end",
-          gap: 2,
-          mb: 3,
+          gap: { xs: 2, sm: "16px 24px" },
+          mb: { xs: 2, sm: "20px" },
         }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <PageHeading sx={{ fontSize: { xs: "2rem", sm: "2.5rem" } }}>
+          <PageHeading
+            sx={{
+              fontFamily: "'Baloo 2', sans-serif",
+              fontWeight: 800,
+              fontSize: { xs: "34px", sm: "46px" },
+              lineHeight: 1.05,
+              color: tokens.neutral[900],
+              letterSpacing: "-0.01em",
+              m: 0,
+            }}
+          >
             Bản đồ phiêu lưu
           </PageHeading>
-          <Typography sx={{ color: "text.secondary", mt: 0.5 }}>
+          <Typography
+            sx={{
+              fontFamily: "'Be Vietnam Pro', sans-serif",
+              fontSize: { xs: "16px", sm: "17px" },
+              lineHeight: 1.5,
+              color: tokens.neutral[700],
+              maxWidth: "60ch",
+              mt: "6px",
+              mb: 0,
+            }}
+          >
             Xin chào {playerName}! Đưa Hồng Hồng đi qua ba vùng đất trong cơ thể và mang về đủ ba
             bảo vật.
           </Typography>
@@ -254,25 +285,61 @@ export default function AdventureMap() {
         <RelicBag relicsCollected={relicsCollected} />
       </Box>
 
-      {/* ─── Main Map Board Frame ─── */}
+      {/* ─── Main Map Board Frame (PT .frame) ─── */}
       <Box
         data-reveal={running ? "running" : "idle"}
+        className="frame"
         sx={{
           position: "relative",
           width: "100%",
           maxWidth: { xs: 560, md: 1200 },
           aspectRatio: { xs: "360 / 960", md: "1200 / 760" },
           mx: "auto",
-          borderRadius: 4,
-          border: "1px solid",
-          borderColor: "divider",
-          backgroundColor: "#FAF7F2",
-          boxShadow: 2,
+          borderRadius: { xs: "22px", sm: "30px" },
+          border: { xs: "4px solid #FFFFFF", sm: "6px solid #FFFFFF" },
+          backgroundColor: tokens.premium[100], // #F6E7C6 PT frame ground
+          boxShadow: {
+            xs: `0 3px 0 ${tokens.neutral[200]}, 0 20px 40px -26px ${mapPalette.shadow.frame}`,
+            sm: `0 3px 0 ${tokens.neutral[200]}, 0 22px 44px -26px ${mapPalette.shadow.frame}`,
+          },
           overflow: "visible",
         }}
       >
-        {/* Artwork Layer (Overflow hidden) */}
-        <WorldArt vesselFill={vesselFill} islandsUnlocked={islandsUnlocked} />
+        {/* Artwork Layer (Overflow hidden for the art) */}
+        <Box
+          sx={{
+            position: "absolute",
+            inset: 0,
+            overflow: "hidden",
+            borderRadius: "inherit",
+            pointerEvents: "none",
+          }}
+        >
+          <WorldArt vesselFill={vesselFill} islandsUnlocked={islandsUnlocked} />
+        </Box>
+
+        {/* Sea label: "Biển huyết tương" (PT .sea-label) */}
+        <Box
+          component="span"
+          className="sea-label"
+          aria-hidden="true"
+          sx={{
+            position: "absolute",
+            left: { xs: "5%", md: "3.2%" },
+            top: { xs: "67.5%", md: "44.5%" },
+            fontFamily: "'Be Vietnam Pro', sans-serif",
+            fontStyle: "italic",
+            fontWeight: 500,
+            fontSize: { xs: "14px", md: "15px" },
+            color: tokens.premium[700], // #82591D
+            letterSpacing: "0.02em",
+            pointerEvents: "none",
+            userSelect: "none",
+            zIndex: 1,
+          }}
+        >
+          Biển huyết tương
+        </Box>
 
         {/* Level Beads */}
         {beads.map((b) => {

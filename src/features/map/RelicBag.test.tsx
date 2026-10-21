@@ -34,4 +34,29 @@ describe("RelicBag", () => {
     expect(slots[1]).toHaveAttribute("aria-label", "Lá chắn Bảo vệ: đã có");
     expect(slots[2]).toHaveAttribute("aria-label", "Trái tim Năng lượng: đã có");
   });
+
+  it("places the relic slots before the bag text (PT .bag: .slots then .bag-text)", () => {
+    render(<RelicBag relicsCollected={[true, false, false]} />);
+    const firstSlot = screen.getAllByRole("img")[0];
+    const title = screen.getByText("Túi bảo vật");
+    expect(
+      firstSlot.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("paints every relic icon with currentColor so the slot state drives its color", () => {
+    render(<RelicBag relicsCollected={[true, false, true]} />);
+    for (const slot of screen.getAllByRole("img")) {
+      const path = slot.querySelector("path");
+      expect(path).not.toBeNull();
+      expect(path).toHaveAttribute("fill", "currentColor");
+      expect(path).not.toHaveAttribute("opacity");
+    }
+  });
+
+  it("marks collected slots with data-have so PT .slot.have styling applies", () => {
+    render(<RelicBag relicsCollected={[true, false, true]} />);
+    const slots = screen.getAllByRole("img");
+    expect(slots.map((s) => s.getAttribute("data-have"))).toEqual(["true", "false", "true"]);
+  });
 });
