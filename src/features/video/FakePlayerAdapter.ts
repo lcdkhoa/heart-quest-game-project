@@ -8,6 +8,15 @@ export class FakePlayerAdapter implements PlayerAdapter {
   readonly seeks: number[] = [];
   private ended = new Set<() => void>();
   private state = new Set<() => void>();
+  private errors = new Set<() => void>();
+  onError(cb: () => void): () => void {
+    this.errors.add(cb);
+    return () => this.errors.delete(cb);
+  }
+  /** Simulate a player error after ready. */
+  fail(): void {
+    for (const cb of [...this.errors]) cb();
+  }
 
   play(): void {
     this.playing = true;
@@ -23,6 +32,10 @@ export class FakePlayerAdapter implements PlayerAdapter {
   }
   currentTime(): number {
     return this.time;
+  }
+  length = 0;
+  duration(): number {
+    return this.length;
   }
   isPlaying(): boolean {
     return this.playing;

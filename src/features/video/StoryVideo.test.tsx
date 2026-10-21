@@ -116,3 +116,79 @@ describe("StoryVideo", () => {
     expect(time).toBe(80);
   });
 });
+
+describe("StoryVideo with a YouTube source", () => {
+  const ytChapter = { ...CHAPTERS[0], youtubeId: "abc123" };
+
+  function setupYt(
+    factory: (...a: never[]) => Promise<FakePlayerAdapter>,
+    mode: "first" | "review" = "first",
+    onEnded = vi.fn(),
+  ) {
+    const mp4 = vi.fn(() => new FakePlayerAdapter());
+    const view = renderWithProviders(
+      <AudioProvider>
+        <StoryVideo
+          chapter={ytChapter}
+          mode={mode}
+          onEnded={onEnded}
+          adapterFactory={mp4}
+          youtubeAdapterFactory={factory as never}
+        />
+      </AudioProvider>,
+    );
+    return { mp4, onEnded, ...view };
+  }
+
+  it("uses the YouTube host with a click-blocking overlay in first mode and the shared controls", async () => {
+    const fake = new FakePlayerAdapter();
+    const factory = vi.fn(async () => fake);
+    const { container, onEnded } = setupYt(factory);
+    expect(container.querySelector("video")).toBeNull();
+    expect(screen.getByTestId("youtube-overlay")).toBeInTheDocument();
+    await vi.waitFor(() => expect(factory).toHaveBeenCalledTimes(1));
+    expect(factory.mock.calls[0] as unknown[]).toEqual([
+      screen.getByTestId("youtube-host"),
+      "abc123",
+      "first",
+    ]);
+    await act(async () => {});
+    await userEvent.click(screen.getByRole("button", { name: "Phát" }));
+    expect(fake.playing).toBe(true);
+    fake.time = 30;
+    await userEvent.click(screen.getByRole("button", { name: "Lùi 10 giây" }));
+    expect(fake.seeks).toEqual([20]);
+    await userEvent.click(screen.getByRole("button", { name: "Xem lại từ đầu" }));
+    expect(fake.seeks).toEqual([20, 0]);
+    act(() => fake.finish());
+    expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it("review mode has no overlay", async () => {
+    const factory = vi.fn(async () => new FakePlayerAdapter());
+    setupYt(factory, "review");
+    await vi.waitFor(() => expect(factory).toHaveBeenCalled());
+    expect(screen.queryByTestId("youtube-overlay")).toBeNull();
+  });
+
+  it("falls back to mp4 when the YouTube player cannot start", async () => {
+    const { container, mp4 } = setupYt(() => Promise.reject(new Error("blocked")));
+    await vi.waitFor(() => expect(container.querySelector("video")).not.toBeNull());
+    expect(mp4).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to mp4 on a later player error", async () => {
+    const fake = new FakePlayerAdapter();
+    const { container, mp4 } = setupYt(async () => fake);
+    await act(async () => {});
+    act(() => fake.fail());
+    await vi.waitFor(() => expect(container.querySelector("video")).not.toBeNull());
+    expect(fake.destroyed).toBe(true);
+    expect(mp4).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays on mp4 when the chapter has no youtubeId", () => {
+    const { container } = setup("first");
+    expect(container.querySelector("video")).not.toBeNull();
+  });
+});

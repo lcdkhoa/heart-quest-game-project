@@ -17,6 +17,9 @@ export class Mp4Adapter implements PlayerAdapter {
   currentTime(): number {
     return this.video.currentTime;
   }
+  duration(): number {
+    return Number.isFinite(this.video.duration) ? this.video.duration : 0;
+  }
   isPlaying(): boolean {
     return !this.video.paused && !this.video.ended;
   }
