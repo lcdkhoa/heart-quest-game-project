@@ -1,0 +1,435 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Box, Typography } from "@mui/material";
+import { useRouter } from "next/navigation";
+import { useAudio, useMusicScene } from "@/audio/AudioProvider";
+import PageContainer from "@/components/PageContainer";
+import { PageHeading } from "@/features/shell/RouteGuard";
+import { useProgress } from "@/storage/ProgressProvider";
+import HongHongSprite from "./HongHongSprite";
+import { buildWaypoints } from "./layout";
+import { buildMapModel, milestone } from "./mapModel";
+import MapBottomSheet from "./MapBottomSheet";
+import MapNodeButton from "./MapNodeButton";
+import MapPreviewCard from "./MapPreviewCard";
+import RelicBag from "./RelicBag";
+import { useRevealAnimation } from "./useRevealAnimation";
+import WorldArt from "./WorldArt";
+
+const LANDSCAPE_WPS = buildWaypoints("landscape");
+const PORTRAIT_WPS = buildWaypoints("portrait");
+
+export default function AdventureMap() {
+  const router = useRouter();
+  const state = useProgress();
+  useMusicScene();
+  const { play } = useAudio();
+
+  const isReady = state.status === "ready";
+  const progress = state.status === "ready" ? state.progress : null;
+  const hasPlayer = Boolean(progress?.player);
+
+  const currentMilestone = useMemo(
+    () => (progress ? milestone(progress) : 0),
+    [progress],
+  );
+
+  const playSfx = useCallback(
+    (sfx: "success" | "error") => {
+      play(sfx);
+    },
+    [play],
+  );
+
+  const {
+    pos,
+    facing,
+    running,
+    atNode,
+    popKey,
+    shakeKey,
+    say,
+    liveMessage,
+    durMs,
+    nudgeLocked,
+    fastForward,
+  } = useRevealAnimation({
+    milestone: currentMilestone,
+    ready: isReady,
+    hasPlayer,
+    playSfx,
+  });
+
+  const nodes = useMemo(
+    () => (progress ? buildMapModel(progress) : []),
+    [progress],
+  );
+
+  // Active desktop hover preview node
+  const [activePreviewNodeId, setActivePreviewNodeId] = useState<string | null>(null);
+  // Active mobile/touch bottom sheet node
+  const [activeSheetNode, setActiveSheetNode] = useState<typeof nodes[0] | null>(null);
+
+  const lastPointerTypeRef = useRef<string>("mouse");
+  const cardHoverRef = useRef<boolean>(false);
+
+  // Escape key closes hover card
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActivePreviewNodeId(null);
+        setActiveSheetNode(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    lastPointerTypeRef.current = e.pointerType || "mouse";
+  }, []);
+
+  const handleNodeClick = useCallback(
+    (node: typeof nodes[0]) => {
+      if (running) {
+        fastForward();
+      }
+
+      if (node.state === "locked") {
+        nudgeLocked(node.id, node.lockedSay || "Chưa mở khóa!");
+        return;
+      }
+
+      const isTouch =
+        lastPointerTypeRef.current === "touch" ||
+        lastPointerTypeRef.current === "pen";
+
+      if (isTouch) {
+        if (activeSheetNode?.id === node.id) {
+          // Second tap on the same node enters
+          if (node.href) router.push(node.href);
+        } else {
+          // First tap opens bottom sheet
+          setActiveSheetNode(node);
+          setActivePreviewNodeId(null);
+        }
+      } else {
+        // Mouse / keyboard click enters immediately
+        if (node.href) router.push(node.href);
+      }
+    },
+    [running, fastForward, activeSheetNode, nudgeLocked, router],
+  );
+
+  const handleNodeMouseEnter = useCallback((node: typeof nodes[0]) => {
+    if (lastPointerTypeRef.current === "mouse") {
+      setActivePreviewNodeId(node.id);
+    }
+  }, []);
+
+  const handleNodeMouseLeave = useCallback(() => {
+    setTimeout(() => {
+      if (!cardHoverRef.current) {
+        setActivePreviewNodeId(null);
+      }
+    }, 80);
+  }, []);
+
+  const handleCardMouseEnter = useCallback(() => {
+    cardHoverRef.current = true;
+  }, []);
+
+  const handleCardMouseLeave = useCallback(() => {
+    cardHoverRef.current = false;
+    setActivePreviewNodeId(null);
+  }, []);
+
+  const handleSheetAction = useCallback(() => {
+    if (activeSheetNode?.href) {
+      router.push(activeSheetNode.href);
+    }
+  }, [activeSheetNode, router]);
+
+  const handleCloseSheet = useCallback(() => {
+    setActiveSheetNode(null);
+  }, []);
+
+  // Vessel fill level based on milestone/progress
+  const vesselFill = useMemo(() => {
+    if (!progress) return 0;
+    if (progress.gateSolvedAt !== null) return 3;
+    if (progress.chapters["me-cung-trai-tim"].clearedAt !== null) return 2.5;
+    if (progress.chapters["phao-dai-mien-dich"].clearedAt !== null) return 2;
+    if (progress.chapters["vuong-quoc-mau"].clearedAt !== null) return 1;
+    return 0;
+  }, [progress]);
+
+  const islandsUnlocked = useMemo(() => {
+    if (!progress) {
+      return { chapter1: true, chapter2: false, chapter3: false, gate: false, treasure: false };
+    }
+    const ch1Cleared = progress.chapters["vuong-quoc-mau"].clearedAt !== null;
+    const ch2Cleared = progress.chapters["phao-dai-mien-dich"].clearedAt !== null;
+    const ch3Cleared = progress.chapters["me-cung-trai-tim"].clearedAt !== null;
+    const allCleared = ch1Cleared && ch2Cleared && ch3Cleared;
+
+    return {
+      chapter1: true,
+      chapter2: ch1Cleared,
+      chapter3: ch2Cleared,
+      gate: allCleared,
+      treasure: allCleared,
+    };
+  }, [progress]);
+
+  // Beads list with their waypoint indices
+  const beads = useMemo(() => {
+    const list: {
+      index: number;
+      chapter: "vuong-quoc-mau" | "phao-dai-mien-dich" | "me-cung-trai-tim";
+      level: number;
+    }[] = [];
+    LANDSCAPE_WPS.forEach((w, idx) => {
+      if (w.kind === "bead" && w.chapter && w.level) {
+        list.push({ index: idx, chapter: w.chapter, level: w.level });
+      }
+    });
+    return list;
+  }, []);
+
+  if (!isReady || !progress || !progress.player) return null;
+
+  const playerName = progress.player.name;
+  const relicsCollected: [boolean, boolean, boolean] = [
+    progress.chapters["vuong-quoc-mau"].clearedAt !== null,
+    progress.chapters["phao-dai-mien-dich"].clearedAt !== null,
+    progress.chapters["me-cung-trai-tim"].clearedAt !== null,
+  ];
+
+  const currentWpLand = LANDSCAPE_WPS[pos] ?? { x: 340, y: 560 };
+  const currentWpPort = PORTRAIT_WPS[pos] ?? { x: 150, y: 830 };
+
+  return (
+    <PageContainer tier="content">
+      {/* ─── Screen Reader Live Region ─── */}
+      <Box
+        component="div"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="map-live-region"
+        sx={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          p: 0,
+          m: -1,
+          overflow: "hidden",
+          clip: "rect(0 0 0 0)",
+          whiteSpace: "nowrap",
+          border: 0,
+        }}
+      >
+        {liveMessage}
+      </Box>
+
+      {/* ─── Header: Page Heading, Greeting & Relic Bag ─── */}
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+          gap: 2,
+          mb: 3,
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <PageHeading sx={{ fontSize: { xs: "2rem", sm: "2.5rem" } }}>
+            Bản đồ phiêu lưu
+          </PageHeading>
+          <Typography sx={{ color: "text.secondary", mt: 0.5 }}>
+            Xin chào {playerName}! Đưa Hồng Hồng đi qua ba vùng đất trong cơ thể và mang về đủ ba bảo vật.
+          </Typography>
+        </Box>
+
+        <RelicBag relicsCollected={relicsCollected} />
+      </Box>
+
+      {/* ─── Main Map Board Frame ─── */}
+      <Box
+        data-reveal={running ? "running" : "idle"}
+        sx={{
+          position: "relative",
+          width: "100%",
+          maxWidth: { xs: 560, md: 1200 },
+          aspectRatio: { xs: "360 / 960", md: "1200 / 760" },
+          mx: "auto",
+          borderRadius: 4,
+          border: "1px solid",
+          borderColor: "divider",
+          backgroundColor: "#FAF7F2",
+          boxShadow: 2,
+          overflow: "visible",
+        }}
+      >
+        {/* Artwork Layer (Overflow hidden) */}
+        <WorldArt vesselFill={vesselFill} islandsUnlocked={islandsUnlocked} />
+
+        {/* Level Beads */}
+        {beads.map((b) => {
+          const isLit = progress.chapters[b.chapter]?.levels[b.level] !== undefined;
+          const bLand = LANDSCAPE_WPS[b.index];
+          const bPort = PORTRAIT_WPS[b.index];
+
+          return (
+            <Box
+              key={b.index}
+              aria-hidden="true"
+              sx={{
+                position: "absolute",
+                left: {
+                  xs: `${(bPort.x / 3.6).toFixed(3)}%`,
+                  md: `${(bLand.x / 12).toFixed(3)}%`,
+                },
+                top: {
+                  xs: `${(bPort.y / 9.6).toFixed(3)}%`,
+                  md: `${(bLand.y / 7.6).toFixed(3)}%`,
+                },
+                transform: "translate(-50%, -50%)",
+                width: { xs: 8, md: 12 },
+                height: { xs: 8, md: 12 },
+                borderRadius: "50%",
+                backgroundColor: isLit ? "warning.main" : "#FAF7F2",
+                border: "2px solid",
+                borderColor: isLit ? "warning.dark" : "#604214",
+                boxShadow: isLit ? "0 0 6px rgba(201, 147, 57, 0.65)" : "none",
+                pointerEvents: "none",
+                zIndex: 2,
+                transition: "all 0.3s ease",
+              }}
+            />
+          );
+        })}
+
+        {/* ─── Hong Hong Guide Character ─── */}
+        <Box
+          data-testid="hong-hong-guide"
+          data-pos={pos}
+          sx={{
+            position: "absolute",
+            left: {
+              xs: `${(currentWpPort.x / 3.6).toFixed(3)}%`,
+              md: `${(currentWpLand.x / 12).toFixed(3)}%`,
+            },
+            top: {
+              xs: `${(currentWpPort.y / 9.6).toFixed(3)}%`,
+              md: `${(currentWpLand.y / 7.6).toFixed(3)}%`,
+            },
+            transitionProperty: "left, top",
+            transitionTimingFunction: "linear",
+            transitionDuration: `${durMs}ms`,
+            pointerEvents: "none",
+            zIndex: 6,
+          }}
+        >
+          <HongHongSprite
+            running={running}
+            facing={facing}
+            atNode={atNode}
+            durMs={durMs}
+          />
+
+          {/* Hong Hong Speech Bubble */}
+          {say && (
+            <Box
+              className="say"
+              sx={{
+                position: "absolute",
+                left: "50%",
+                bottom: "calc(100% + 12px)",
+                transform: "translateX(-50%)",
+                width: "max-content",
+                maxWidth: 240,
+                px: 1.75,
+                py: 1,
+                borderRadius: 3.5,
+                backgroundColor: "background.paper",
+                color: "text.primary",
+                fontSize: "0.88rem",
+                fontWeight: 700,
+                lineHeight: 1.3,
+                textAlign: "center",
+                boxShadow: "0 10px 24px -10px rgba(33, 31, 27, 0.45)",
+                border: "1px solid",
+                borderColor: "divider",
+                animation: "say-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1)",
+                zIndex: 8,
+                "@keyframes say-pop": {
+                  "0%": { transform: "translate(-50%, 6px) scale(0.85)", opacity: 0 },
+                  "100%": { transform: "translate(-50%, 0) scale(1)", opacity: 1 },
+                },
+              }}
+            >
+              {say}
+            </Box>
+          )}
+        </Box>
+
+        {/* ─── Navigation of 5 Map Nodes ─── */}
+        <Box
+          component="nav"
+          aria-label="Bản đồ phiêu lưu"
+          sx={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        >
+          <Box
+            component="ol"
+            sx={{ listStyle: "none", m: 0, p: 0, width: "100%", height: "100%", position: "relative" }}
+          >
+            {nodes.map((node) => (
+              <Box
+                component="li"
+                key={node.id}
+                sx={{
+                  listStyle: "none",
+                  m: 0,
+                  p: 0,
+                  position: "absolute",
+                  inset: 0,
+                  pointerEvents: "none",
+                }}
+              >
+                <MapNodeButton
+                  node={node}
+                  isPop={popKey === node.id}
+                  isShake={shakeKey === node.id}
+                  onPointerDown={handlePointerDown}
+                  onClick={() => handleNodeClick(node)}
+                  onMouseEnter={() => handleNodeMouseEnter(node)}
+                  onMouseLeave={handleNodeMouseLeave}
+                  onFocus={() => handleNodeMouseEnter(node)}
+                  onBlur={handleNodeMouseLeave}
+                />
+
+                <MapPreviewCard
+                  node={node}
+                  visible={activePreviewNodeId === node.id}
+                  onMouseEnter={handleCardMouseEnter}
+                  onMouseLeave={handleCardMouseLeave}
+                />
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      </Box>
+
+      {/* ─── Mobile/Touch Bottom Sheet ─── */}
+      <MapBottomSheet
+        node={activeSheetNode}
+        open={activeSheetNode !== null}
+        onClose={handleCloseSheet}
+        onAction={handleSheetAction}
+      />
+    </PageContainer>
+  );
+}

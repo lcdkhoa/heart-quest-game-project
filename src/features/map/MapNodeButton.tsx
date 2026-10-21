@@ -57,6 +57,7 @@ export default function MapNodeButton({
     <ButtonBase
       component="button"
       type="button"
+      data-node-id={node.id}
       aria-label={node.ariaLabel}
       aria-disabled={isLocked ? "true" : "false"}
       onPointerDown={onPointerDown}
