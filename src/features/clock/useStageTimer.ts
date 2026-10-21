@@ -20,21 +20,21 @@ export function useStageTimer(stage: StageKey, running: boolean) {
     progressState.status === "ready" ? (progressState.progress?.player?.name ?? "") : "";
   const normalizedName = normalizeName(playerName);
 
-  if (progressState.status === "ready") {
-    if (
-      prevNormalizedNameRef.current !== null &&
-      prevNormalizedNameRef.current !== normalizedName
-    ) {
-      // AC-A13: When normalized player name changes, reset sliceFromRef to now and do NOT flush previous slice.
-      sliceFromRef.current = Date.now();
-    }
-    prevNormalizedNameRef.current = normalizedName;
-  }
-
   useEffect(() => {
     runningRef.current = running;
     stageRef.current = stage;
     clockContextRef.current = clockContext;
+
+    if (progressState.status === "ready") {
+      if (
+        prevNormalizedNameRef.current !== null &&
+        prevNormalizedNameRef.current !== normalizedName
+      ) {
+        // AC-A13: When normalized player name changes, reset sliceFromRef to now and do NOT flush previous slice.
+        sliceFromRef.current = Date.now();
+      }
+      prevNormalizedNameRef.current = normalizedName;
+    }
   });
 
   const stageKind = stage.kind;
