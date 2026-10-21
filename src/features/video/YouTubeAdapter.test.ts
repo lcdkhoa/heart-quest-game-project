@@ -140,4 +140,20 @@ describe("createYouTubeAdapter", () => {
     ).rejects.toThrow("offline");
     expect(host.children).toHaveLength(0);
   });
+
+  it("rejects and destroys the player when onReady never fires", async () => {
+    vi.useFakeTimers();
+    try {
+      const f = fakeYT();
+      const host = document.createElement("div");
+      const pending = createYouTubeAdapter(host, "abc", "first", async () => f.yt, 1000);
+      const caught = pending.catch((e: Error) => e);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(await caught).toBeInstanceOf(Error);
+      expect(f.player.destroy).toHaveBeenCalled();
+      expect(host.children).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

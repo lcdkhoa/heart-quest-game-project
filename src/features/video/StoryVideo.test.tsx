@@ -4,7 +4,9 @@ import { AudioProvider } from "@/audio/AudioProvider";
 import { CHAPTERS } from "@/content/chapters";
 import { act, renderWithProviders, screen, userEvent } from "../../../test/render";
 import { FakePlayerAdapter } from "./FakePlayerAdapter";
+import type { YTNamespace } from "./loadYouTubeApi";
 import StoryVideo from "./StoryVideo";
+import { createYouTubeAdapter } from "./YouTubeAdapter";
 
 const chapter = CHAPTERS[0];
 
@@ -190,5 +192,35 @@ describe("StoryVideo with a YouTube source", () => {
   it("stays on mp4 when the chapter has no youtubeId", () => {
     const { container } = setup("first");
     expect(container.querySelector("video")).not.toBeNull();
+  });
+
+  it("falls back to mp4 when the real adapter never becomes ready", async () => {
+    vi.useFakeTimers();
+    try {
+      const player = { destroy: vi.fn() };
+      const yt = {
+        Player: vi.fn(function () {
+          return player;
+        }),
+      } as unknown as YTNamespace;
+      const { container } = setupYt(((h: HTMLElement, id: string, m: "first" | "review") =>
+        createYouTubeAdapter(h, id, m, async () => yt, 500)) as never);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
+      expect(container.querySelector("video")).not.toBeNull();
+      expect(player.destroy).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("destroys an adapter that resolves after unmount", async () => {
+    const fake = new FakePlayerAdapter();
+    let resolve!: (a: FakePlayerAdapter) => void;
+    const { unmount } = setupYt(() => new Promise((r) => (resolve = r)));
+    unmount();
+    resolve(fake);
+    await vi.waitFor(() => expect(fake.destroyed).toBe(true));
   });
 });

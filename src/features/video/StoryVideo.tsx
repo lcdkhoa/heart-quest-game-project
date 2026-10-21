@@ -47,12 +47,17 @@ export default function StoryVideo({
   const [ended, setEnded] = useState(false);
   const [percent, setPercent] = useState(0);
   const [youtubeFailed, setYoutubeFailed] = useState(false);
-  // Read once on mount; flipping source mid-watch would be worse than staying put.
-  const [online] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  // Starts true so server and first client render agree; the real value is read once after mount.
+  const [online, setOnline] = useState(true);
   const source = chooseSource({ youtubeId: chapter.youtubeId, online, youtubeFailed });
   // A recreated factory must not rebuild the player, so effects read the latest one through refs.
   const mp4FactoryRef = useRef(adapterFactory);
   const ytFactoryRef = useRef(youtubeAdapterFactory);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value, read once after mount
+    setOnline(navigator.onLine);
+  }, []);
 
   useEffect(() => {
     onEndedRef.current = onEnded;
@@ -81,7 +86,7 @@ export default function StoryVideo({
         const offWire = wire(a);
         const poll = setInterval(() => {
           const d = a.duration();
-          if (d > 0) setPercent(Math.min(100, (100 * a.currentTime()) / d));
+          if (d > 0 && !endedOnce.current) setPercent(Math.min(100, (100 * a.currentTime()) / d));
         }, POLL_MS);
         detach = () => {
           clearInterval(poll);

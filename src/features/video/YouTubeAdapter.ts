@@ -81,6 +81,7 @@ export async function createYouTubeAdapter(
   videoId: string,
   mode: YouTubeMode,
   load: () => Promise<YTNamespace> = loadYouTubeApi,
+  readyTimeoutMs = 8000,
 ): Promise<PlayerAdapter> {
   const yt = await load();
   const target = document.createElement("div");
@@ -88,6 +89,12 @@ export async function createYouTubeAdapter(
   const adapter = new YouTubeAdapter(target);
   return new Promise<PlayerAdapter>((resolve, reject) => {
     let ready = false;
+    // A blocked or stalled embed never fires onReady/onError; give up so the caller can fall back.
+    const timer = setTimeout(() => {
+      if (ready) return;
+      adapter.destroy();
+      reject(new Error("YouTube player timed out"));
+    }, readyTimeoutMs);
     adapter.player = new yt.Player(target, {
       host: HOST,
       videoId,
@@ -102,13 +109,16 @@ export async function createYouTubeAdapter(
       events: {
         onReady: (e) => {
           adapter.player = e.target;
+          if (ready) return;
           ready = true;
+          clearTimeout(timer);
           resolve(adapter);
         },
         onStateChange: (e) => adapter.handleState(e.data),
         onError: () => {
           if (ready) adapter.handleError();
           else {
+            clearTimeout(timer);
             adapter.destroy();
             reject(new Error("YouTube player error"));
           }
