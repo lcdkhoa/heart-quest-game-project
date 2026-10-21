@@ -12,6 +12,8 @@ import { PageHeading } from "@/features/shell/RouteGuard";
 import { shuffle } from "@/games/engine/rng";
 import { useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
 
+import { useStageTimer } from "@/features/clock/useStageTimer";
+
 const HINT_START = "Hãy chọn bảo vật đầu tiên!";
 const HINT_DONE = "Xuất sắc! Tất cả ổ khóa đã được giải mã.";
 
@@ -40,6 +42,8 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
   const persisted = useRef(alreadySolved);
 
   const allMatched = matched.every(Boolean);
+  const running = !alreadySolved && !allMatched;
+  const { getSliceFrom } = useStageTimer({ kind: "gate" }, running);
 
   const pickRelic = (i: number) => {
     setSelected(i);
@@ -65,7 +69,7 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
       setHint(HINT_DONE);
       if (!persisted.current) {
         persisted.current = true;
-        void dispatch({ type: "solveGate" });
+        void dispatch({ type: "solveGate", fromMs: getSliceFrom() });
       }
     } else {
       setHint("Chính xác! Tiếp tục ghép bảo vật còn lại.");

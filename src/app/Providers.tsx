@@ -6,6 +6,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { useState, type ReactNode } from "react";
 import { AudioProvider } from "@/audio/AudioProvider";
 import { SnackbarProvider } from "@/contexts/SnackbarContext";
+import { StageClockProvider } from "@/features/clock/StageClockProvider";
 import { ProgressProvider } from "@/storage/ProgressProvider";
 import { createAppTheme } from "@/styles/theme";
 
@@ -16,9 +17,11 @@ export default function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <ProgressProvider>
-          <AudioProvider>
-            <SnackbarProvider>{children}</SnackbarProvider>
-          </AudioProvider>
+          <StageClockProvider>
+            <AudioProvider>
+              <SnackbarProvider>{children}</SnackbarProvider>
+            </AudioProvider>
+          </StageClockProvider>
         </ProgressProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>

@@ -7,6 +7,7 @@ import { AudioToggles } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
 import ModernChip from "@/components/ModernChip";
 import { totalScore } from "@/domain/scoring";
+import RaceClock from "@/features/clock/RaceClock";
 import { useProgress } from "@/storage/ProgressProvider";
 import ProfileDialog from "./ProfileDialog";
 
@@ -97,6 +98,7 @@ export default function Hud() {
             sx={{ maxWidth: "100%" }}
           />
           <ModernChip tone="neutral" label={`⭐ ${progress ? totalScore(progress) : 0} / 300`} />
+          <RaceClock />
           <AudioToggles />
           {showMap ? (
             <ModernButton buttonVariant="secondary" onClick={() => router.push("/ban-do")}>
