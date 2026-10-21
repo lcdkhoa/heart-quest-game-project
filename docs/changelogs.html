@@ -657,6 +657,9 @@
     { "id":"D-49", "date":"2026-10-21", "decision":"**Engine: Không lồng hai vùng aria-live trong `LevelShell` (`ModernAlert` nhận `role=\"none\"`).** Thêm prop tùy chọn `role?: \"alert\" | \"status\" | \"none\"` (mặc định `\"alert\"`) cho `ModernAlert`. `LevelShell` truyền `role=\"none\"` để vùng ngoài `role=\"status\" aria-live=\"polite\"` là vùng thông báo duy nhất, tránh tình trạng đọc lặp/xung đột live region trên trình đọc màn hình.",
       "notes":"Bổ sung JSDoc cho prop `feedback` của `LevelShell` nhắc nhở không tạo object inline mỗi lần render. Toàn bộ 40 test file (297 tests) trong `src/games` và `src/components` xanh. Chưa kiểm trên trình đọc màn hình thật (VoiceOver/NVDA).",
       "tags":["Game"] },
+    { "id":"D-50", "date":"2026-10-21", "decision":"**Giấy chứng nhận: Tải PDF an toàn khi máy thiếu font dự phòng (`loadCertFonts` dùng `Promise.allSettled`).** `loadCertFonts` chuyển sang `Promise.allSettled` thay cho `Promise.all`. Nguyên nhân gốc: fallback của `next/font` khai `src: local(Arial)` / `local(Times New Roman)`, trên các thiết bị thiếu font hệ thống (ví dụ Android) hoặc container Linux thiếu font, `document.fonts.load` ném ngoại lệ reject làm hủy toàn bộ quá trình xuất PDF. Với `allSettled`, hàm không bao giờ reject, canvas tự rơi về font sẵn có của hệ thống.",
+      "notes":"Sửa dứt điểm lỗi tải PDF tồn tại từ trước (review QA C1, D-47). Bổ sung bộ kiểm thử `src/features/certificate/download.test.ts` kiểm chứng `loadCertFonts` luôn resolve kể cả khi một hoặc nhiều font reject, khi thiếu `document.fonts` hoặc môi trường không có `document`. Toàn bộ 7 test file trong `src/features/certificate` xanh.",
+      "tags":["Certificate"] },
   ];
 
   // <</DECISIONS>>

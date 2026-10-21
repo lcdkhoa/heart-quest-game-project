@@ -13,10 +13,13 @@ export function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-/** Resolves once the given CSS font-family stacks are loaded (no-op where the Font Loading API is missing). */
+/**
+ * Resolves once the given CSS font-family stacks are loaded; never rejects; missing fonts fall back.
+ * No-op where the Font Loading API is missing.
+ */
 export async function loadCertFonts(families: { title: string; body: string }): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return;
-  await Promise.all([
+  await Promise.allSettled([
     document.fonts.load(`700 40px ${families.title}`),
     document.fonts.load(`400 30px ${families.body}`),
     document.fonts.load(`600 30px ${families.body}`),
