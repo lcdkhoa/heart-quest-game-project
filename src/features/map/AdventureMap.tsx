@@ -196,7 +196,7 @@ export default function AdventureMap() {
       chapter2: m >= 1,
       chapter3: m >= 2,
       gate: m >= 3,
-      treasure: m >= 4,
+      treasure: m >= 3,
     };
   }, [revealedMilestone, currentMilestone]);
 

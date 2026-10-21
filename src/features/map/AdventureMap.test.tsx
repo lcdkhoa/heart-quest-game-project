@@ -529,4 +529,69 @@ describe("AdventureMap", () => {
 
     view.unmount();
   });
+
+  it("milestone 3 static: fogT is cleared, treasure island has no filter, treasure node remains locked", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "3");
+
+    await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withAllCleared(withPlayer("Bình")) },
+    );
+
+    // Treasure node button remains locked
+    const trBtn = await screen.findByRole("button", { name: /^Kho báu/ });
+    expect(trBtn).toHaveAttribute("aria-disabled", "true");
+
+    // Fog T is dissolved (opacity 0)
+    const fogT = document.querySelector(".fogT") as SVGElement;
+    expect(fogT).toBeInTheDocument();
+    expect(fogT.style.opacity).toBe("0");
+
+    // Treasure island has no locked filter
+    const isleT = document.querySelector(".isle-t") as SVGElement;
+    expect(isleT).toBeInTheDocument();
+    expect(isleT).not.toHaveAttribute("filter");
+  });
+
+  it("milestone 2 -> 3 animation: fogT remains locked before arrival, clears once Hong Hong reaches the gate", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "2");
+
+    const milestone3 = withAllCleared(withPlayer("Chi"));
+
+    const view = await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: milestone3 },
+    );
+
+    vi.useFakeTimers();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const fogT = document.querySelector(".fogT") as HTMLElement;
+    expect(fogT).toBeInTheDocument();
+
+    // Advance slightly into the animation before Hong Hong arrives at Gate
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    // Before arrival at destination: fogT is still present (opacity 1)
+    expect(fogT.style.opacity).toBe("1");
+
+    // Advance through the entire timeline until Hong Hong arrives
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    // After arrival at destination: fogT clears (opacity 0)
+    expect(fogT.style.opacity).toBe("0");
+
+    view.unmount();
+  });
 });
