@@ -59,6 +59,30 @@ export function quadBezierLength(a: Point, c: Point, b: Point, steps = 100): num
   return len;
 }
 
+export const LANDSCAPE_VESSEL_LENGTHS = {
+  s1: quadBezierLength(LANDSCAPE_POINTS.n1, LANDSCAPE_POINTS.c1, LANDSCAPE_POINTS.n2),
+  s2: quadBezierLength(LANDSCAPE_POINTS.n2, LANDSCAPE_POINTS.c2, LANDSCAPE_POINTS.n3),
+  s3: quadBezierLength(LANDSCAPE_POINTS.n3, LANDSCAPE_POINTS.c3, LANDSCAPE_POINTS.tr),
+} as const;
+
+export const PORTRAIT_VESSEL_LENGTHS = {
+  s1: quadBezierLength(PORTRAIT_POINTS.n1, PORTRAIT_POINTS.c1, PORTRAIT_POINTS.n2),
+  s2: quadBezierLength(PORTRAIT_POINTS.n2, PORTRAIT_POINTS.c2, PORTRAIT_POINTS.n3),
+  s3: quadBezierLength(PORTRAIT_POINTS.n3, PORTRAIT_POINTS.c3, PORTRAIT_POINTS.tr),
+} as const;
+
+export const LANDSCAPE_SEG_PATHS = {
+  s1: segPath(LANDSCAPE_POINTS.n1, LANDSCAPE_POINTS.c1, LANDSCAPE_POINTS.n2),
+  s2: segPath(LANDSCAPE_POINTS.n2, LANDSCAPE_POINTS.c2, LANDSCAPE_POINTS.n3),
+  s3: segPath(LANDSCAPE_POINTS.n3, LANDSCAPE_POINTS.c3, LANDSCAPE_POINTS.tr),
+} as const;
+
+export const PORTRAIT_SEG_PATHS = {
+  s1: segPath(PORTRAIT_POINTS.n1, PORTRAIT_POINTS.c1, PORTRAIT_POINTS.n2),
+  s2: segPath(PORTRAIT_POINTS.n2, PORTRAIT_POINTS.c2, PORTRAIT_POINTS.n3),
+  s3: segPath(PORTRAIT_POINTS.n3, PORTRAIT_POINTS.c3, PORTRAIT_POINTS.tr),
+} as const;
+
 export function buildWaypoints(layout: LayoutId): Waypoint[] {
   const pts = layout === "landscape" ? LANDSCAPE_POINTS : PORTRAIT_POINTS;
   const gt = qb(pts.n3, pts.c3, pts.tr, 0.5);
