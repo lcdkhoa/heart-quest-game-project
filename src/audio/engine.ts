@@ -24,7 +24,7 @@ function getContext(): AudioContext | null {
       if (!C) return null;
       ctx = new C();
     }
-    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
     return ctx;
   } catch {
     return null;
@@ -91,7 +91,9 @@ export function startMusic(): void {
   if (!getContext()) return;
   timer = setInterval(() => {
     const n = NOTES[beat % NOTES.length];
-    if (n) beep(n, 0.24, 0.022, "sine");
     beat++;
+    // A suspended context (e.g. after reload, before a gesture) queues notes and bursts on resume.
+    if (!ctx || ctx.state !== "running") return;
+    if (n) beep(n, 0.24, 0.022, "sine");
   }, MUSIC_STEP_MS);
 }

@@ -23,12 +23,12 @@ export default function TreasureChest() {
   if (state.status !== "ready") return null;
   const hasCertificate = state.progress.certificateIssuedAt !== null;
 
-  const open = () => {
+  const open = async () => {
     if (busy.current) return;
     busy.current = true;
     setOpened(true);
     play("success");
-    if (!hasCertificate) void dispatch({ type: "issueCertificate" });
+    if (!hasCertificate) await dispatch({ type: "issueCertificate" });
     router.push("/giay-chung-nhan");
   };
 

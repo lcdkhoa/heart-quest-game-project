@@ -31,6 +31,13 @@ describe("Hud", () => {
     expect(b.router.push).toHaveBeenCalledWith("/ban-do");
   });
 
+  it("hides the map button on level routes (the level's own guarded exit is used)", async () => {
+    vi.mocked(usePathname).mockReturnValue("/vuong-quoc-mau/nhiem-vu-2");
+    await renderShell(<Hud />, { progress: withPlayer() });
+    await screen.findByText("⭐ 0 / 300");
+    expect(screen.queryByRole("button", { name: /Bản đồ/ })).not.toBeInTheDocument();
+  });
+
   it("offers audio toggles and opens the profile dialog", async () => {
     vi.mocked(usePathname).mockReturnValue("/ban-do");
     await renderShell(<Hud />, { progress: withPlayer() });

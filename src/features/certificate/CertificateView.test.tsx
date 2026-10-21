@@ -74,7 +74,9 @@ describe("CertificateView", () => {
 
   it("downloads a PDF blob", async () => {
     await view();
-    await userEvent.click(await screen.findByRole("button", { name: "📥 TẢI GIẤY CHỨNG NHẬN PDF" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "📥 TẢI GIẤY CHỨNG NHẬN PDF" }),
+    );
     await waitFor(() => expect(download.downloadBlob).toHaveBeenCalledTimes(1));
     const [blob, name] = vi.mocked(download.downloadBlob).mock.calls[0];
     expect(blob.type).toBe("application/pdf");
@@ -86,7 +88,9 @@ describe("CertificateView", () => {
       throw new Error("tainted");
     });
     await view();
-    await userEvent.click(await screen.findByRole("button", { name: "📥 TẢI GIẤY CHỨNG NHẬN PDF" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "📥 TẢI GIẤY CHỨNG NHẬN PDF" }),
+    );
     expect(
       await screen.findByText(
         "Không thể tạo PDF trên trình duyệt này. Bạn có thể bấm In và chọn Lưu thành PDF.",
@@ -102,6 +106,13 @@ describe("CertificateView", () => {
     expect(name).toBe(CSV_FILENAME);
     expect(blob.type).toBe("text/csv;charset=utf-8");
     expect(blob.size).toBeGreaterThan(10);
+    const buffer = await new Promise<ArrayBuffer>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.readAsArrayBuffer(blob);
+    });
+    const bytes = new Uint8Array(buffer);
+    expect(Array.from(bytes.slice(0, 4))).toEqual([0xef, 0xbb, 0xbf, 0x22]);
   });
 
   it("prints and returns to the map", async () => {

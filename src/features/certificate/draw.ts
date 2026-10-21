@@ -73,7 +73,12 @@ function drawRoll(ctx: Ctx, y: number): void {
 
 function drawPaper(ctx: Ctx): void {
   const g = ctx.createRadialGradient(
-    CERT_WIDTH / 2, CERT_HEIGHT / 2, 100, CERT_WIDTH / 2, CERT_HEIGHT / 2, CERT_WIDTH * 0.65,
+    CERT_WIDTH / 2,
+    CERT_HEIGHT / 2,
+    100,
+    CERT_WIDTH / 2,
+    CERT_HEIGHT / 2,
+    CERT_WIDTH * 0.65,
   );
   g.addColorStop(0, PAPER_LIGHT);
   g.addColorStop(0.7, PAPER_MID);
@@ -182,7 +187,7 @@ export function drawCertificate(
   }, maxName);
   ctx.font = `700 ${nameSize}px ${fonts.title}`;
   ctx.fillStyle = WAX;
-  ctx.fillText(data.name, cx, 535);
+  ctx.fillText(data.name, cx, 535, maxName);
 
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;

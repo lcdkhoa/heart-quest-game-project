@@ -255,6 +255,7 @@ export function createAppTheme(): Theme {
             borderRadius: radius.sm, // 12px
             fontWeight: 700, // rounded faces read solid at 700 — lighter than the old 800
             paddingInline: 18,
+            minHeight: 44, // touch-target floor
           },
         },
       },

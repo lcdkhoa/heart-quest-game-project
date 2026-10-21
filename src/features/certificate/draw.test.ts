@@ -7,7 +7,7 @@ class FakePath2D {
 vi.stubGlobal("Path2D", FakePath2D);
 
 function recorder() {
-  const texts: { text: string; y: number }[] = [];
+  const texts: { text: string; y: number; maxWidth?: number }[] = [];
   const noop = () => {};
   const grad = { addColorStop: noop };
   const ctx = new Proxy(
@@ -15,7 +15,8 @@ function recorder() {
     {
       get: (_t, prop) => {
         if (prop === "fillText") {
-          return (text: string, _x: number, y: number) => texts.push({ text, y });
+          return (text: string, _x: number, y: number, maxWidth?: number) =>
+            texts.push({ text, y, maxWidth });
         }
         if (prop === "measureText") return () => ({ width: 100 });
         if (prop === "createLinearGradient" || prop === "createRadialGradient") return () => grad;
@@ -39,6 +40,12 @@ describe("drawCertificate footer", () => {
       expect(innerBorderBottom - t.y).toBeGreaterThanOrEqual(15);
     }
     expect(texts.some((t) => t.text === "Ngày hoàn thành: 20/10/2026")).toBe(true);
+  });
+
+  it("passes a max width when drawing the name", () => {
+    const { ctx, texts } = recorder();
+    drawCertificate(ctx, { ...base, completedDate: "" }, fonts);
+    expect(texts.find((t) => t.text === "LAN")?.maxWidth).toBeGreaterThan(0);
   });
 
   it("omits the date line when completedDate is empty", () => {

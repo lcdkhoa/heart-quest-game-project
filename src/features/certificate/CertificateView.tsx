@@ -16,7 +16,8 @@ import { buildCertificatePdf, downloadBlob } from "./download";
 import { CERT_COPY } from "./draw";
 import { PDF_FILENAME } from "./pdf";
 
-const PDF_ERROR = "Không thể tạo PDF trên trình duyệt này. Bạn có thể bấm In và chọn Lưu thành PDF.";
+const PDF_ERROR =
+  "Không thể tạo PDF trên trình duyệt này. Bạn có thể bấm In và chọn Lưu thành PDF.";
 
 /** Shrinks the name step by step until it fits its box (the cqw font size handles the common case). */
 function useFitName(ref: RefObject<HTMLElement | null>, name: string) {
@@ -67,7 +68,7 @@ export default function CertificateView() {
   };
 
   const downloadCsv = () => {
-    const csv = `﻿${toCsv(resultRows(progress))}`;
+    const csv = toCsv(resultRows(progress));
     downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), CSV_FILENAME);
   };
 
@@ -115,7 +116,12 @@ export default function CertificateView() {
           <div className="cert-badges" aria-hidden>
             {BADGE_KINDS.map((kind) => (
               <svg key={kind} viewBox="-48 -48 96 96" focusable="false" data-badge={kind}>
-                <circle r={BADGE_RADIUS} fill={BADGE_COLORS.paper} stroke={BADGE_COLORS.ink} strokeWidth={4} />
+                <circle
+                  r={BADGE_RADIUS}
+                  fill={BADGE_COLORS.paper}
+                  stroke={BADGE_COLORS.ink}
+                  strokeWidth={4}
+                />
                 <path d={BADGE_PATHS[kind]} fill={BADGE_COLORS[kind]} />
               </svg>
             ))}
@@ -141,7 +147,11 @@ export default function CertificateView() {
         <ModernButton onClick={() => void downloadPdf()} sx={{ minHeight: 44 }}>
           📥 TẢI GIẤY CHỨNG NHẬN PDF
         </ModernButton>
-        <ModernButton buttonVariant="secondary" onClick={() => window.print()} sx={{ minHeight: 44 }}>
+        <ModernButton
+          buttonVariant="secondary"
+          onClick={() => window.print()}
+          sx={{ minHeight: 44 }}
+        >
           🖨️ IN A4 NGANG
         </ModernButton>
         <ModernButton
@@ -159,7 +169,7 @@ export default function CertificateView() {
         className="no-print"
         sx={{ textAlign: "center", color: "text.secondary", fontSize: 13 }}
       >
-        Giấy chứng nhận được tạo ngay trên thiết bị. Tên và kết quả chưa được gửi lên máy chủ.
+        Giấy chứng nhận được tạo ngay trên thiết bị này.
       </Typography>
     </PageContainer>
   );

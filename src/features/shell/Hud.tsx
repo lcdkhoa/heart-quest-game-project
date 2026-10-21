@@ -10,6 +10,9 @@ import { totalScore } from "@/domain/scoring";
 import { useProgress } from "@/storage/ProgressProvider";
 import ProfileDialog from "./ProfileDialog";
 
+/** Level routes have their own guarded "Trở về bản đồ" (leave dialog); the HUD shortcut would bypass it. */
+const LEVEL_ROUTE = /^\/[^/]+\/nhiem-vu-\d+$/;
+
 export default function Hud() {
   const router = useRouter();
   const pathname = usePathname();
@@ -18,14 +21,15 @@ export default function Hud() {
 
   const progress = state.status === "ready" ? state.progress : null;
   const player = progress?.player ?? null;
-  const showMap = player !== null && pathname !== "/" && pathname !== "/ban-do";
+  const onLevelRoute = LEVEL_ROUTE.test(pathname ?? "");
+  const showMap = player !== null && pathname !== "/" && pathname !== "/ban-do" && !onLevelRoute;
 
   return (
     <Box
       component="header"
       className="no-print"
       sx={{
-        position: "sticky",
+        position: { xs: "static", md: "sticky" },
         top: 0,
         zIndex: (t) => t.zIndex.appBar,
         backgroundColor: "background.paper",

@@ -19,6 +19,7 @@ describe("ProgressProvider", () => {
       </ProgressProvider>,
     );
     expect(await screen.findByText(TEXT)).toBeInTheDocument();
+    expect(screen.getByText(TEXT).closest(".no-print")).not.toBeNull();
     expect(screen.getByText("ready")).toBeInTheDocument();
   });
 

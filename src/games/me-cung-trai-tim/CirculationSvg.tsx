@@ -1,4 +1,7 @@
+"use client";
+
 import { Box, keyframes } from "@mui/material";
+import { useReducedMotion } from "@/components/icons";
 import { PATH, ROUTE, ROUTE_TARGETS } from "./content";
 
 const dash = keyframes`to { stroke-dashoffset: -28; }`;
@@ -21,6 +24,7 @@ interface CirculationSvgProps {
 
 /** Eleven-node two-loop circulation diagram (g3 `svgRoute`, viewBox 680x440). */
 export default function CirculationSvg({ step, reached, complete }: CirculationSvgProps) {
+  const reducedMotion = useReducedMotion();
   const targetIdx = ROUTE_TARGETS[step] ?? 1;
   const allDone = complete || reached >= PATH.length - 1;
   const activeNode = complete ? null : ROUTE[step]?.node;
@@ -158,18 +162,22 @@ export default function CirculationSvg({ step, reached, complete }: CirculationS
                   strokeWidth="2.5"
                   opacity="0.6"
                 >
-                  <animate
-                    attributeName="r"
-                    values="23;31;23"
-                    dur="1.5s"
-                    repeatCount="indefinite"
-                  />
-                  <animate
-                    attributeName="opacity"
-                    values="0.8;0.2;0.8"
-                    dur="1.5s"
-                    repeatCount="indefinite"
-                  />
+                  {reducedMotion ? null : (
+                    <>
+                      <animate
+                        attributeName="r"
+                        values="23;31;23"
+                        dur="1.5s"
+                        repeatCount="indefinite"
+                      />
+                      <animate
+                        attributeName="opacity"
+                        values="0.8;0.2;0.8"
+                        dur="1.5s"
+                        repeatCount="indefinite"
+                      />
+                    </>
+                  )}
                 </circle>
               )}
               <text

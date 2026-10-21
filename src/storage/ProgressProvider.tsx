@@ -39,7 +39,11 @@ export function ProgressProvider({
 function PersistenceBanner() {
   const state = useProgress();
   if (state.status !== "ready" || state.persistent) return null;
-  return <ModernAlert severity="warning">Tiến độ sẽ không được lưu trên thiết bị này.</ModernAlert>;
+  return (
+    <div className="no-print">
+      <ModernAlert severity="warning">Tiến độ sẽ không được lưu trên thiết bị này.</ModernAlert>
+    </div>
+  );
 }
 
 export function useProgress(): StoreState {
