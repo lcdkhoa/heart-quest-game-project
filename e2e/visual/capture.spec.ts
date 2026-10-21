@@ -73,7 +73,10 @@ test.describe("Visual Capture", () => {
         await page.goto("/vuong-quoc-mau/nhiem-vu-1");
         await expect(page.getByRole("timer")).toBeVisible();
         await page.waitForTimeout(600);
-        await page.screenshot({ path: path.join(outDir, `${vp.name}-1-hud-running.png`) });
+        await page.screenshot({
+          path: path.join(outDir, `${vp.name}-1-hud-running.png`),
+          fullPage: true,
+        });
       });
 
       test("1-hud-paused", async ({ page }) => {
@@ -118,7 +121,10 @@ test.describe("Visual Capture", () => {
         await page.goto("/ban-do");
         await expect(page.getByRole("timer")).toBeVisible();
         await page.waitForTimeout(600);
-        await page.screenshot({ path: path.join(outDir, `${vp.name}-1-hud-paused.png`) });
+        await page.screenshot({
+          path: path.join(outDir, `${vp.name}-1-hud-paused.png`),
+          fullPage: true,
+        });
       });
 
       test("2-video-before-end, ended, and replay", async ({ page }) => {
@@ -153,19 +159,28 @@ test.describe("Visual Capture", () => {
         await page.waitForTimeout(500);
 
         // State 3: 2-video-before-end
-        await page.screenshot({ path: path.join(outDir, `${vp.name}-2-video-before-end.png`) });
+        await page.screenshot({
+          path: path.join(outDir, `${vp.name}-2-video-before-end.png`),
+          fullPage: true,
+        });
 
         // Dispatch ended for State 4: 2-video-ended
         await page.evaluate(() => {
           const v = document.querySelector("video");
           if (v) {
-            if (Number.isFinite(v.duration)) v.currentTime = v.duration;
+            if (Number.isFinite(v.duration) && v.duration > 0) {
+              v.currentTime = v.duration;
+            }
+            v.dispatchEvent(new Event("timeupdate"));
             v.dispatchEvent(new Event("ended"));
           }
         });
         await expect(page.getByTestId("video-endcard")).toBeVisible();
-        await page.waitForTimeout(300);
-        await page.screenshot({ path: path.join(outDir, `${vp.name}-2-video-ended.png`) });
+        await page.waitForTimeout(500);
+        await page.screenshot({
+          path: path.join(outDir, `${vp.name}-2-video-ended.png`),
+          fullPage: true,
+        });
 
         // Click "Xem lại video" for State 5: 2-video-replay-after-end
         await page.getByRole("button", { name: "Xem lại video" }).click();
@@ -174,6 +189,7 @@ test.describe("Visual Capture", () => {
         await page.waitForTimeout(300);
         await page.screenshot({
           path: path.join(outDir, `${vp.name}-2-video-replay-after-end.png`),
+          fullPage: true,
         });
       });
 
@@ -210,7 +226,10 @@ test.describe("Visual Capture", () => {
         await page.goto("/vuong-quoc-mau/nhiem-vu");
         await expect(page.getByRole("button", { name: /VƯỢT THỬ THÁCH 1/ })).toBeVisible();
         await page.waitForTimeout(500);
-        await page.screenshot({ path: path.join(outDir, `${vp.name}-3-brief-new.png`) });
+        await page.screenshot({
+          path: path.join(outDir, `${vp.name}-3-brief-new.png`),
+          fullPage: true,
+        });
       });
 
       test("3-brief-level1-done", async ({ page }) => {
@@ -255,7 +274,10 @@ test.describe("Visual Capture", () => {
         await page.goto("/vuong-quoc-mau/nhiem-vu");
         await expect(page.getByRole("button", { name: /TIẾP TỤC: THỬ THÁCH 2/ })).toBeVisible();
         await page.waitForTimeout(500);
-        await page.screenshot({ path: path.join(outDir, `${vp.name}-3-brief-level1-done.png`) });
+        await page.screenshot({
+          path: path.join(outDir, `${vp.name}-3-brief-level1-done.png`),
+          fullPage: true,
+        });
       });
 
       test("3-brief-chapter-cleared", async ({ page }) => {
@@ -318,6 +340,7 @@ test.describe("Visual Capture", () => {
         await page.waitForTimeout(500);
         await page.screenshot({
           path: path.join(outDir, `${vp.name}-3-brief-chapter-cleared.png`),
+          fullPage: true,
         });
       });
     });
