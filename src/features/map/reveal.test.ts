@@ -32,6 +32,13 @@ describe("reveal planning and timeline", () => {
       expect(res.from).toBe(restingWaypoint(2));
       expect(res.to).toBe(restingWaypoint(2));
     });
+
+    it("returns animate=false when milestone changes from 4 to 5 because both share treasure waypoint", () => {
+      const res = planReveal(4, 5);
+      expect(res.animate).toBe(false);
+      expect(res.from).toBe(restingWaypoint(5));
+      expect(res.to).toBe(restingWaypoint(5));
+    });
   });
 
   describe("buildHopTimeline", () => {

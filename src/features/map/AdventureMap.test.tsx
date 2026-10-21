@@ -1,9 +1,15 @@
 import { StrictMode } from "react";
+import type { Progress } from "@/domain/progress";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "../../../test/render";
 import { MAP_SEEN_KEY } from "./mapSeen";
 import AdventureMap from "./AdventureMap";
-import { renderShell, withChapter1Cleared, withPlayer } from "../shell/shellTestUtils";
+import {
+  renderShell,
+  withAllCleared,
+  withChapter1Cleared,
+  withPlayer,
+} from "../shell/shellTestUtils";
 
 // Mock audio
 const mockPlay = vi.fn();
@@ -244,5 +250,283 @@ describe("AdventureMap", () => {
 
     // seen is persisted
     expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("1");
+  });
+
+  it("milestone 4 -> 5: returns animate=false, keeps Hong Hong at treasure, stays idle, persists seen=5", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "4");
+    const m5Progress: Progress = {
+      ...withAllCleared(withPlayer("Lan")),
+      gateSolvedAt: "2026-10-20T08:00:00.000Z",
+      certificateIssuedAt: "2026-10-20T08:00:00.000Z",
+    };
+
+    await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: m5Progress },
+    );
+
+    const hongHong = await screen.findByTestId("hong-hong-guide");
+    expect(hongHong).toHaveAttribute("data-pos", "17");
+
+    const board = hongHong.closest("[data-reveal]");
+    expect(board).toHaveAttribute("data-reveal", "idle");
+
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("5");
+    expect(mockPlay).not.toHaveBeenCalledWith("success");
+  });
+
+  it("seen > now (reset or switched player): snaps directly to current milestone without animating, persists new seen", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "3");
+
+    await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withChapter1Cleared(withPlayer("Bình")) },
+    );
+
+    const hongHong = await screen.findByTestId("hong-hong-guide");
+    expect(hongHong).toHaveAttribute("data-pos", "4");
+
+    const board = hongHong.closest("[data-reveal]");
+    expect(board).toHaveAttribute("data-reveal", "idle");
+
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("1");
+    expect(mockPlay).not.toHaveBeenCalledWith("success");
+  });
+
+  it("multi-hop reveal (0 -> 3): hops across milestones to gate waypoint 14 and announces gate unlock", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "0");
+
+    const view = await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withAllCleared(withPlayer("Kha")) },
+    );
+
+    vi.useFakeTimers();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const hongHong = screen.getByTestId("hong-hong-guide");
+    const board = hongHong.closest("[data-reveal]");
+    expect(board).toHaveAttribute("data-reveal", "running");
+
+    act(() => {
+      vi.advanceTimersByTime(6500);
+    });
+
+    expect(hongHong).toHaveAttribute("data-pos", "14");
+    expect(board).toHaveAttribute("data-reveal", "idle");
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("3");
+
+    const liveRegion = screen.getByTestId("map-live-region");
+    expect(liveRegion).toHaveTextContent("Đủ ba bảo vật rồi! Vào Cửa ải cuối thôi!");
+
+    view.unmount();
+  });
+
+  it("hidden tab: does not animate or save seen while hidden; starts animation when tab becomes visible", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "0");
+
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "hidden",
+    });
+
+    const view = await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withChapter1Cleared(withPlayer("Mai")) },
+    );
+
+    vi.useFakeTimers();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const hongHong = screen.getByTestId("hong-hong-guide");
+    const board = hongHong.closest("[data-reveal]");
+
+    expect(board).toHaveAttribute("data-reveal", "idle");
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("0");
+
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "visible",
+    });
+
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    expect(board).toHaveAttribute("data-reveal", "running");
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    expect(hongHong).toHaveAttribute("data-pos", "4");
+    expect(board).toHaveAttribute("data-reveal", "idle");
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("1");
+
+    view.unmount();
+  });
+
+  it("progress updated via StorageEvent when seen was null: animates to new milestone", async () => {
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBeNull();
+
+    const { repo } = await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withPlayer("Nam") },
+    );
+
+    const hongHong = await screen.findByTestId("hong-hong-guide");
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("0");
+    expect(hongHong).toHaveAttribute("data-pos", "0");
+
+    vi.useFakeTimers();
+
+    const updatedProgress = withChapter1Cleared(withPlayer("Nam"));
+    await repo.save(updatedProgress);
+
+    await act(async () => {
+      window.dispatchEvent(new StorageEvent("storage", { key: "heart_quest_progress" }));
+      await Promise.resolve();
+    });
+
+    const board = hongHong.closest("[data-reveal]");
+    expect(board).toHaveAttribute("data-reveal", "running");
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    expect(hongHong).toHaveAttribute("data-pos", "4");
+    expect(board).toHaveAttribute("data-reveal", "idle");
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("1");
+  });
+
+  it("slow repo load: renders nothing while loading, then mounts correctly once ready", async () => {
+    let resolveLoad: (p: Progress | null) => void;
+    const slowRepo = {
+      persistent: true,
+      load: () =>
+        new Promise<Progress | null>((resolve) => {
+          resolveLoad = resolve;
+        }),
+      save: vi.fn().mockResolvedValue(undefined),
+      reset: vi.fn().mockResolvedValue(undefined),
+    };
+
+    renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { repo: slowRepo },
+    );
+
+    expect(screen.queryByTestId("hong-hong-guide")).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveLoad!(withPlayer("Tuấn"));
+    });
+
+    expect(await screen.findByTestId("hong-hong-guide")).toBeInTheDocument();
+  });
+
+  it("unmount during animation clears all timers without errors or trailing sound", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "0");
+
+    const view = await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withChapter1Cleared(withPlayer("Vy")) },
+    );
+
+    vi.useFakeTimers();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+
+    mockPlay.mockClear();
+
+    view.unmount();
+
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    expect(mockPlay).not.toHaveBeenCalled();
+  });
+
+  it("clicking the same locked node twice re-announces to live region both times", async () => {
+    await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withPlayer("Trang") },
+    );
+
+    const ch2Btn = await screen.findByRole("button", { name: /^Chương 2:/ });
+    const liveRegion = screen.getByTestId("map-live-region");
+
+    fireEvent.click(ch2Btn);
+    expect(liveRegion).toHaveTextContent("Mình phải qua Vương quốc Máu trước đã!");
+    const key1 = Number(liveRegion.getAttribute("data-key"));
+    expect(key1).toBeGreaterThan(0);
+
+    fireEvent.click(ch2Btn);
+    expect(liveRegion).toHaveTextContent("Mình phải qua Vương quốc Máu trước đã!");
+    const key2 = Number(liveRegion.getAttribute("data-key"));
+    expect(key2).toBeGreaterThan(key1);
+  });
+
+  it("staged unlock: destination node and island fog stay locked until Hong Hong arrives", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "0");
+
+    const view = await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: withChapter1Cleared(withPlayer("Đức")) },
+    );
+
+    vi.useFakeTimers();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const ch2Btn = screen.getByRole("button", { name: /^Chương 2:/ });
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(ch2Btn).toHaveAttribute("aria-disabled", "true");
+
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+
+    expect(ch2Btn).not.toHaveAttribute("aria-disabled", "true");
+
+    view.unmount();
   });
 });

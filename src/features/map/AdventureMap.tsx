@@ -50,7 +50,9 @@ export default function AdventureMap() {
     shakeKey,
     say,
     liveMessage,
+    liveKey,
     durMs,
+    revealedMilestone,
     nudgeLocked,
     fastForward,
   } = useRevealAnimation({
@@ -60,7 +62,10 @@ export default function AdventureMap() {
     playSfx,
   });
 
-  const nodes = useMemo(() => (progress ? buildMapModel(progress) : []), [progress]);
+  const nodes = useMemo(
+    () => (progress ? buildMapModel(progress, revealedMilestone) : []),
+    [progress, revealedMilestone],
+  );
 
   // Active desktop hover preview node
   const [activePreviewNodeId, setActivePreviewNodeId] = useState<string | null>(null);
@@ -185,22 +190,15 @@ export default function AdventureMap() {
   }, [progress]);
 
   const islandsUnlocked = useMemo(() => {
-    if (!progress) {
-      return { chapter1: true, chapter2: false, chapter3: false, gate: false, treasure: false };
-    }
-    const ch1Cleared = progress.chapters["vuong-quoc-mau"].clearedAt !== null;
-    const ch2Cleared = progress.chapters["phao-dai-mien-dich"].clearedAt !== null;
-    const ch3Cleared = progress.chapters["me-cung-trai-tim"].clearedAt !== null;
-    const allCleared = ch1Cleared && ch2Cleared && ch3Cleared;
-
+    const m = revealedMilestone ?? currentMilestone;
     return {
       chapter1: true,
-      chapter2: ch1Cleared,
-      chapter3: ch2Cleared,
-      gate: allCleared,
-      treasure: allCleared,
+      chapter2: m >= 1,
+      chapter3: m >= 2,
+      gate: m >= 3,
+      treasure: m >= 4,
     };
-  }, [progress]);
+  }, [revealedMilestone, currentMilestone]);
 
   // Beads list with their waypoint indices
   const beads = useMemo(() => {
@@ -245,6 +243,7 @@ export default function AdventureMap() {
         aria-live="polite"
         aria-atomic="true"
         data-testid="map-live-region"
+        data-key={liveKey}
         sx={{
           position: "absolute",
           width: "1px",
@@ -257,7 +256,7 @@ export default function AdventureMap() {
           border: 0,
         }}
       >
-        {liveMessage}
+        <span key={liveKey}>{liveMessage}</span>
       </Box>
 
       {/* ─── Header: Page Heading, Greeting & Relic Bag (PT .head) ─── */}
@@ -411,6 +410,7 @@ export default function AdventureMap() {
         <Box
           data-testid="hong-hong-guide"
           data-pos={pos}
+          className={`hh-guide${running ? " running" : ""}${atNode ? " at-node" : ""}`}
           sx={{
             position: "absolute",
             left: {
@@ -421,11 +421,26 @@ export default function AdventureMap() {
               xs: `${(currentWpPort.y / 9.6).toFixed(3)}%`,
               md: `${(currentWpLand.y / 7.6).toFixed(3)}%`,
             },
-            transitionProperty: "left, top",
+            transitionProperty: "left, top, transform",
             transitionTimingFunction: "linear",
             transitionDuration: `${durMs}ms`,
             pointerEvents: "none",
             zIndex: 6,
+            "& .hh": {
+              width: { xs: "56px !important", md: "64px !important" },
+              height: { xs: "66px !important", md: "76px !important" },
+              transform: atNode
+                ? {
+                    xs: "translate(calc(-50% - 50px), -72%) !important",
+                    md: "translate(calc(-50% - 58px), -72%) !important",
+                  }
+                : "translate(-50%, -92%) !important",
+              "& .hh-shadow": {
+                width: { xs: "36px !important", md: "42px !important" },
+                height: { xs: "9px !important", md: "10px !important" },
+                ml: { xs: "-18px !important", md: "-21px !important" },
+              },
+            },
           }}
         >
           <HongHongSprite running={running} facing={facing} atNode={atNode} durMs={durMs} />

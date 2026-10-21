@@ -52,14 +52,15 @@ export function restingWaypoint(m: number): number {
   return RESTING_WAYPOINTS[idx];
 }
 
-export function buildMapModel(p: Progress): MapNode[] {
+export function buildMapModel(p: Progress, revealedMilestone?: number): MapNode[] {
   const nodes: MapNode[] = [];
 
   // 1. Chapter nodes
   for (let i = 0; i < CHAPTERS.length; i++) {
     const ch = CHAPTERS[i];
     const prevChapter = i > 0 ? CHAPTERS[i - 1] : null;
-    const unlocked = isChapterUnlocked(p, ch.slug);
+    const unlocked =
+      isChapterUnlocked(p, ch.slug) && (revealedMilestone === undefined || revealedMilestone >= i);
     const cleared = p.chapters[ch.slug].clearedAt !== null;
     const levelsPassed = ch.levels.filter(
       (l) => p.chapters[ch.slug].levels[l.index] !== undefined,
@@ -134,8 +135,11 @@ export function buildMapModel(p: Progress): MapNode[] {
   }
 
   // 2. Gate node
-  const allChaptersCleared = CHAPTERS.every((c) => p.chapters[c.slug].clearedAt !== null);
-  const gateSolved = p.gateSolvedAt !== null;
+  const allChaptersCleared =
+    CHAPTERS.every((c) => p.chapters[c.slug].clearedAt !== null) &&
+    (revealedMilestone === undefined || revealedMilestone >= 3);
+  const gateSolved =
+    p.gateSolvedAt !== null && (revealedMilestone === undefined || revealedMilestone >= 4);
 
   let gateState: MapNodeState;
   let gateHref: string | null = null;

@@ -9,9 +9,14 @@ export function planReveal(
     const dest = restingWaypoint(now);
     return { from: dest, to: dest, animate: false };
   }
+  const from = restingWaypoint(seen);
+  const to = restingWaypoint(now);
+  if (from === to) {
+    return { from: to, to: to, animate: false };
+  }
   return {
-    from: restingWaypoint(seen),
-    to: restingWaypoint(now),
+    from,
+    to,
     animate: true,
   };
 }

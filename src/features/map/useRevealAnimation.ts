@@ -2,16 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/components/icons/useReducedMotion";
+import { CHAPTERS } from "@/content/chapters";
 import { buildWaypoints } from "./layout";
 import { loadMapSeen, saveMapSeen } from "./mapSeen";
 import { restingWaypoint } from "./mapModel";
 import { buildHopTimeline, planReveal } from "./reveal";
 
 const WAYPOINTS = buildWaypoints("landscape");
+const NODE_WAYPOINTS = WAYPOINTS.map((w, idx) => (w.kind === "node" ? idx : -1)).filter(
+  (idx) => idx !== -1,
+);
 
 const ARRIVAL_LINES: Record<number, string> = {
-  1: "Đã mở khóa Pháo đài Miễn dịch!",
-  2: "Đã mở khóa Mê cung Trái tim!",
+  1: `Đã mở khóa ${CHAPTERS[1]?.mapName ?? "Pháo đài Miễn dịch"}!`,
+  2: `Đã mở khóa ${CHAPTERS[2]?.mapName ?? "Mê cung Trái tim"}!`,
   3: "Đủ ba bảo vật rồi! Vào Cửa ải cuối thôi!",
   4: "Rương kho báu đã mở!",
 };
@@ -33,47 +37,90 @@ export function useRevealAnimation({
 }: UseRevealAnimationOptions) {
   const reducedMotion = useReducedMotion();
 
-  // Lazy read seen once per mount
-  const [initialSeen] = useState<number | null>(() => {
+  // Seen state for render-time calculations
+  const [seen, setSeen] = useState<number | null>(() => {
     return typeof window === "undefined" ? null : loadMapSeen();
   });
 
+  // Seen ref for fresh reads in effects and storage listener
+  const seenRef = useRef<number | null>(seen);
+
+  // Tab visibility state
+  const [isDocVisible, setIsDocVisible] = useState<boolean>(() => {
+    if (typeof document === "undefined") return true;
+    return document.visibilityState === "visible";
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (seenRef.current === null) {
+      const s = loadMapSeen();
+      seenRef.current = s;
+    }
+
+    const onVisibilityChange = () => {
+      setIsDocVisible(document.visibilityState === "visible");
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "heart_quest_map_seen") {
+        const val = e.newValue !== null ? Number(e.newValue) : null;
+        seenRef.current = val;
+        setSeen(val);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
   const targetWp = restingWaypoint(currentMilestone);
-  const plan = planReveal(initialSeen, currentMilestone);
+  const plan = planReveal(seen, currentMilestone);
 
   const [pos, setPos] = useState<number>(() => {
-    // If not ready yet or no animation planned, place directly at target or from
-    if (reducedMotion || !plan.animate) {
-      return targetWp;
-    }
+    if (reducedMotion || !plan.animate || !isDocVisible) return targetWp;
     return plan.from;
   });
 
   const [facing, setFacing] = useState<1 | -1>(1);
   const [running, setRunning] = useState<boolean>(() => {
-    if (typeof window === "undefined" || reducedMotion) return false;
+    if (typeof window === "undefined" || reducedMotion || !isDocVisible) return false;
     return plan.animate;
   });
   const [popKey, setPopKey] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState<string | null>(null);
   const [say, setSay] = useState<string | null>(null);
   const [liveMessage, setLiveMessage] = useState<string | null>(null);
+  const [liveKey, setLiveKey] = useState<number>(0);
   const [durMs, setDurMs] = useState<number>(330);
-  const [prevMilestone, setPrevMilestone] = useState(currentMilestone);
+  const [revealedMilestone, setRevealedMilestone] = useState<number>(() => {
+    if (reducedMotion || !plan.animate || seen === null || !isDocVisible) return currentMilestone;
+    return seen;
+  });
 
-  if (prevMilestone !== currentMilestone) {
+  const [prevMilestone, setPrevMilestone] = useState(currentMilestone);
+  const [prevVisible, setPrevVisible] = useState(isDocVisible);
+
+  if (prevMilestone !== currentMilestone || prevVisible !== isDocVisible) {
     setPrevMilestone(currentMilestone);
-    if (!plan.animate || reducedMotion) {
+    setPrevVisible(isDocVisible);
+    const p = planReveal(seen, currentMilestone);
+    if (!p.animate || reducedMotion || !isDocVisible) {
       setPos(targetWp);
       setRunning(false);
+      setRevealedMilestone(currentMilestone);
     } else {
-      setPos(plan.from);
+      setPos(p.from);
       setRunning(true);
+      setRevealedMilestone(seen ?? currentMilestone);
     }
   }
 
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const hasAnimatedRef = useRef<boolean>(false);
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((t) => clearTimeout(t));
@@ -83,6 +130,7 @@ export function useRevealAnimation({
   const announceLive = useCallback((msg: string) => {
     const t = setTimeout(() => {
       setLiveMessage(msg);
+      setLiveKey((k) => k + 1);
     }, 0);
     timersRef.current.push(t);
   }, []);
@@ -93,7 +141,8 @@ export function useRevealAnimation({
     setRunning(false);
     setFacing(1);
     setPopKey(null);
-  }, [clearAllTimers, targetWp]);
+    setRevealedMilestone(currentMilestone);
+  }, [clearAllTimers, currentMilestone, targetWp]);
 
   const nudgeLocked = useCallback(
     (nodeId: string, lockedSay: string) => {
@@ -101,6 +150,7 @@ export function useRevealAnimation({
       setShakeKey(nodeId);
       setSay(lockedSay);
       setLiveMessage(lockedSay);
+      setLiveKey((k) => k + 1);
 
       const t1 = setTimeout(() => setShakeKey(null), 450);
       const t2 = setTimeout(() => setSay(null), 3500);
@@ -112,52 +162,92 @@ export function useRevealAnimation({
   useEffect(() => {
     if (!ready || !hasPlayer) return;
 
-    // First visit: initialSeen was null -> save now and do not animate
-    if (initialSeen === null) {
+    // Tab is hidden: do NOT save seen, do NOT move pos, do NOT set running.
+    if (!isDocVisible) {
+      return;
+    }
+
+    const currentSeen = seenRef.current;
+
+    // First visit: initialSeen was null -> save now, do not animate
+    if (currentSeen === null) {
       saveMapSeen(undefined, currentMilestone);
+      seenRef.current = currentMilestone;
+      setSeen(currentMilestone);
       return;
     }
 
     // Reset or changed player (seen > now): snap directly and save
-    if (initialSeen > currentMilestone) {
+    if (currentSeen > currentMilestone) {
       saveMapSeen(undefined, currentMilestone);
+      seenRef.current = currentMilestone;
       return;
     }
 
-    // Already seen: stay still
-    if (initialSeen === currentMilestone || !plan.animate) {
+    const p = planReveal(currentSeen, currentMilestone);
+
+    // Already seen or no animation planned (e.g. 4 -> 5)
+    if (!p.animate) {
+      saveMapSeen(undefined, currentMilestone);
+      seenRef.current = currentMilestone;
       return;
     }
 
     // Reduced motion: snap directly and announce arrival speech
     if (reducedMotion) {
       saveMapSeen(undefined, currentMilestone);
+      seenRef.current = currentMilestone;
       const line = ARRIVAL_LINES[currentMilestone];
       if (line) {
-        announceLive(line);
+        const t = setTimeout(() => {
+          setLiveMessage(line);
+          setLiveKey((k) => k + 1);
+        }, 0);
+        timersRef.current.push(t);
       }
       return;
     }
 
-    // Only run if tab is visible
-    if (typeof document !== "undefined" && document.visibilityState !== "visible") {
+    // Target node ID for pop and scrollIntoView
+    const targetId =
+      currentMilestone === 1
+        ? "phao-dai-mien-dich"
+        : currentMilestone === 2
+          ? "me-cung-trai-tim"
+          : currentMilestone === 3
+            ? "gate"
+            : currentMilestone === 4
+              ? "treasure"
+              : null;
+
+    // Scroll into view on mobile before hopping
+    if (targetId && typeof document !== "undefined") {
+      const el = document.querySelector(`[data-node-id="${targetId}"]`);
+      if (typeof el?.scrollIntoView === "function") {
+        el.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
+      }
+    }
+
+    const fromWp = p.from;
+    const toWp = p.to;
+    const timeline = buildHopTimeline(fromWp, toWp, WAYPOINTS);
+
+    if (timeline.length === 0) {
       saveMapSeen(undefined, currentMilestone);
+      seenRef.current = currentMilestone;
       return;
     }
 
     // Animate reveal!
-    // Save seen immediately so reload won't re-animate
     saveMapSeen(undefined, currentMilestone);
+    seenRef.current = currentMilestone;
 
-    const fromWp = plan.from;
-    const toWp = plan.to;
-    const timeline = buildHopTimeline(fromWp, toWp, WAYPOINTS);
-
-    if (timeline.length === 0) {
-      return;
-    }
-
-    hasAnimatedRef.current = true;
+    const tStart = setTimeout(() => {
+      setRunning(true);
+      setPos(fromWp);
+      setRevealedMilestone(currentSeen);
+    }, 0);
+    timersRef.current.push(tStart);
 
     timeline.forEach((step) => {
       const t = setTimeout(() => {
@@ -175,17 +265,7 @@ export function useRevealAnimation({
       setRunning(false);
       setFacing(1);
       setPos(toWp);
-
-      const targetId =
-        currentMilestone === 1
-          ? "phao-dai-mien-dich"
-          : currentMilestone === 2
-            ? "me-cung-trai-tim"
-            : currentMilestone === 3
-              ? "gate"
-              : currentMilestone === 4
-                ? "treasure"
-                : null;
+      setRevealedMilestone(currentMilestone);
 
       if (targetId) {
         setPopKey(targetId);
@@ -213,12 +293,9 @@ export function useRevealAnimation({
   }, [
     ready,
     hasPlayer,
-    initialSeen,
+    isDocVisible,
     currentMilestone,
     targetWp,
-    plan.animate,
-    plan.from,
-    plan.to,
     reducedMotion,
     announceLive,
     clearAllTimers,
@@ -226,7 +303,7 @@ export function useRevealAnimation({
     playSfx,
   ]);
 
-  const atNode = !running && [0, 4, 10, 14, 17].includes(pos);
+  const atNode = !running && NODE_WAYPOINTS.includes(pos);
 
   return {
     pos,
@@ -237,7 +314,9 @@ export function useRevealAnimation({
     shakeKey,
     say,
     liveMessage,
+    liveKey,
     durMs,
+    revealedMilestone,
     nudgeLocked,
     fastForward,
   };
