@@ -7,6 +7,7 @@ import {
   setPlayer,
   solveGate,
 } from "@/domain/progressActions";
+import { accrueStageTime, type StageKey } from "@/domain/stageClock";
 import { STORAGE_KEY, type ProgressRepository } from "./ProgressRepository";
 
 export type StoreState =
@@ -19,11 +20,13 @@ export type ProgressAction =
       type: "recordLevel";
       chapter: ChapterSlug;
       level: number;
-      outcome: Omit<LevelResult, "completedAt">;
+      outcome: Omit<LevelResult, "completedAt" | "elapsedMs"> & { elapsedMs?: number };
+      fromMs?: number;
     }
-  | { type: "solveGate" }
+  | { type: "solveGate"; fromMs?: number }
   | { type: "issueCertificate" }
-  | { type: "reset" };
+  | { type: "reset" }
+  | { type: "accrueStageTime"; stage: StageKey; fromMs: number };
 
 /** Shared constant so the server snapshot keeps one reference. */
 export const LOADING: StoreState = { status: "loading" };
@@ -35,13 +38,15 @@ function reduce(p: Progress, a: ProgressAction, now: string): Progress {
     case "markVideoWatched":
       return markVideoWatched(p, a.chapter, now);
     case "recordLevel":
-      return recordLevel(p, a.chapter, a.level, a.outcome, now);
+      return recordLevel(p, a.chapter, a.level, a.outcome, now, a.fromMs);
     case "solveGate":
-      return solveGate(p, now);
+      return solveGate(p, now, a.fromMs);
     case "issueCertificate":
       return issueCertificate(p, now);
     case "reset":
       return emptyProgress();
+    case "accrueStageTime":
+      return accrueStageTime(p, a.stage, a.fromMs, now);
   }
 }
 

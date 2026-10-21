@@ -6,12 +6,14 @@ export interface LevelResult {
   errors: number;
   hints: number;
   completedAt: string;
+  elapsedMs?: number;
 }
 
 export interface ChapterProgress {
   videoWatchedAt: string | null;
   levels: Partial<Record<number, LevelResult>>;
   clearedAt: string | null;
+  pendingMs?: Partial<Record<number, number>>;
 }
 
 export interface Player {
@@ -24,10 +26,13 @@ export interface Progress {
   chapters: Record<ChapterSlug, ChapterProgress>;
   gateSolvedAt: string | null;
   certificateIssuedAt: string | null;
+  gateElapsedMs: number;
+  gatePendingMs: number;
+  clockCoveredUntil: number;
 }
 
 function emptyChapter(): ChapterProgress {
-  return { videoWatchedAt: null, levels: {}, clearedAt: null };
+  return { videoWatchedAt: null, levels: {}, clearedAt: null, pendingMs: {} };
 }
 
 export function emptyProgress(): Progress {
@@ -40,5 +45,8 @@ export function emptyProgress(): Progress {
     },
     gateSolvedAt: null,
     certificateIssuedAt: null,
+    gateElapsedMs: 0,
+    gatePendingMs: 0,
+    clockCoveredUntil: 0,
   };
 }

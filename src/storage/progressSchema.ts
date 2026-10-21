@@ -10,6 +10,7 @@ const levelResultSchema = z
     errors: count,
     hints: count,
     completedAt: z.string(),
+    elapsedMs: count.default(0),
   })
   .refine((l) => l.raw <= l.max, { message: "raw must not exceed max" });
 
@@ -17,6 +18,7 @@ const chapterSchema = z.object({
   videoWatchedAt: z.string().nullable(),
   levels: z.record(z.string().regex(/^\d+$/), levelResultSchema),
   clearedAt: z.string().nullable(),
+  pendingMs: z.record(z.string().regex(/^\d+$/), count).default({}),
 });
 
 export const progressSchema = z.object({
@@ -28,10 +30,13 @@ export const progressSchema = z.object({
   }),
   gateSolvedAt: z.string().nullable(),
   certificateIssuedAt: z.string().nullable(),
+  gateElapsedMs: count.default(0),
+  gatePendingMs: count.default(0),
+  clockCoveredUntil: count.default(0),
 });
 
 /** Returns validated progress, or null when the data is malformed. */
 export function parseProgress(value: unknown): Progress | null {
   const result = progressSchema.safeParse(value);
-  return result.success ? (result.data as Progress) : null;
+  return result.success ? (result.data as unknown as Progress) : null;
 }

@@ -45,7 +45,32 @@ describe("progressStore", () => {
     expect(state.progress.chapters["vuong-quoc-mau"].levels[1]).toEqual({
       ...outcome,
       completedAt: NOW,
+      elapsedMs: 0,
     });
+  });
+
+  it("dispatch(accrueStageTime) saves when time advances, does not save if locked (AC-A4)", async () => {
+    const repo = new MemoryProgressRepository();
+    const save = vi.spyOn(repo, "save");
+    const store = await ready(repo);
+    save.mockClear();
+
+    // Not locked: from 0 to 5000ms
+    await store.dispatch({
+      type: "accrueStageTime",
+      stage: { kind: "level", chapter: "vuong-quoc-mau", level: 1 },
+      fromMs: 0,
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+
+    save.mockClear();
+    // Same timestamp (no advance) -> should not save
+    await store.dispatch({
+      type: "accrueStageTime",
+      stage: { kind: "level", chapter: "vuong-quoc-mau", level: 1 },
+      fromMs: Date.parse(NOW),
+    });
+    expect(save).not.toHaveBeenCalled();
   });
 
   it("notifies subscribers and stops after unsubscribe", async () => {

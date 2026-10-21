@@ -102,3 +102,70 @@ describe("setPlayer", () => {
     expect(r.chapters["vuong-quoc-mau"].videoWatchedAt).toBe(T1);
   });
 });
+
+describe("race clock integration in progressActions", () => {
+  it("AC-A2: recordLevel first time finalizes pendingMs into elapsedMs and removes pendingMs", () => {
+    let p = p0;
+    p = {
+      ...p,
+      chapters: {
+        ...p.chapters,
+        "vuong-quoc-mau": {
+          ...p.chapters["vuong-quoc-mau"],
+          pendingMs: { 1: 15000 },
+        },
+      },
+    };
+    const res = recordLevel(p, "vuong-quoc-mau", 1, { raw: 38, max: 40, errors: 0, hints: 0 }, T1);
+    expect(res.chapters["vuong-quoc-mau"].levels[1]?.elapsedMs).toBe(15000);
+    expect(res.chapters["vuong-quoc-mau"].pendingMs?.[1]).toBeUndefined();
+  });
+
+  it("AC-A3: recordLevel on replay keeps old elapsedMs even if raw score is higher", () => {
+    const p = recordLevel(
+      p0,
+      "vuong-quoc-mau",
+      1,
+      { raw: 20, max: 40, errors: 2, hints: 0, elapsedMs: 12000 },
+      T1,
+    );
+    expect(p.chapters["vuong-quoc-mau"].levels[1]?.elapsedMs).toBe(12000);
+
+    const replay = recordLevel(
+      p,
+      "vuong-quoc-mau",
+      1,
+      { raw: 40, max: 40, errors: 0, hints: 0 },
+      T2,
+    );
+    expect(replay.chapters["vuong-quoc-mau"].levels[1]?.raw).toBe(40);
+    expect(replay.chapters["vuong-quoc-mau"].levels[1]?.elapsedMs).toBe(12000);
+  });
+
+  it("AC-A6: recordLevel with fromMs accrues final slice before locking", () => {
+    const p = p0;
+    // fromMs is 10s before T1:
+    const fromMs = Date.parse(T1) - 10000;
+    const res = recordLevel(
+      p,
+      "vuong-quoc-mau",
+      1,
+      { raw: 40, max: 40, errors: 0, hints: 0 },
+      T1,
+      fromMs,
+    );
+    expect(res.chapters["vuong-quoc-mau"].levels[1]?.elapsedMs).toBe(10000);
+    expect(res.chapters["vuong-quoc-mau"].pendingMs?.[1]).toBeUndefined();
+  });
+
+  it("AC-A6: solveGate with fromMs accrues final slice and finalizes gateElapsedMs", () => {
+    let p = p0;
+    p = { ...p, gatePendingMs: 5000, clockCoveredUntil: Date.parse(T1) };
+    const fromMs = Date.parse(T1);
+    const res = solveGate(p, T2, fromMs);
+    // T1 to T2 is 60 000 ms, plus previous 5000 ms = 65 000 ms
+    expect(res.gateElapsedMs).toBe(65000);
+    expect(res.gatePendingMs).toBe(0);
+    expect(res.gateSolvedAt).toBe(T2);
+  });
+});
