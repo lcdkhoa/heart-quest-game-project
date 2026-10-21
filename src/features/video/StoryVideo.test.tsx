@@ -21,23 +21,41 @@ function setup(mode: "first" | "review", onEnded = vi.fn()) {
 }
 
 describe("StoryVideo", () => {
-  it("first mode shows only the custom controls and no next button", () => {
+  it("first mode shows only the custom controls, big play button, lock hint and no next button", () => {
     const { container } = setup("first");
-    expect(screen.getByRole("button", { name: "Phát" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Phát video" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Lùi 10 giây" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Xem lại từ đầu" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Phát video câu chuyện của Hồng Hồng" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Bước vào nhiệm vụ/i })).toBeNull();
     expect(container.querySelector("video")).not.toHaveAttribute("controls");
-    expect(screen.getByText("Nhấn ▶ để xem câu chuyện của Hồng Hồng.")).toBeInTheDocument();
+    expect(screen.getByText("Xem hết video để mở khóa nhiệm vụ của chương.")).toBeInTheDocument();
   });
 
-  it("toggles between Phát and Tạm dừng", async () => {
+  it("toggles between Phát and Tạm dừng and hides big play on first play", async () => {
     const { fake } = setup("first");
-    await userEvent.click(screen.getByRole("button", { name: "Phát" }));
+    const playBtn = screen.getByRole("button", { name: "Phát video" });
+    await userEvent.click(playBtn);
     expect(fake.playing).toBe(true);
-    await userEvent.click(await screen.findByRole("button", { name: "Tạm dừng" }));
+    expect(
+      screen.queryByRole("button", { name: "Phát video câu chuyện của Hồng Hồng" }),
+    ).toBeNull();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Tạm dừng video" }));
     expect(fake.playing).toBe(false);
-    expect(screen.getByRole("button", { name: "Phát" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Phát video" })).toBeInTheDocument();
+  });
+
+  it("big play button triggers play and disappears", async () => {
+    const { fake } = setup("first");
+    const bigPlay = screen.getByRole("button", { name: "Phát video câu chuyện của Hồng Hồng" });
+    await userEvent.click(bigPlay);
+    expect(fake.playing).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Phát video câu chuyện của Hồng Hồng" }),
+    ).toBeNull();
   });
 
   it("Lùi 10 giây at 6s seeks to 0 and at 25s seeks to 15", async () => {
@@ -58,20 +76,40 @@ describe("StoryVideo", () => {
     expect(fake.playing).toBe(true);
   });
 
-  it("calls onEnded once and shows the end message", () => {
+  it("calls onEnded once, shows end-card with single CTA, and status announced", () => {
     const { fake, onEnded } = setup("first");
     act(() => fake.finish());
     act(() => fake.finish());
     expect(onEnded).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByText("Video đã kết thúc. Nhiệm vụ của Hồng Hồng đang chờ bạn!"),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Đã mở khóa nhiệm vụ!");
+    expect(screen.getByTestId("video-endcard")).toBeInTheDocument();
+    // AC-B5: Exactly one CTA in DOM
+    const ctas = screen.getAllByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ });
+    expect(ctas).toHaveLength(1);
+  });
+
+  it("clicking Xem lại video hides end-card, replays from 0, and CTA moves to bottom slot", async () => {
+    const { fake } = setup("first");
+    act(() => fake.finish());
+
+    expect(screen.getByTestId("video-endcard")).toBeInTheDocument();
+    const replayBtn = screen.getByRole("button", { name: "Xem lại video" });
+    await userEvent.click(replayBtn);
+
+    expect(fake.seeks).toContain(0);
+    expect(fake.playing).toBe(true);
+    expect(screen.queryByTestId("video-endcard")).toBeNull();
+
+    // CTA button is now in the bottom slot, and still strictly ONE in DOM
+    const ctas = screen.getAllByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ });
+    expect(ctas).toHaveLength(1);
+    expect(screen.getByText("✓ Bạn đã xem xong câu chuyện.")).toBeInTheDocument();
   });
 
   it("review mode renders a native <video controls> and no custom controls", () => {
     const { container } = setup("review");
     expect(container.querySelector("video")).toHaveAttribute("controls");
-    expect(screen.queryByRole("button", { name: "Phát" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Phát video" })).toBeNull();
   });
 
   it("uses the chapter poster, mp4 and no autoplay", () => {
@@ -155,7 +193,7 @@ describe("StoryVideo with a YouTube source", () => {
       "first",
     ]);
     await act(async () => {});
-    await userEvent.click(screen.getByRole("button", { name: "Phát" }));
+    await userEvent.click(screen.getByRole("button", { name: "Phát video" }));
     expect(fake.playing).toBe(true);
     fake.time = 30;
     await userEvent.click(screen.getByRole("button", { name: "Lùi 10 giây" }));

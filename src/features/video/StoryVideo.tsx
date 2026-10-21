@@ -1,8 +1,15 @@
 "use client";
 
-import { Box, LinearProgress, Typography } from "@mui/material";
+import { Box, ButtonBase, LinearProgress, Typography } from "@mui/material";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
+import LockIcon from "@/components/icons/LockIcon";
+import PauseIcon from "@/components/icons/PauseIcon";
+import PlayIcon from "@/components/icons/PlayIcon";
+import ReplayIcon from "@/components/icons/ReplayIcon";
+import RestartIcon from "@/components/icons/RestartIcon";
+import Rewind10Icon from "@/components/icons/Rewind10Icon";
 import ModernButton from "@/components/ModernButton";
 import type { ChapterDef } from "@/content/types";
 import { chooseSource } from "./chooseSource";
@@ -15,26 +22,33 @@ export interface StoryVideoProps {
   /** `first`: custom controls, no seeking ahead. `review`: native controls. */
   mode: "first" | "review";
   onEnded: () => void;
+  onAdvance?: () => void;
   /** Seam for the mp4 element; defaults to `Mp4Adapter`. */
   adapterFactory?: PlayerAdapterFactory;
   /** Seam for the YouTube iframe; defaults to `createYouTubeAdapter`. Only used when the chapter has a youtubeId. */
   youtubeAdapterFactory?: YouTubeAdapterFactory;
 }
 
-const START_TEXT = "Nhấn ▶ để xem câu chuyện của Hồng Hồng.";
-const END_TEXT = "Video đã kết thúc. Nhiệm vụ của Hồng Hồng đang chờ bạn!";
 const SEEK_EPSILON = 0.5;
-
-const defaultFactory: PlayerAdapterFactory = (video) => new Mp4Adapter(video);
 const POLL_MS = 500;
+const defaultFactory: PlayerAdapterFactory = (video) => new Mp4Adapter(video);
+
+function formatMmSs(totalSec: number): string {
+  const s = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
 
 export default function StoryVideo({
   chapter,
   mode,
   onEnded,
+  onAdvance,
   adapterFactory = defaultFactory,
   youtubeAdapterFactory = createYouTubeAdapter,
 }: StoryVideoProps) {
+  const router = useRouter();
   const { play: playSfx } = useAudio();
   const videoRef = useRef<HTMLVideoElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -43,14 +57,20 @@ export default function StoryVideo({
   const endedOnce = useRef(false);
   const onEndedRef = useRef(onEnded);
   const playSfxRef = useRef(playSfx);
+  const endcardCtaRef = useRef<HTMLButtonElement>(null);
+
+  const [hasStarted, setHasStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [showEndCard, setShowEndCard] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [percent, setPercent] = useState(0);
   const [youtubeFailed, setYoutubeFailed] = useState(false);
   // Starts true so server and first client render agree; the real value is read once after mount.
   const [online, setOnline] = useState(true);
   const source = chooseSource({ youtubeId: chapter.youtubeId, online, youtubeFailed });
-  // A recreated factory must not rebuild the player, so effects read the latest one through refs.
+
   const mp4FactoryRef = useRef(adapterFactory);
   const ytFactoryRef = useRef(youtubeAdapterFactory);
 
@@ -65,6 +85,45 @@ export default function StoryVideo({
     mp4FactoryRef.current = adapterFactory;
     ytFactoryRef.current = youtubeAdapterFactory;
   });
+
+  const handleAdvance = () => {
+    if (onAdvance) {
+      onAdvance();
+    } else {
+      router.push(`/${chapter.slug}/nhiem-vu`);
+    }
+  };
+
+  /** Focus endcard CTA button when endcard appears (AC-B4) */
+  useEffect(() => {
+    if (showEndCard && endcardCtaRef.current) {
+      endcardCtaRef.current.focus();
+    }
+  }, [showEndCard]);
+
+  /** Subscribes UI state to an adapter's play/ended events. */
+  function wire(adapter: PlayerAdapter): () => void {
+    const offState = adapter.onStateChange(() => {
+      const isPlay = adapter.isPlaying();
+      setPlaying(isPlay);
+      if (isPlay) {
+        setHasStarted(true);
+      }
+    });
+    const offEnded = adapter.onEnded(() => {
+      if (endedOnce.current) return;
+      endedOnce.current = true;
+      setEnded(true);
+      setShowEndCard(true);
+      setPercent(100);
+      if (mode === "first") playSfxRef.current("success");
+      onEndedRef.current();
+    });
+    return () => {
+      offState();
+      offEnded();
+    };
+  }
 
   useEffect(() => {
     if (source !== "youtube") return;
@@ -86,7 +145,14 @@ export default function StoryVideo({
         const offWire = wire(a);
         const poll = setInterval(() => {
           const d = a.duration();
-          if (d > 0 && !endedOnce.current) setPercent(Math.min(100, (100 * a.currentTime()) / d));
+          const cur = a.currentTime();
+          setCurrentTime(cur);
+          if (d > 0) {
+            setDuration(d);
+            if (!endedOnce.current) {
+              setPercent(Math.min(100, (100 * cur) / d));
+            }
+          }
         }, POLL_MS);
         detach = () => {
           clearInterval(poll);
@@ -107,23 +173,6 @@ export default function StoryVideo({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- wire only touches refs and state setters
   }, [source, mode, chapter.youtubeId]);
 
-  /** Subscribes UI state to an adapter's play/ended events. */
-  function wire(adapter: PlayerAdapter): () => void {
-    const offState = adapter.onStateChange(() => setPlaying(adapter.isPlaying()));
-    const offEnded = adapter.onEnded(() => {
-      if (endedOnce.current) return;
-      endedOnce.current = true;
-      setEnded(true);
-      setPercent(100);
-      if (mode === "first") playSfxRef.current("success");
-      onEndedRef.current();
-    });
-    return () => {
-      offState();
-      offEnded();
-    };
-  }
-
   useEffect(() => {
     if (source !== "mp4") return;
     const video = videoRef.current;
@@ -134,6 +183,10 @@ export default function StoryVideo({
 
     const onTime = () => {
       const t = video.currentTime;
+      setCurrentTime(t);
+      if (video.duration && !Number.isNaN(video.duration)) {
+        setDuration(video.duration);
+      }
       if (t > maxReached.current) maxReached.current = t;
       setPercent(video.duration ? Math.min(100, (100 * t) / video.duration) : 0);
     };
@@ -155,7 +208,41 @@ export default function StoryVideo({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- wire only touches refs and state setters
   }, [source, mode]);
 
+  const handlePlayToggle = () => {
+    const a = adapterRef.current;
+    if (!a) return;
+    setHasStarted(true);
+    if (a.isPlaying()) {
+      a.pause();
+    } else {
+      a.play();
+    }
+  };
+
+  const handleRewind10 = () => {
+    const a = adapterRef.current;
+    if (a) a.seekTo(Math.max(0, a.currentTime() - 10));
+  };
+
+  const handleRestart = () => {
+    const a = adapterRef.current;
+    if (!a) return;
+    setHasStarted(true);
+    a.seekTo(0);
+    a.play();
+  };
+
+  const handleReplayVideo = () => {
+    setShowEndCard(false);
+    const a = adapterRef.current;
+    if (!a) return;
+    setHasStarted(true);
+    a.seekTo(0);
+    a.play();
+  };
+
   const first = mode === "first";
+  const durationLabel = duration > 0 ? formatMmSs(duration) : chapter.durationLabel;
 
   return (
     <Box>
@@ -197,57 +284,340 @@ export default function StoryVideo({
             )}
           </>
         )}
+
+        {/* AC-B2: Big Play button before first play */}
+        {first && !hasStarted && (
+          <ButtonBase
+            aria-label="Phát video câu chuyện của Hồng Hồng"
+            onClick={handlePlayToggle}
+            sx={{
+              position: "absolute",
+              inset: 0,
+              margin: "auto",
+              width: 76,
+              height: 76,
+              borderRadius: "50%",
+              backgroundColor: "rgba(255, 255, 255, 0.92)",
+              color: "var(--lh-blood-red)",
+              display: "grid",
+              placeItems: "center",
+              cursor: "pointer",
+              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.35)",
+              transition: "transform 0.15s ease, background-color 0.15s ease",
+              "&:hover": {
+                transform: "scale(1.05)",
+                backgroundColor: "#ffffff",
+              },
+              "&:focus-visible": {
+                outline: "3px solid var(--lh-relic-gold)",
+                outlineOffset: "2px",
+              },
+            }}
+          >
+            <PlayIcon size={34} sx={{ ml: 0.5 }} />
+          </ButtonBase>
+        )}
+
+        {/* AC-B4, AC-B5, AC-B8: End-card overlay */}
+        {first && showEndCard && (
+          <Box
+            data-testid="video-endcard"
+            sx={{
+              position: "absolute",
+              inset: 0,
+              display: "grid",
+              placeItems: "center",
+              textAlign: "center",
+              p: 2,
+              background:
+                "radial-gradient(ellipse at center, rgba(17,56,40,0.55), rgba(17,56,40,0.88))",
+              color: "#fff",
+              zIndex: 2,
+            }}
+          >
+            <Box sx={{ display: "grid", justifyItems: "center", gap: 1.5 }}>
+              <Box
+                sx={{
+                  display: { xs: "none", sm: "inline-flex" },
+                  alignItems: "center",
+                  fontWeight: 800,
+                  fontSize: "0.75rem",
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  backgroundColor: "var(--lh-relic-gold)",
+                  color: "#211F1B",
+                  px: 1.5,
+                  py: 0.5,
+                  borderRadius: "999px",
+                }}
+              >
+                ✓ Đã xem hết câu chuyện
+              </Box>
+
+              <Typography
+                component="h4"
+                sx={{
+                  display: { xs: "none", sm: "block" },
+                  m: 0,
+                  fontWeight: 800,
+                  fontFamily: "var(--font-display)",
+                  fontSize: { sm: "1.4rem", md: "1.7rem" },
+                  lineHeight: 1.2,
+                }}
+              >
+                Nhiệm vụ của Hồng Hồng đang chờ bạn!
+              </Typography>
+
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 1.5,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  mt: 0.5,
+                }}
+              >
+                <ModernButton
+                  ref={endcardCtaRef}
+                  onClick={handleAdvance}
+                  sx={{
+                    backgroundColor: "var(--lh-blood-red)",
+                    borderColor: "var(--lh-blood-red)",
+                    color: "#fff",
+                    fontWeight: 800,
+                    fontSize: { xs: "0.85rem", sm: "1.05rem" },
+                    minHeight: { xs: 44, sm: 52 },
+                    px: { xs: 2, sm: 3 },
+                    letterSpacing: { xs: 0, sm: "0.02em" },
+                    boxShadow: "0 6px 0 #732715",
+                    "&:hover": {
+                      backgroundColor: "var(--lh-blood-red)",
+                      transform: "translateY(-1px)",
+                      boxShadow: "0 4px 0 #732715",
+                    },
+                    "&:active": {
+                      transform: "translateY(2px)",
+                      boxShadow: "0 1px 0 #732715",
+                    },
+                  }}
+                >
+                  <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
+                    ⚡
+                  </Box>{" "}
+                  BƯỚC VÀO NHIỆM VỤ
+                </ModernButton>
+
+                <ButtonBase
+                  aria-label="Xem lại video"
+                  onClick={handleReplayVideo}
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 1,
+                    minHeight: { xs: 40, sm: 44 },
+                    px: { xs: 1, sm: 2 },
+                    width: { xs: 40, sm: "auto" },
+                    borderRadius: 2,
+                    fontWeight: 700,
+                    fontSize: "0.9rem",
+                    border: "1.5px solid rgba(255, 255, 255, 0.7)",
+                    backgroundColor: "transparent",
+                    color: "#fff",
+                    cursor: "pointer",
+                    position: { xs: "absolute", sm: "static" },
+                    top: { xs: 8, sm: "auto" },
+                    right: { xs: 8, sm: "auto" },
+                    "&:hover": {
+                      backgroundColor: "rgba(255, 255, 255, 0.15)",
+                    },
+                    "&:focus-visible": {
+                      outline: "3px solid var(--lh-relic-gold)",
+                      outlineOffset: "2px",
+                    },
+                  }}
+                >
+                  <ReplayIcon size={18} />
+                  <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                    Xem lại video
+                  </Box>
+                </ButtonBase>
+              </Box>
+            </Box>
+          </Box>
+        )}
       </Box>
 
+      {/* Control bar in first-watch mode */}
       {first && (
         <>
           <LinearProgress
             variant="determinate"
             value={percent}
             aria-label="Tiến độ video"
-            sx={{ mt: 1.5, height: 8, borderRadius: 4 }}
+            sx={{
+              mt: 1.5,
+              height: 10,
+              borderRadius: 3,
+              backgroundColor: "var(--lh-border-subtle)",
+              "& .MuiLinearProgress-bar": {
+                borderRadius: 3,
+                backgroundImage: "linear-gradient(90deg, var(--lh-blood-red), #DD6A47)",
+                backgroundColor: "var(--lh-blood-red)",
+              },
+            }}
           />
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: 1,
+              mt: 1.5,
+            }}
+          >
             <ModernButton
-              onClick={() => {
-                const a = adapterRef.current;
-                if (!a) return;
-                if (a.isPlaying()) a.pause();
-                else a.play();
-              }}
+              buttonVariant="primary"
+              aria-label={playing ? "Tạm dừng video" : "Phát video"}
+              onClick={handlePlayToggle}
               sx={{ minHeight: 44, minWidth: 44 }}
             >
-              {playing ? "Tạm dừng" : "Phát"}
+              {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+              <span>{playing ? "Tạm dừng" : "Phát"}</span>
             </ModernButton>
-            <ModernButton
-              buttonVariant="secondary"
-              onClick={() => {
-                const a = adapterRef.current;
-                if (a) a.seekTo(Math.max(0, a.currentTime() - 10));
-              }}
-              sx={{ minHeight: 44, minWidth: 44 }}
-            >
-              Lùi 10 giây
-            </ModernButton>
+
             <ModernButton
               buttonVariant="secondary"
-              onClick={() => {
-                const a = adapterRef.current;
-                if (!a) return;
-                a.seekTo(0);
-                a.play();
-              }}
+              aria-label="Lùi 10 giây"
+              onClick={handleRewind10}
               sx={{ minHeight: 44, minWidth: 44 }}
             >
-              Xem lại từ đầu
+              <Rewind10Icon size={18} />
+              <span>Lùi 10 giây</span>
             </ModernButton>
+
+            <ModernButton
+              buttonVariant="secondary"
+              aria-label="Xem lại từ đầu"
+              onClick={handleRestart}
+              sx={{ minHeight: 44, minWidth: 44 }}
+            >
+              <RestartIcon size={18} />
+              <span>Xem lại từ đầu</span>
+            </ModernButton>
+
+            {/* AC-B3: mm:ss / mm:ss at right */}
+            <Typography
+              component="span"
+              sx={{
+                ml: "auto",
+                fontWeight: 700,
+                fontSize: "0.9rem",
+                fontVariantNumeric: "tabular-nums",
+                color: "text.secondary",
+                userSelect: "none",
+              }}
+            >
+              {formatMmSs(currentTime)} / {durationLabel}
+            </Typography>
           </Box>
         </>
       )}
 
-      <Typography role="status" sx={{ color: "text.secondary", mt: 1.5 }}>
-        {ended ? END_TEXT : START_TEXT}
-      </Typography>
+      {/* AC-B5, AC-B6: Fixed bottom slot (minHeight 76px) */}
+      {first && (
+        <Box sx={{ mt: 1.5 }}>
+          {!ended ? (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                minHeight: 76,
+                px: 2,
+                py: 1.5,
+                borderRadius: 2,
+                backgroundColor: "var(--lh-surface-paper)",
+                border: "1px dashed var(--lh-border-subtle)",
+                color: "text.secondary",
+                fontSize: "0.88rem",
+              }}
+            >
+              <LockIcon size={18} />
+              <span>Xem hết video để mở khóa nhiệm vụ của chương.</span>
+            </Box>
+          ) : (
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 1.5,
+                minHeight: 76,
+                px: 2,
+                py: 1.5,
+                borderRadius: 2,
+                backgroundColor: "var(--lh-action-soft)",
+                border: "1px solid #B5D6C4",
+              }}
+            >
+              <Typography sx={{ m: 0, fontWeight: 600, color: "primary.main" }}>
+                ✓ Bạn đã xem xong câu chuyện.
+              </Typography>
+              {/* AC-B5, O11: ONLY rendered here when end-card is hidden */}
+              {!showEndCard && (
+                <ModernButton
+                  onClick={handleAdvance}
+                  sx={{
+                    backgroundColor: "var(--lh-blood-red)",
+                    borderColor: "var(--lh-blood-red)",
+                    color: "#fff",
+                    fontWeight: 800,
+                    minHeight: 48,
+                    px: 3,
+                    width: { xs: "100%", sm: "auto" },
+                    boxShadow: "0 6px 0 #732715",
+                    "&:hover": {
+                      backgroundColor: "var(--lh-blood-red)",
+                      transform: "translateY(-1px)",
+                      boxShadow: "0 4px 0 #732715",
+                    },
+                    "&:active": {
+                      transform: "translateY(2px)",
+                      boxShadow: "0 1px 0 #732715",
+                    },
+                  }}
+                >
+                  <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
+                    ⚡
+                  </Box>{" "}
+                  BƯỚC VÀO NHIỆM VỤ
+                </ModernButton>
+              )}
+            </Box>
+          )}
+        </Box>
+      )}
+
+      {/* Screen reader status for unlock */}
+      <Box
+        role="status"
+        sx={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          padding: 0,
+          margin: -1,
+          overflow: "hidden",
+          clip: "rect(0, 0, 0, 0)",
+          whiteSpace: "nowrap",
+          border: 0,
+        }}
+      >
+        {ended ? "Đã mở khóa nhiệm vụ!" : ""}
+      </Box>
     </Box>
   );
 }
