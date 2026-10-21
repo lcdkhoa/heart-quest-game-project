@@ -28,4 +28,12 @@ export type IconName =
   | "graduation-cap"
   | "info"
   | "alert-circle"
-  | "eye-off";
+  | "eye-off"
+  | "play"
+  | "pause"
+  | "rewind-10"
+  | "restart"
+  | "replay"
+  | "lock"
+  | "check"
+  | "clock";
