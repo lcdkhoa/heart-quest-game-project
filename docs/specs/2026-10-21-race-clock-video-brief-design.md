@@ -52,6 +52,13 @@ User có thể đổi bất kỳ dòng nào khi duyệt spec.
 | O7 | Brief khi chương đã xong | CTA "⚡ CHƠI LẠI THỬ THÁCH 1". Các nút trên đường nhiệm vụ không bấm được. |
 | O8 | Thuật ngữ | UI dùng "nhiệm vụ" cho level (khớp `LevelShell` "NHIỆM VỤ n / total" và bản đồ). CTA giữ "VƯỢT THỬ THÁCH". CSV giữ cách gọi cũ "Chặng n" = chương, nên cột mới là "Thời gian chặng n (giây)". |
 | O9 | Điện thoại | HUD vẫn `static` trên điện thoại như hiện tại. Không thêm đồng hồ thứ hai. |
+| O10 | CSV gồm giờ đang dở | Có: tổng = giờ đã chốt + `pendingMs` + `gatePendingMs`. Thực tế lúc xuất CSV mọi thứ đã xong nên pending = 0. |
+| O11 | Nút trùng tên | Nút "BƯỚC VÀO NHIỆM VỤ" chỉ có **một** bản trên màn hình tại mỗi thời điểm: khi end-card hiện thì ô dưới chỉ có chữ; khi end-card ẩn (sau "Xem lại video") thì ô dưới có nút. Nút trên end-card tên "Xem lại video" để không trùng "Xem lại từ đầu". Ký tự "⚡" bọc `aria-hidden`. |
+| O12 | Đồng hồ máy chỉnh tới tương lai rồi chỉnh lại | Nếu `clockCoveredUntil > to` thì bỏ qua mốc đó: `start = fromMs`, đặt `clockCoveredUntil = to`. |
+| O13 | Hệ điều hành kill tab đang ẩn | Chấp nhận mất đoạn từ lúc ẩn (tính thiếu). Ghi chú cho user, không xử lý thêm. |
+| O14 | Cửa ải | Giờ dừng đúng lúc `solveGate` được dispatch (`GateBoard.tsx:66-69`). |
+| O15 | Tooltip trên cảm ứng | MUI `Tooltip` với `enterTouchDelay={0}`. |
+| O16 | Thời gian video | mp4: sự kiện `timeupdate` sẵn có; YouTube: vòng poll 500 ms sẵn có. Không thêm API mới vào `PlayerAdapter`. |
 
 ## 4. A: Đồng hồ thi đua
 
@@ -142,12 +149,13 @@ File: `src/features/video/StoryVideo.tsx`, `ChapterVideo.tsx`, icon mới trong 
 - **End-card** phủ lên video khi video kết thúc (thay cho khung trắng hiện tại):
   - huy hiệu "✓ Đã xem hết câu chuyện";
   - tiêu đề "Nhiệm vụ của Hồng Hồng đang chờ bạn!";
-  - nút "⚡ BƯỚC VÀO NHIỆM VỤ" và "Xem lại";
+  - nút "⚡ BƯỚC VÀO NHIỆM VỤ" và "Xem lại video";
   - khi xuất hiện, focus chuyển vào nút CTA;
-  - bấm "Xem lại" thì end-card ẩn trong lúc phát. Mode vẫn là `first`, CTA ở ô dưới vẫn còn.
+  - bấm "Xem lại video" thì end-card ẩn và video phát lại từ đầu. Mode vẫn là `first`; nút CTA chuyển xuống ô dưới (O11).
 - **Ô CTA cố định** ngay dưới hàng nút, giữ chỗ để bố cục không nhảy:
   - trước khi xem xong: gợi ý có ổ khóa "Xem hết video để mở khóa nhiệm vụ của chương." (không phải nút);
-  - sau khi xem xong: "✓ Bạn đã xem xong câu chuyện." và nút "⚡ BƯỚC VÀO NHIỆM VỤ" (rộng toàn màn hình trên điện thoại).
+  - sau khi xem xong: "✓ Bạn đã xem xong câu chuyện."; nút "⚡ BƯỚC VÀO NHIỆM VỤ" (rộng toàn màn hình trên điện thoại) chỉ có ở ô này khi end-card đang ẩn (O11);
+  - chiều cao tối thiểu cố định (bằng chiều cao khi có nút) để bố cục không nhảy.
 - **`START_TEXT`/`END_TEXT`** thay bằng ô CTA. Vùng `role="status"` báo "Đã mở khóa nhiệm vụ!" khi video kết thúc.
 - **Nút CTA** đi qua `ModernButton`, kiểu nổi bật màu đỏ son theo mockup. Màu lấy từ token.
 - **Không đổi:** logic `mode`, chặn tua, adapter, `markVideoWatched`, D-09, D-11.
@@ -187,6 +195,8 @@ File: `src/features/video/StoryVideo.tsx`, `ChapterVideo.tsx`, icon mới trong 
 | Đồng hồ máy bị chỉnh lùi | `to <= start` thì không cộng (§4.2) |
 | Tab bản JS cũ strip field mới | Chỉ xảy ra trong lúc chuyển giao deploy; chấp nhận |
 
+Schema: mọi số mới là `z.number().int().nonnegative()`; key của `pendingMs` phải là chuỗi số.
+
 ## 8. Tiêu chí chấp nhận và kế hoạch test
 
-Do QA soạn: xem plan §Kiểm chứng.
+Do QA soạn: xem plan §2 và §3.
