@@ -654,6 +654,9 @@
     { "id":"D-48", "date":"2026-10-21", "decision":"**Cơ chế khớp bổ sung: kích thước riêng từng hình, dừng chạm thật, rung lại mỗi lần sai, ref guard.** Kháng nguyên và kháng thể dùng kích thước riêng cho từng hình (vuông 6×13 vào 8×14, tròn r=8 vào r=9, tam giác 12×13 vào 14×14, khe hở 1) đảm bảo `restGap ≥ 3,5` cho toàn bộ 6 cặp sai (không còn hiện tượng lọt khe sai). Trạng thái sai dừng tại `DOCK_OFFSET - restGap`, rung tại chỗ bằng CSS var `--hq-reject-y` và tự chạy lại qua prop `attempt`. Khi chọn đúng, `lockRef` khóa đồng bộ ngay lúc bấm ngăn chặn sự kiện trùng trong cùng một render tick.",
       "notes":"Sửa triệt để lỗi học thuật chặn của nhiệm vụ 3 chương 2 (D-47). Bỏ stroke trên `Antibody` để bảo toàn khe hở 1 đơn vị. Trạng thái đã khớp nhận đúng paratope từ `pickedIdx`. Ở chế độ reduced-motion, trạng thái sai đứng yên tại `stop` để người dùng thấy rõ điểm va chạm. Toàn bộ 24 test trong `BindingStage.test.tsx` và `AntigenLevel.test.tsx` xanh; ảnh đối chiếu lưu tại `.superpowers/sdd/2026-10-21-review-fixes/shots/R2/`.",
       "tags":["Game","Design"] },
+    { "id":"D-49", "date":"2026-10-21", "decision":"**Engine: Không lồng hai vùng aria-live trong `LevelShell` (`ModernAlert` nhận `role=\"none\"`).** Thêm prop tùy chọn `role?: \"alert\" | \"status\" | \"none\"` (mặc định `\"alert\"`) cho `ModernAlert`. `LevelShell` truyền `role=\"none\"` để vùng ngoài `role=\"status\" aria-live=\"polite\"` là vùng thông báo duy nhất, tránh tình trạng đọc lặp/xung đột live region trên trình đọc màn hình.",
+      "notes":"Bổ sung JSDoc cho prop `feedback` của `LevelShell` nhắc nhở không tạo object inline mỗi lần render. Toàn bộ 40 test file (297 tests) trong `src/games` và `src/components` xanh. Chưa kiểm trên trình đọc màn hình thật (VoiceOver/NVDA).",
+      "tags":["Game"] },
   ];
 
   // <</DECISIONS>>
