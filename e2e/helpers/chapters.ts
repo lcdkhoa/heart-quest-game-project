@@ -105,9 +105,9 @@ export async function playChapter2(page: Page) {
   await levelDone(page, /nhiem-vu-3$/);
 
   // 3. Giải mã kháng nguyên: round 2 is timed (15 s); the clicks below take well under a second.
-  await page.getByRole("button", { name: /vị trí gắn hình TAM GIÁC$/ }).click();
-  await expect(page.getByText(/Kháng nguyên B · HÌNH TRÒN/)).toBeVisible();
-  await page.getByRole("button", { name: /vị trí gắn hình HÌNH TRÒN$/ }).click();
+  await page.getByRole("button", { name: /vùng gắn lõm hình tam giác$/ }).click();
+  await expect(page.getByText(/Mẫu 2\/2/)).toBeVisible();
+  await page.getByRole("button", { name: /vùng gắn lõm hình tròn$/ }).click();
   await press(page, ANTIGEN_OPTIONS[0]);
   await levelDone(page, /nhiem-vu-4$/);
 

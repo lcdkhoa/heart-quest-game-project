@@ -1,5 +1,7 @@
-// Data ported verbatim from _baseline/games/game2.html (g2:31-37, 70-71).
-// Not ported (spec Q4): the ■ antigen round of level 3 (■ stays only as a distractor symbol) and "Tình huống 2" of level 5.
+// Data ported from _baseline/games/game2.html (g2:31-37, 70-71).
+// Updated 2026-10-21 per teacher feedback: level 3 uses lock-and-key complementary shapes (triangle, circle, square distractor).
+
+import { Shape } from "./bindingShapes";
 
 export const LEVEL_NAMES = [
   "Báo động xâm nhập",
@@ -28,9 +30,10 @@ export const TEXTS: readonly LevelTexts[] = [
     hint: "Chọn ô kề cạnh theo chiều ngang/dọc; khi bạch cầu đứng sát vi khuẩn, chạm trực tiếp lên vi khuẩn.",
   },
   {
-    instruction: "Ghép kháng thể đúng. Vòng cuối có đồng hồ!",
-    guide: "So khớp hình dạng kháng nguyên – kháng thể.",
-    hint: "So sánh ký hiệu ở giữa kháng nguyên với ký hiệu trên đầu kháng thể.",
+    instruction: "Ghép kháng thể khớp với kháng nguyên. Vòng cuối có đồng hồ!",
+    guide:
+      "Quan sát hình dạng kháng nguyên và chọn kháng thể có vùng gắn phù hợp, giống như chìa khóa khớp với ổ khóa.",
+    hint: "Phần nhô của kháng nguyên phải lọt vừa vùng gắn lõm ở đầu kháng thể, giống chìa khóa vừa ổ khóa.",
   },
   {
     instruction: "Sắp xếp sự kiện và đọc đồ thị.",
@@ -168,47 +171,39 @@ export const VACCINE_CASE = {
 
 // ---- Level 3 (g2:39-66) ----
 
-export type Symbol3 = "▲" | "●" | "■";
-
-/** Spoken/ARIA name of each symbol (g2:41). */
-export const SYMBOL_NAME: Record<Symbol3, string> = {
-  "▲": "TAM GIÁC",
-  "●": "HÌNH TRÒN",
-  "■": "HÌNH VUÔNG",
-};
-
 export interface AntigenRound {
-  /** Symbol on the antigen. */
-  ag: Symbol3;
-  /** Symbol on each antibody (■ only appears as a distractor, spec Q4). */
-  ab: readonly Symbol3[];
+  /** Shape of the antigen's protruding part (epitope). */
+  epitope: Shape;
+  /** Shape of the recessed binding site at the arm tips of each antibody. */
+  paratopes: readonly Shape[];
 }
 
 export const ANTIGEN_ROUNDS: readonly AntigenRound[] = [
-  { ag: "▲", ab: ["▲", "●", "■"] },
-  { ag: "●", ab: ["■", "●", "▲"] },
+  { epitope: "triangle", paratopes: ["triangle", "circle", "square"] },
+  { epitope: "circle", paratopes: ["square", "circle", "triangle"] },
 ];
 
 export const SPEED_SECONDS = 15;
 /** Pause between the end of round 1 and the speed round (g2:63). */
 export const ROUND_PAUSE_MS = 650;
-export const ANTIGEN_NOTE = "Quan sát ký hiệu. Chọn kháng thể phù hợp.";
-export const ANTIGEN_MATCHED = "✅ Kháng thể đã gắn thành công!";
-export const ANTIGEN_ROUND1_DONE = "✅ Ghép chính xác! Chuẩn bị vòng tốc độ.";
+export const ANTIGEN_NOTE = "Quan sát kỹ vùng gắn ở đầu mỗi kháng thể.";
+export const ANTIGEN_MATCHED =
+  "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp.";
+export const ANTIGEN_ROUND1_DONE =
+  "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị vòng tốc độ!";
+export const ANTIGEN_WRONG_PICK =
+  "Chưa chính xác! Vùng gắn của kháng thể chưa phù hợp với kháng nguyên. Hãy thử lại nhé!";
 export const ANTIGEN_TIMEOUT = "Hết giờ! Bạn có thể làm lại vòng tốc độ.";
 export const ANTIGEN_Q_TITLE = "🧠 Giải thích nhanh";
-export const ANTIGEN_Q = "Tại sao kháng thể chỉ nhận diện một số kháng nguyên phù hợp?";
+export const ANTIGEN_Q = "Vì sao kháng thể chỉ gắn đặc hiệu với những kháng nguyên phù hợp?";
 export const ANTIGEN_OPTIONS: readonly string[] = [
-  "Do vùng gắn của kháng thể có tính đặc hiệu.",
+  "Vì vùng gắn của kháng thể có cấu trúc phù hợp với những vị trí nhất định trên kháng nguyên.",
   "Vì kháng thể vận chuyển oxygen.",
   "Vì mọi kháng thể đều giống nhau.",
 ];
 export const ANTIGEN_ANSWER = 0;
 export const ANTIGEN_WIN = "Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.";
 export const ANTIGEN_WRONG = "Chưa đúng. Hãy suy nghĩ về vùng gắn đặc hiệu của kháng thể.";
-
-export const antigenMismatch = (picked: Symbol3, target: Symbol3) =>
-  `Chưa khớp: ${SYMBOL_NAME[picked]} khác ${SYMBOL_NAME[target]}. Hãy chọn ký hiệu giống kháng nguyên.`;
 
 // ---- Level 4 (g2:68) ----
 

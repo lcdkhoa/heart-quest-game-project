@@ -7,6 +7,8 @@ import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useCountdown } from "@/games/engine/useCountdown";
+import { fits, SHAPE_NAME } from "./bindingShapes";
+import { BindingStage, BOUNCE_MS } from "./BindingStage";
 import Choices from "./Choices";
 import {
   ANTIGEN_ANSWER,
@@ -20,33 +22,18 @@ import {
   ANTIGEN_TIMEOUT,
   ANTIGEN_WIN,
   ANTIGEN_WRONG,
-  antigenMismatch,
+  ANTIGEN_WRONG_PICK,
   LEVEL_NAMES,
   ROUND_PAUSE_MS,
   SPEED_SECONDS,
   START_FEEDBACK,
-  SYMBOL_NAME,
   TEXTS,
-  type Symbol3,
 } from "./content";
+import { Antibody } from "./ImmuneGlyphs";
 import { useImmuneLevel } from "./useImmuneLevel";
 
 const { instruction, guide, hint } = TEXTS[2];
 const SPEED_ROUND = 1;
-const FLASH_MS = 550;
-
-function SymbolGlyph({ value }: { value: Symbol3 }) {
-  return (
-    <Box
-      component="span"
-      role="img"
-      aria-label={SYMBOL_NAME[value]}
-      sx={{ fontSize: "2rem", lineHeight: 1, color: "var(--lh-action-primary)" }}
-    >
-      {value}
-    </Box>
-  );
-}
 
 export default function AntigenLevel({ onComplete }: LevelProps) {
   const level = useImmuneLevel();
@@ -78,7 +65,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
     },
   });
 
-  // Timers owned by this level; cleared if it unmounts mid-pause.
+  // Timers owned by this level; cleared if it unmounts mid-pause or mid-flash.
   const pause = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flash = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -91,13 +78,21 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
 
   const choose = (i: number) => {
     if (matched || timedOut) return;
-    const picked = r.ab[i];
-    if (picked !== r.ag) {
+    const picked = r.paratopes[i];
+    if (!fits(r.epitope, picked)) {
       setWrongIdx(i);
       if (flash.current) clearTimeout(flash.current);
-      flash.current = setTimeout(() => setWrongIdx(null), FLASH_MS);
-      fail(antigenMismatch(picked, r.ag));
+      flash.current = setTimeout(() => {
+        flash.current = null;
+        setWrongIdx(null);
+      }, BOUNCE_MS);
+      fail(ANTIGEN_WRONG_PICK);
       return;
+    }
+
+    if (flash.current) {
+      clearTimeout(flash.current);
+      flash.current = null;
     }
     setWrongIdx(null);
     setMatched(true);
@@ -108,7 +103,10 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
         pause.current = null;
         setRound(SPEED_ROUND);
         setMatched(false);
+        setWrongIdx(null);
       }, ROUND_PAUSE_MS);
+    } else {
+      setFeedback({ tone: "success", text: ANTIGEN_MATCHED });
     }
   };
 
@@ -126,6 +124,11 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
   const retry = () => {
     reset();
     setTimedOut(false);
+    setWrongIdx(null);
+    if (flash.current) {
+      clearTimeout(flash.current);
+      flash.current = null;
+    }
     setFeedback({ tone: "info", text: START_FEEDBACK });
   };
 
@@ -185,38 +188,32 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
             }}
           >
             <Typography sx={{ fontWeight: 900 }}>
-              {`🧬 Kháng nguyên ${String.fromCharCode(65 + round)} · ${SYMBOL_NAME[r.ag]}`}
+              {`🧬 Kháng nguyên ${String.fromCharCode(65 + round)}`}
             </Typography>
             <Typography color="text.secondary" sx={{ fontWeight: 700 }}>
               {speed ? "⏳ Vòng tốc độ" : "🔎 Nhận diện"}
             </Typography>
           </Box>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              p: 1.5,
-              mb: 1.5,
-              borderRadius: 2,
-              border: "2px solid var(--lh-border-subtle)",
-              bgcolor: "var(--lh-surface-card)",
-            }}
-          >
-            <SymbolGlyph value={r.ag} />
-            <Typography sx={{ fontWeight: 900 }}>
-              {`CHỌN KHÁNG THỂ CÓ KÝ HIỆU ${SYMBOL_NAME[r.ag]}`}
-            </Typography>
+
+          <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
+            <BindingStage
+              epitope={r.epitope}
+              paratope={wrongIdx !== null ? r.paratopes[wrongIdx] : matched ? r.epitope : undefined}
+              state={matched ? "docked" : wrongIdx !== null ? "rejected" : "idle"}
+              label={`Kháng nguyên ${String.fromCharCode(65 + round)}, phần nhô hình ${SHAPE_NAME[r.epitope]}`}
+            />
           </Box>
+
           <Box
             sx={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(96px, 1fr))",
-              gap: 1,
+              gap: 1.5,
             }}
           >
-            {r.ab.map((sym, i) => {
-              const right = matched && sym === r.ag;
+            {r.paratopes.map((p, i) => {
+              const isFit = fits(r.epitope, p);
+              const right = matched && isFit;
               const wrong = wrongIdx === i;
               return (
                 <Box
@@ -224,16 +221,18 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
                   component="button"
                   type="button"
                   disabled={matched}
-                  aria-label={`Kháng thể ${i + 1}, vị trí gắn hình ${SYMBOL_NAME[sym]}`}
+                  data-fit={isFit ? "ok" : "bad"}
+                  aria-label={`Kháng thể ${i + 1}, vùng gắn lõm hình ${SHAPE_NAME[p]}`}
                   onClick={() => choose(i)}
                   sx={{
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "center",
+                    justifyContent: "center",
                     gap: 0.5,
                     minHeight: 96,
-                    p: 1,
-                    cursor: "pointer",
+                    p: 1.5,
+                    cursor: matched ? "default" : "pointer",
                     borderRadius: 2,
                     color: "var(--lh-text-primary)",
                     bgcolor: right
@@ -247,30 +246,24 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
                       : wrong
                         ? "var(--lh-feedback-error)"
                         : "var(--lh-border-subtle)",
-                    "&:hover:not(:disabled)": { bgcolor: "var(--lh-overlay-soft)" },
+                    "@media (hover: hover)": {
+                      "&:hover:not(:disabled)": { bgcolor: "var(--lh-overlay-soft)" },
+                    },
                     "&:focus-visible": {
                       outline: "3px solid var(--lh-action-primary)",
                       outlineOffset: 1,
                     },
                   }}
                 >
-                  <Box
-                    component="span"
-                    aria-hidden="true"
-                    sx={{ fontWeight: 900, fontSize: "1.4rem" }}
-                  >
-                    Y
-                  </Box>
-                  <span aria-hidden="true">
-                    <SymbolGlyph value={sym} />
-                  </span>
-                  <Box component="small" aria-hidden="true">
+                  <Antibody paratope={p} size={72} />
+                  <Box component="small" aria-hidden="true" sx={{ fontWeight: 700, mt: 0.5 }}>
                     {`Kháng thể ${i + 1}`}
                   </Box>
                 </Box>
               );
             })}
           </Box>
+
           {speed && (
             <Box sx={{ mt: 1.5 }}>
               <Box
@@ -293,10 +286,12 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
               <Typography sx={{ mt: 0.5 }}>{`Còn ${Math.ceil(remaining)} giây`}</Typography>
             </Box>
           )}
+
           <Typography component="h2" sx={{ fontSize: "1.16rem", fontWeight: 900, mt: 1.5 }}>
             {`Mẫu ${round + 1}/2`}
           </Typography>
           <Typography color="text.secondary">{matched ? ANTIGEN_MATCHED : ANTIGEN_NOTE}</Typography>
+
           {asking && (
             <Choices
               title={ANTIGEN_Q_TITLE}

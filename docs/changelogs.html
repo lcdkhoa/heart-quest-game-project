@@ -642,6 +642,9 @@
     { "id":"D-44", "date":"2026-10-21", "decision":"**Chương 1: Icon thành phần máu mới, huyết tương vàng rơm và thống nhất chức năng (K5).** Thay thế toàn bộ emoji bằng `BloodPartIcon` SVG trong cả 3 nhiệm vụ chương 1. Huyết tương dùng token màu vàng rơm `--lh-plasma` (#F5D76E) viền nâu rơm `--lh-plasma-stroke` (#82591D) đảm bảo độ tương phản trên cả nền trắng và nền chọn; tiểu cầu màu hồng `--lh-platelet` (#EAA7B3) để phân biệt rõ với huyết tương. Thống nhất chức năng và giải thích huyết tương theo góp ý giáo viên: vận chuyển chất dinh dưỡng, kháng thể, hormone, chất thải; duy trì thể tích máu và cân bằng nước/nhiệt độ.",
       "notes":"Xử lý nội dung S4 trong spec gốc. Loại bỏ hoàn toàn emoji 🔴⚪✨💧 khỏi `src/games/vuong-quoc-mau`. Cập nhật các câu chữ trong `content.ts` và khớp chính xác từng ký tự trong unit test `content.test.ts`. E2E helpers và toàn bộ unit/DOM test của chương 1 đều đã cập nhật và pass.",
       "tags":["Game","Design"] },
+    { "id":"D-45", "date":"2026-10-21", "decision":"**Chương 2, nhiệm vụ 3: Cơ chế khớp bổ sung kháng nguyên – kháng thể (K7).** Thay thế hình khối trừu tượng và chữ hiển thị bằng cơ chế khớp bổ sung trực quan: kháng nguyên có 2 mấu nhô (epitope), kháng thể chữ Y có 2 vùng gắn lõm (paratope) ở đầu hai cánh tay. Áp dụng bảng khớp `fits(epitope, paratope)` (tam giác ↔ tam giác, tròn ↔ tròn, vuông ↔ vuông). Không lộ tên hình ra giao diện chữ, chỉ cung cấp qua `aria-label`. Trạng thái gắn (`docked`) và rung sai (`rejected`) diễn ra tức thì, dọn dẹp timer chuẩn xác.",
+      "notes":"Xử lý dứt điểm điểm nghẽn học thuật S1 trong spec gốc. Dữ liệu 2 vòng: vòng 1 nhận diện (tam giác, 3 lựa chọn tam giác/tròn/vuông), vòng 2 tốc độ 15s (tròn, 3 lựa chọn vuông/tròn/tam giác) kèm câu hỏi củng cố tính đặc hiệu. Toàn bộ 13 unit/DOM test và e2e helpers đã được cập nhật xanh hoàn toàn.",
+      "tags":["Game","Design"] },
   ];
 
   // <</DECISIONS>>
