@@ -34,11 +34,12 @@ export interface FixItem {
 
 export const FIXES: readonly FixItem[] = [
   {
-    label: "Động mạch phổi phải xuất phát từ đâu?",
+    label: "Động mạch phổi xuất phát từ ngăn tim nào?",
     wrong: "Tâm thất trái",
     right: "Tâm thất phải",
     options: ["Tâm thất trái", "Tâm nhĩ phải", "Tâm thất phải"],
-    reason: "Động mạch phổi nhận máu từ tâm thất phải.",
+    reason:
+      "Động mạch phổi nhận máu từ tâm thất phải và đưa máu đến phổi để thực hiện trao đổi khí.",
   },
   {
     label: "Tĩnh mạch phổi đưa máu về ngăn nào?",
