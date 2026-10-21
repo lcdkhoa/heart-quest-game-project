@@ -333,7 +333,7 @@ export default function MapNodeButton({
             borderRadius: "50%",
             display: "grid",
             placeItems: "center",
-            bgcolor: tokens.success[600],
+            bgcolor: tokens.success[500],
             color: "#FFFFFF",
             border: "3px solid #FFFFFF",
             pointerEvents: "none",

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { tokens } from "@/styles/color";
 import type { MapNode } from "./mapModel";
 import MapNodeButton from "./MapNodeButton";
 
@@ -176,9 +177,10 @@ describe("MapNodeButton", () => {
     const relicPath = relicSvg?.querySelector("path");
     expect(relicPath).toHaveAttribute("fill", "currentColor");
 
-    // Checkmark badge is present
+    // Checkmark badge is present with approved green background (tokens.success[500])
     const checkBadge = container.querySelector(".badge");
     expect(checkBadge).toBeInTheDocument();
+    expect(checkBadge).toHaveStyle({ backgroundColor: tokens.success[500] });
 
     // No ring and no bubble
     expect(disc?.querySelector(".ring")).toBeNull();
