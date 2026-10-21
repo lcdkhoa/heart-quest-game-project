@@ -12,11 +12,13 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { Box, Typography } from "@mui/material";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export interface TapOrDragItem {
   id: string;
   label: string;
+  /** Optional icon rendered inside <span aria-hidden="true"> before label. */
+  icon?: ReactNode;
   /** Small secondary text, e.g. "✓ Đã ghép". */
   note?: string;
 }
@@ -26,6 +28,8 @@ export interface TapOrDragTarget {
   label: string;
   /** What is currently placed here (shown under the label and part of the accessible name). */
   filled?: string;
+  /** Optional icon rendered inside <span aria-hidden="true"> before filled. */
+  filledIcon?: ReactNode;
   state?: "ok" | "bad";
 }
 
@@ -101,6 +105,19 @@ function DraggableItem({
         bgcolor: picked ? "var(--lh-selection-bg)" : "background.paper",
       }}
     >
+      {item.icon ? (
+        <span
+          aria-hidden="true"
+          style={{
+            display: "inline-flex",
+            flexShrink: 0,
+            marginRight: 8,
+            verticalAlign: "middle",
+          }}
+        >
+          {item.icon}
+        </span>
+      ) : null}
       {item.label}
       {item.note ? (
         <Typography component="span" variant="caption" sx={{ ml: 1 }}>
@@ -151,6 +168,19 @@ function DropTarget({
       <strong>{target.label}</strong>
       {target.filled ? (
         <Typography component="span" sx={{ display: "block", fontWeight: 700 }}>
+          {target.filledIcon ? (
+            <span
+              aria-hidden="true"
+              style={{
+                display: "inline-flex",
+                flexShrink: 0,
+                marginRight: 8,
+                verticalAlign: "middle",
+              }}
+            >
+              {target.filledIcon}
+            </span>
+          ) : null}
           {target.filled}
         </Typography>
       ) : null}

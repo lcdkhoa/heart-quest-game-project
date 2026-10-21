@@ -132,6 +132,14 @@ export function semanticCssVars(): Record<string, string> {
     // blood red from the `accent` ramp.
     "--lh-relic-gold": premium[500],
     "--lh-blood-red": accent[600],
+    // Blood components (Ch1) per teacher feedback & spec §4.1:
+    "--lh-plasma": "#F5D76E", // teacher-specified straw
+    "--lh-plasma-stroke": premium[700], // #82591D (straw-brown border for contrast)
+    "--lh-rbc-core": accent[300], // #E68D6F (biconcave disc center)
+    "--lh-wbc-stroke": neutral[600], // #6B6557 (white cell border)
+    "--lh-wbc-nucleus": "#8E7CC3", // leukocyte nucleus
+    "--lh-platelet": error[200], // #EAA7B3 (platelet pink, not yellow)
+    "--lh-platelet-stroke": error[600], // #A62839
     // Chrome details consumed by theme.ts component overrides.
     "--lh-selection-bg": primary[100],
     "--lh-tooltip-bg": neutral[0],

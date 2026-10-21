@@ -95,4 +95,55 @@ describe("TapOrDrag", () => {
     expect(without).toHaveBeenCalledWith("t2");
     expect(onPlace).not.toHaveBeenCalled();
   });
+
+  it("renders item icon in aria-hidden span before label and preserves accessible name", () => {
+    renderWithProviders(
+      <TapOrDrag
+        items={[{ id: "x", label: "Huyết tương", icon: <span data-testid="test-icon">ICON</span> }]}
+        targets={TARGETS}
+        onPlace={() => {}}
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Huyết tương" });
+    expect(button).toBeInTheDocument();
+    const iconSpan = button.querySelector('[aria-hidden="true"]');
+    expect(iconSpan).toBeInTheDocument();
+    expect(iconSpan).toHaveTextContent("ICON");
+  });
+
+  it("renders target filledIcon in aria-hidden span before filled text", () => {
+    renderWithProviders(
+      <TapOrDrag
+        items={ITEMS}
+        targets={[
+          {
+            id: "t1",
+            label: "Vị trí 1",
+            filled: "4 tiểu cầu",
+            filledIcon: <span data-testid="target-icon">TC</span>,
+          },
+        ]}
+        onPlace={() => {}}
+      />,
+    );
+    const button = screen.getByRole("button", { name: /Vị trí 1.*4 tiểu cầu/ });
+    expect(button).toBeInTheDocument();
+    const iconSpan = button.querySelector('[aria-hidden="true"]');
+    expect(iconSpan).toBeInTheDocument();
+    expect(iconSpan).toHaveTextContent("TC");
+  });
+
+  it("selection status line only contains label even when item has icon", async () => {
+    renderWithProviders(
+      <TapOrDrag
+        items={[{ id: "x", label: "Tiểu cầu", icon: <span>✨</span> }]}
+        targets={TARGETS}
+        onPlace={() => {}}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Tiểu cầu" }));
+    const status = screen.getByText(/Đang chọn:/);
+    expect(status).toHaveTextContent("Đang chọn: Tiểu cầu — chọn vị trí để đặt");
+    expect(status).not.toHaveTextContent("✨");
+  });
 });
