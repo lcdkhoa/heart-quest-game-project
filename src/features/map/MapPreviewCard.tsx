@@ -48,6 +48,7 @@ export default function MapPreviewCard({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       sx={{
+        display: { xs: "none", md: "block" },
         position: "absolute",
         width: 268,
         borderRadius: "18px",

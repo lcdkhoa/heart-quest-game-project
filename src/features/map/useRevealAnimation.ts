@@ -159,6 +159,18 @@ export function useRevealAnimation({
     [playSfx],
   );
 
+  const playSfxRef = useRef(playSfx);
+  const onArrivalRef = useRef(onArrival);
+  useEffect(() => {
+    playSfxRef.current = playSfx;
+    onArrivalRef.current = onArrival;
+  });
+
+  const syncSeen = useCallback((m: number) => {
+    const t = setTimeout(() => setSeen(m), 0);
+    timersRef.current.push(t);
+  }, []);
+
   useEffect(() => {
     if (!ready || !hasPlayer) return;
 
@@ -173,7 +185,7 @@ export function useRevealAnimation({
     if (currentSeen === null) {
       saveMapSeen(undefined, currentMilestone);
       seenRef.current = currentMilestone;
-      setSeen(currentMilestone);
+      syncSeen(currentMilestone);
       return;
     }
 
@@ -181,6 +193,7 @@ export function useRevealAnimation({
     if (currentSeen > currentMilestone) {
       saveMapSeen(undefined, currentMilestone);
       seenRef.current = currentMilestone;
+      syncSeen(currentMilestone);
       return;
     }
 
@@ -190,6 +203,7 @@ export function useRevealAnimation({
     if (!p.animate) {
       saveMapSeen(undefined, currentMilestone);
       seenRef.current = currentMilestone;
+      syncSeen(currentMilestone);
       return;
     }
 
@@ -197,6 +211,7 @@ export function useRevealAnimation({
     if (reducedMotion) {
       saveMapSeen(undefined, currentMilestone);
       seenRef.current = currentMilestone;
+      syncSeen(currentMilestone);
       const line = ARRIVAL_LINES[currentMilestone];
       if (line) {
         const t = setTimeout(() => {
@@ -235,13 +250,11 @@ export function useRevealAnimation({
     if (timeline.length === 0) {
       saveMapSeen(undefined, currentMilestone);
       seenRef.current = currentMilestone;
+      syncSeen(currentMilestone);
       return;
     }
 
     // Animate reveal!
-    saveMapSeen(undefined, currentMilestone);
-    seenRef.current = currentMilestone;
-
     const tStart = setTimeout(() => {
       setRunning(true);
       setPos(fromWp);
@@ -262,6 +275,9 @@ export function useRevealAnimation({
     const finishDelay = lastStep.delayMs + lastStep.durMs;
 
     const endTimer = setTimeout(() => {
+      saveMapSeen(undefined, currentMilestone);
+      seenRef.current = currentMilestone;
+      setSeen(currentMilestone);
       setRunning(false);
       setFacing(1);
       setPos(toWp);
@@ -281,8 +297,8 @@ export function useRevealAnimation({
         timersRef.current.push(tSay);
       }
 
-      playSfx?.("success");
-      onArrival?.(currentMilestone);
+      playSfxRef.current?.("success");
+      onArrivalRef.current?.(currentMilestone);
     }, finishDelay);
 
     timersRef.current.push(endTimer);
@@ -299,8 +315,7 @@ export function useRevealAnimation({
     reducedMotion,
     announceLive,
     clearAllTimers,
-    onArrival,
-    playSfx,
+    syncSeen,
   ]);
 
   const atNode = !running && NODE_WAYPOINTS.includes(pos);
