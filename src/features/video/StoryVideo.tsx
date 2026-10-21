@@ -12,6 +12,7 @@ import RestartIcon from "@/components/icons/RestartIcon";
 import Rewind10Icon from "@/components/icons/Rewind10Icon";
 import ModernButton from "@/components/ModernButton";
 import type { ChapterDef } from "@/content/types";
+import QuestCtaButton from "@/features/shell/QuestCtaButton";
 import { chooseSource } from "./chooseSource";
 import { Mp4Adapter } from "./Mp4Adapter";
 import type { PlayerAdapter, PlayerAdapterFactory, YouTubeAdapterFactory } from "./PlayerAdapter";
@@ -286,7 +287,7 @@ export default function StoryVideo({
         )}
 
         {/* AC-B2: Big Play button before first play */}
-        {first && !hasStarted && (
+        {first && !hasStarted && !ended && (
           <ButtonBase
             aria-label="Phát video câu chuyện của Hồng Hồng"
             onClick={handlePlayToggle}
@@ -297,16 +298,16 @@ export default function StoryVideo({
               width: 76,
               height: 76,
               borderRadius: "50%",
-              backgroundColor: "rgba(255, 255, 255, 0.92)",
+              backgroundColor: "var(--lh-on-media-strong)",
               color: "var(--lh-blood-red)",
               display: "grid",
               placeItems: "center",
               cursor: "pointer",
-              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.35)",
+              boxShadow: "0 8px 24px rgba(var(--lh-shadow-rgb), 0.35)",
               transition: "transform 0.15s ease, background-color 0.15s ease",
               "&:hover": {
                 transform: "scale(1.05)",
-                backgroundColor: "#ffffff",
+                backgroundColor: "var(--lh-on-media)",
               },
               "&:focus-visible": {
                 outline: "3px solid var(--lh-relic-gold)",
@@ -329,9 +330,8 @@ export default function StoryVideo({
               placeItems: "center",
               textAlign: "center",
               p: 2,
-              background:
-                "radial-gradient(ellipse at center, rgba(17,56,40,0.55), rgba(17,56,40,0.88))",
-              color: "#fff",
+              background: "var(--lh-scrim-endcard)",
+              color: "var(--lh-on-media)",
               zIndex: 2,
             }}
           >
@@ -345,7 +345,7 @@ export default function StoryVideo({
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
                   backgroundColor: "var(--lh-relic-gold)",
-                  color: "#211F1B",
+                  color: "var(--lh-text-primary)",
                   px: 1.5,
                   py: 0.5,
                   borderRadius: "999px",
@@ -378,35 +378,9 @@ export default function StoryVideo({
                   mt: 0.5,
                 }}
               >
-                <ModernButton
-                  ref={endcardCtaRef}
-                  onClick={handleAdvance}
-                  sx={{
-                    backgroundColor: "var(--lh-blood-red)",
-                    borderColor: "var(--lh-blood-red)",
-                    color: "#fff",
-                    fontWeight: 800,
-                    fontSize: { xs: "0.85rem", sm: "1.05rem" },
-                    minHeight: { xs: 44, sm: 52 },
-                    px: { xs: 2, sm: 3 },
-                    letterSpacing: { xs: 0, sm: "0.02em" },
-                    boxShadow: "0 6px 0 #732715",
-                    "&:hover": {
-                      backgroundColor: "var(--lh-blood-red)",
-                      transform: "translateY(-1px)",
-                      boxShadow: "0 4px 0 #732715",
-                    },
-                    "&:active": {
-                      transform: "translateY(2px)",
-                      boxShadow: "0 1px 0 #732715",
-                    },
-                  }}
-                >
-                  <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
-                    ⚡
-                  </Box>{" "}
+                <QuestCtaButton ref={endcardCtaRef} compact onClick={handleAdvance}>
                   BƯỚC VÀO NHIỆM VỤ
-                </ModernButton>
+                </QuestCtaButton>
 
                 <ButtonBase
                   aria-label="Xem lại video"
@@ -422,15 +396,15 @@ export default function StoryVideo({
                     borderRadius: 2,
                     fontWeight: 700,
                     fontSize: "0.9rem",
-                    border: "1.5px solid rgba(255, 255, 255, 0.7)",
+                    border: "1.5px solid var(--lh-on-media-outline)",
                     backgroundColor: "transparent",
-                    color: "#fff",
+                    color: "var(--lh-on-media)",
                     cursor: "pointer",
                     position: { xs: "absolute", sm: "static" },
                     top: { xs: 8, sm: "auto" },
                     right: { xs: 8, sm: "auto" },
                     "&:hover": {
-                      backgroundColor: "rgba(255, 255, 255, 0.15)",
+                      backgroundColor: "var(--lh-on-media-chip-bg)",
                     },
                     "&:focus-visible": {
                       outline: "3px solid var(--lh-relic-gold)",
@@ -460,10 +434,11 @@ export default function StoryVideo({
               mt: 1.5,
               height: 10,
               borderRadius: 3,
-              backgroundColor: "var(--lh-border-subtle)",
+              backgroundColor: "var(--lh-surface-raised)",
               "& .MuiLinearProgress-bar": {
                 borderRadius: 3,
-                backgroundImage: "linear-gradient(90deg, var(--lh-blood-red), #DD6A47)",
+                backgroundImage:
+                  "linear-gradient(90deg, var(--lh-blood-red), var(--lh-blood-bright))",
                 backgroundColor: "var(--lh-blood-red)",
               },
             }}
@@ -481,7 +456,7 @@ export default function StoryVideo({
               buttonVariant="primary"
               aria-label={playing ? "Tạm dừng video" : "Phát video"}
               onClick={handlePlayToggle}
-              sx={{ minHeight: 44, minWidth: 44 }}
+              sx={{ minHeight: 44, minWidth: 44, gap: 1 }}
             >
               {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
               <span>{playing ? "Tạm dừng" : "Phát"}</span>
@@ -491,7 +466,7 @@ export default function StoryVideo({
               buttonVariant="secondary"
               aria-label="Lùi 10 giây"
               onClick={handleRewind10}
-              sx={{ minHeight: 44, minWidth: 44 }}
+              sx={{ minHeight: 44, minWidth: 44, gap: 1 }}
             >
               <Rewind10Icon size={18} />
               <span>Lùi 10 giây</span>
@@ -501,7 +476,7 @@ export default function StoryVideo({
               buttonVariant="secondary"
               aria-label="Xem lại từ đầu"
               onClick={handleRestart}
-              sx={{ minHeight: 44, minWidth: 44 }}
+              sx={{ minHeight: 44, minWidth: 44, gap: 1 }}
             >
               <RestartIcon size={18} />
               <span>Xem lại từ đầu</span>
@@ -538,7 +513,7 @@ export default function StoryVideo({
                 px: 2,
                 py: 1.5,
                 borderRadius: 2,
-                backgroundColor: "var(--lh-surface-paper)",
+                backgroundColor: "var(--lh-surface-page)",
                 border: "1px dashed var(--lh-border-subtle)",
                 color: "text.secondary",
                 fontSize: "0.88rem",
@@ -560,7 +535,7 @@ export default function StoryVideo({
                 py: 1.5,
                 borderRadius: 2,
                 backgroundColor: "var(--lh-action-soft)",
-                border: "1px solid #B5D6C4",
+                border: "1px solid var(--lh-action-soft-border)",
               }}
             >
               <Typography sx={{ m: 0, fontWeight: 600, color: "primary.main" }}>
@@ -568,33 +543,9 @@ export default function StoryVideo({
               </Typography>
               {/* AC-B5, O11: ONLY rendered here when end-card is hidden */}
               {!showEndCard && (
-                <ModernButton
-                  onClick={handleAdvance}
-                  sx={{
-                    backgroundColor: "var(--lh-blood-red)",
-                    borderColor: "var(--lh-blood-red)",
-                    color: "#fff",
-                    fontWeight: 800,
-                    minHeight: 48,
-                    px: 3,
-                    width: { xs: "100%", sm: "auto" },
-                    boxShadow: "0 6px 0 #732715",
-                    "&:hover": {
-                      backgroundColor: "var(--lh-blood-red)",
-                      transform: "translateY(-1px)",
-                      boxShadow: "0 4px 0 #732715",
-                    },
-                    "&:active": {
-                      transform: "translateY(2px)",
-                      boxShadow: "0 1px 0 #732715",
-                    },
-                  }}
-                >
-                  <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
-                    ⚡
-                  </Box>{" "}
+                <QuestCtaButton fullWidthOnMobile onClick={handleAdvance}>
                   BƯỚC VÀO NHIỆM VỤ
-                </ModernButton>
+                </QuestCtaButton>
               )}
             </Box>
           )}

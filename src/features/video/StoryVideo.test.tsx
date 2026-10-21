@@ -86,6 +86,19 @@ describe("StoryVideo", () => {
     // AC-B5: Exactly one CTA in DOM
     const ctas = screen.getAllByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ });
     expect(ctas).toHaveLength(1);
+    // F3: Big play button must NOT be present under end-card
+    expect(
+      screen.queryByRole("button", { name: "Phát video câu chuyện của Hồng Hồng" }),
+    ).toBeNull();
+  });
+
+  it("F3: big play button is not present when video ends directly before start", () => {
+    const { fake } = setup("first");
+    act(() => fake.finish());
+    expect(screen.getByTestId("video-endcard")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Phát video câu chuyện của Hồng Hồng" }),
+    ).toBeNull();
   });
 
   it("clicking Xem lại video hides end-card, replays from 0, and CTA moves to bottom slot", async () => {
