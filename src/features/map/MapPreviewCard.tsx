@@ -1,9 +1,7 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
-import Image from "next/image";
-import { BADGE_COLORS } from "@/features/certificate/badges";
-import { buildWaypoints } from "./layout";
+import { Box } from "@mui/material";
+import { tokens } from "@/styles/color";
 import type { MapNode } from "./mapModel";
 
 export interface MapPreviewCardProps {
@@ -12,8 +10,6 @@ export interface MapPreviewCardProps {
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }
-
-const LANDSCAPE_WPS = buildWaypoints("landscape");
 
 const CHAPTER_IMAGES: Record<string, string> = {
   "vuong-quoc-mau": "/images/chapter1.jpg",
@@ -27,183 +23,202 @@ export default function MapPreviewCard({
   onMouseEnter,
   onMouseLeave,
 }: MapPreviewCardProps) {
-  if (!visible) {
-    return <Box className="map-preview-card" sx={{ display: "none" }} aria-hidden="true" />;
-  }
-
-  const wp = LANDSCAPE_WPS[node.waypoint] ?? { x: 600, y: 380 };
-
-  // Determine vertical placement
-  const isBottomHalf = wp.y > 380;
-  // Determine horizontal alignment
-  const isRightSide = wp.x > 850;
-  const isLeftSide = wp.x < 350;
+  const isDown = node.id === "me-cung-trai-tim" || node.kind === "gate" || node.kind === "treasure";
+  const isRight = node.kind === "treasure";
 
   const imgSrc = CHAPTER_IMAGES[node.id];
   const isLocked = node.state === "locked";
   const isCleared = node.state === "cleared";
+  const isCurrent = node.state === "current";
+
+  const statusColor = isCleared
+    ? tokens.success[600]
+    : isCurrent
+      ? tokens.accent[600]
+      : tokens.neutral[600];
+
+  const clsNames = ["card", isDown ? "down" : "", isRight ? "right" : "", isLocked ? "locked" : ""]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <Box
-      className="map-preview-card"
-      aria-hidden="true"
+      className={clsNames}
+      aria-hidden={!visible}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       sx={{
         position: "absolute",
-        ...(isBottomHalf ? { bottom: "calc(100% + 20px)" } : { top: "calc(100% + 20px)" }),
-        ...(isRightSide
-          ? { right: -20, left: "auto", transform: "none" }
-          : isLeftSide
-            ? { left: -20, right: "auto", transform: "none" }
-            : { left: "50%", transform: "translateX(-50%)" }),
-        width: 290,
-        borderRadius: 3,
+        width: 268,
+        borderRadius: "18px",
         overflow: "hidden",
-        backgroundColor: "background.paper",
-        border: "1px solid",
-        borderColor: isLocked ? "divider" : isCleared ? "success.light" : "primary.light",
-        boxShadow: "0 16px 36px -8px rgba(31, 36, 31, 0.22)",
+        textAlign: "left",
+        bgcolor: "#FFFFFF",
+        boxShadow: "0 20px 44px -14px rgba(33,31,27,.5), 0 0 0 1px rgba(33,31,27,.06)",
         zIndex: 10,
-        pointerEvents: "auto",
-        transition: "opacity 0.2s ease, transform 0.2s ease",
-        animation: "card-fade-in 0.2s ease",
-        "@keyframes card-fade-in": {
-          from: {
-            opacity: 0,
-            transform: isBottomHalf ? "translate(0, 8px)" : "translate(0, -8px)",
-          },
-          to: { opacity: 1, transform: isRightSide || isLeftSide ? "none" : "translateX(-50%)" },
+        pointerEvents: visible ? "auto" : "none",
+        opacity: visible ? 1 : 0,
+        visibility: visible ? "visible" : "hidden",
+        transition: "opacity .16s ease, transform .16s ease, visibility .16s",
+        ...(isDown
+          ? {
+              top: "calc(100% + 66px)",
+              bottom: "auto",
+            }
+          : {
+              bottom: "calc(100% + 20px)",
+              top: "auto",
+            }),
+        ...(isRight
+          ? {
+              right: "-18px",
+              left: "auto",
+              transform: visible ? "translate(0, 0)" : "translate(0, 8px)",
+            }
+          : {
+              left: "50%",
+              transform: visible ? "translate(-50%, 0)" : "translate(-50%, 8px)",
+            }),
+        "@media (prefers-reduced-motion: reduce)": {
+          transition: "none !important",
         },
       }}
     >
-      {/* Header Art / Image */}
+      {/* ─── Chapter 16:9 Image or Gate/Treasure Card-Art ─── */}
       {imgSrc ? (
-        <Box sx={{ position: "relative", width: "100%", height: 120 }}>
-          <Image src={imgSrc} alt="" fill sizes="290px" style={{ objectFit: "cover" }} />
-          <Box
-            sx={{
-              position: "absolute",
-              inset: 0,
-              background: "linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 60%)",
-            }}
-          />
-        </Box>
+        <Box
+          component="img"
+          src={imgSrc}
+          alt=""
+          sx={{
+            display: "block",
+            width: "100%",
+            aspectRatio: "16 / 9",
+            objectFit: "cover",
+            filter: isLocked ? "grayscale(1) contrast(.92)" : "none",
+          }}
+        />
       ) : node.kind === "gate" ? (
         <Box
+          className="card-art"
           sx={{
-            height: 80,
-            backgroundColor: "var(--lh-pine-bg)",
             display: "grid",
             placeItems: "center",
+            height: 110,
+            bgcolor: tokens.primary[600],
+            color: tokens.premium[300],
           }}
         >
           <svg
+            className="ic"
             viewBox="0 0 24 24"
-            width="40"
-            height="40"
+            width={46}
+            height={46}
             fill="none"
-            stroke={BADGE_COLORS.shield}
-            strokeWidth="2"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <path d="M4 21V9a8 8 0 0 1 16 0v12" />
-            <path d="M9 21v-6a3 3 0 0 1 6 0v6" />
+            <path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M9 21v-7a3 3 0 0 1 6 0v7" />
           </svg>
         </Box>
       ) : (
         <Box
+          className="card-art"
           sx={{
-            height: 80,
-            backgroundColor: "var(--lh-amber-bg)",
             display: "grid",
             placeItems: "center",
+            height: 110,
+            bgcolor: tokens.primary[600],
+            color: tokens.premium[300],
           }}
         >
           <svg
+            className="ic"
             viewBox="0 0 24 24"
-            width="40"
-            height="40"
+            width={46}
+            height={46}
             fill="none"
-            stroke={BADGE_COLORS.heart}
-            strokeWidth="2"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <rect x="2" y="7" width="20" height="14" rx="2" />
-            <path d="M2 11h20" />
-            <path d="M12 7v8" />
+            <path d="M3 10h18v10H3z" />
+            <path d="M3 10c0-4 3-6 9-6s9 2 9 6" />
+            <path d="M10 13h4v3h-4z" />
           </svg>
         </Box>
       )}
 
-      {/* Card Content */}
-      <Box sx={{ p: 2 }}>
-        <Typography
-          variant="caption"
+      {/* ─── Card Body (.card-body) ─── */}
+      <Box className="card-body" sx={{ display: "block", p: "12px 16px 14px" }}>
+        <Box
+          component="span"
+          className="k"
           sx={{
-            fontWeight: 700,
-            color: "secondary.main",
-            letterSpacing: "0.04em",
-            textTransform: "uppercase",
-            fontSize: "0.72rem",
             display: "block",
+            fontSize: "12px",
+            fontWeight: 600,
+            color: tokens.neutral[600],
           }}
         >
           {node.kicker}
-        </Typography>
-
-        <Typography
-          variant="h6"
+        </Box>
+        <Box
+          component="span"
+          className="t"
           sx={{
+            display: "block",
             fontFamily: "'Baloo 2', sans-serif",
-            fontWeight: 800,
-            fontSize: "1.15rem",
-            lineHeight: 1.25,
-            color: "text.primary",
-            mt: 0.25,
+            fontWeight: 700,
+            fontSize: "21px",
+            lineHeight: 1.15,
+            color: tokens.neutral[900],
+            mt: "2px",
           }}
         >
           {node.title}
-        </Typography>
-
-        <Typography
-          variant="body2"
+        </Box>
+        <Box
+          component="span"
+          className="l"
           sx={{
-            color: "text.secondary",
-            fontSize: "0.82rem",
-            lineHeight: 1.35,
-            mt: 0.5,
+            display: "block",
+            fontSize: "14px",
+            color: tokens.neutral[700],
+            mt: "2px",
           }}
         >
           {node.label}
-        </Typography>
-
-        {/* Divider & Status / Hint */}
+        </Box>
         <Box
+          component="span"
+          className={`st st-${node.state}`}
           sx={{
-            mt: 1.5,
-            pt: 1.25,
-            borderTop: "1px solid",
-            borderColor: "divider",
+            display: "block",
+            fontSize: "14px",
+            fontWeight: 700,
+            mt: "10px",
+            color: statusColor,
           }}
         >
-          <Typography
-            sx={{
-              fontSize: "0.82rem",
-              fontWeight: 700,
-              color: isLocked ? "text.disabled" : isCleared ? "success.main" : "primary.main",
-            }}
-          >
-            {node.status}
-          </Typography>
-
-          <Typography
-            sx={{
-              fontSize: "0.75rem",
-              color: "text.secondary",
-              mt: 0.25,
-            }}
-          >
-            {node.hint}
-          </Typography>
+          {node.status}
+        </Box>
+        <Box
+          component="span"
+          className="h"
+          sx={{
+            display: "block",
+            fontSize: "13px",
+            color: tokens.neutral[700],
+            mt: "2px",
+          }}
+        >
+          {node.hint}
         </Box>
       </Box>
     </Box>

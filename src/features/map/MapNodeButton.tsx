@@ -3,7 +3,6 @@
 import { Box, ButtonBase } from "@mui/material";
 import { BADGE_PATHS, type BadgeKind } from "@/features/certificate/badges";
 import { tokens } from "@/styles/color";
-import { buildWaypoints } from "./layout";
 import type { MapNode } from "./mapModel";
 
 export interface MapNodeButtonProps {
@@ -19,9 +18,6 @@ export interface MapNodeButtonProps {
   onBlur?: () => void;
 }
 
-const LANDSCAPE_WPS = buildWaypoints("landscape");
-const PORTRAIT_WPS = buildWaypoints("portrait");
-
 export default function MapNodeButton({
   node,
   isPop = false,
@@ -34,14 +30,6 @@ export default function MapNodeButton({
   onFocus,
   onBlur,
 }: MapNodeButtonProps) {
-  const wpL = LANDSCAPE_WPS[node.waypoint] ?? { x: 0, y: 0 };
-  const wpP = PORTRAIT_WPS[node.waypoint] ?? { x: 0, y: 0 };
-
-  const xl = `${(wpL.x / 12).toFixed(3)}%`;
-  const yl = `${(wpL.y / 7.6).toFixed(3)}%`;
-  const xp = `${(wpP.x / 3.6).toFixed(3)}%`;
-  const yp = `${(wpP.y / 9.6).toFixed(3)}%`;
-
   const isLocked = node.state === "locked";
   const isCurrent = node.state === "current";
   const isCleared = node.state === "cleared";
@@ -87,12 +75,9 @@ export default function MapNodeButton({
       onFocus={onFocus}
       onBlur={onBlur}
       sx={{
-        position: "absolute",
-        left: { xs: xp, md: xl },
-        top: { xs: yp, md: yl },
-        width: { xs: isGate ? 50 : 64, md: isGate ? 58 : 74 },
-        height: { xs: isGate ? 50 : 64, md: isGate ? 58 : 74 },
-        transform: "translate(-50%, -50%)",
+        position: "relative",
+        width: "100%",
+        height: "100%",
         p: 0,
         border: 0,
         background: "none",

@@ -69,8 +69,17 @@ export default function AdventureMap() {
 
   const lastPointerTypeRef = useRef<string>("mouse");
   const cardHoverRef = useRef<boolean>(false);
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Escape key closes hover card
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current) {
+        clearTimeout(leaveTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Escape key closes hover card, focus remains on currently focused element
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -122,13 +131,20 @@ export default function AdventureMap() {
   );
 
   const handleNodeMouseEnter = useCallback((node: (typeof nodes)[0]) => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
     if (lastPointerTypeRef.current === "mouse") {
       setActivePreviewNodeId(node.id);
     }
   }, []);
 
   const handleNodeMouseLeave = useCallback(() => {
-    setTimeout(() => {
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+    }
+    leaveTimerRef.current = setTimeout(() => {
       if (!cardHoverRef.current) {
         setActivePreviewNodeId(null);
       }
@@ -137,6 +153,10 @@ export default function AdventureMap() {
 
   const handleCardMouseEnter = useCallback(() => {
     cardHoverRef.current = true;
+    if (leaveTimerRef.current) {
+      clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
   }, []);
 
   const handleCardMouseLeave = useCallback(() => {
@@ -463,40 +483,55 @@ export default function AdventureMap() {
               position: "relative",
             }}
           >
-            {nodes.map((node) => (
-              <Box
-                component="li"
-                key={node.id}
-                sx={{
-                  listStyle: "none",
-                  m: 0,
-                  p: 0,
-                  position: "absolute",
-                  inset: 0,
-                  pointerEvents: "none",
-                }}
-              >
-                <MapNodeButton
-                  node={node}
-                  isPop={popKey === node.id}
-                  isShake={shakeKey === node.id}
-                  onPointerDown={handlePointerDown}
-                  onTouchStart={handleTouchStart}
-                  onClick={() => handleNodeClick(node)}
-                  onMouseEnter={() => handleNodeMouseEnter(node)}
-                  onMouseLeave={handleNodeMouseLeave}
-                  onFocus={() => handleNodeMouseEnter(node)}
-                  onBlur={handleNodeMouseLeave}
-                />
+            {nodes.map((node) => {
+              const wpL = LANDSCAPE_WPS[node.waypoint] ?? { x: 0, y: 0 };
+              const wpP = PORTRAIT_WPS[node.waypoint] ?? { x: 0, y: 0 };
+              const xl = `${(wpL.x / 12).toFixed(3)}%`;
+              const yl = `${(wpL.y / 7.6).toFixed(3)}%`;
+              const xp = `${(wpP.x / 3.6).toFixed(3)}%`;
+              const yp = `${(wpP.y / 9.6).toFixed(3)}%`;
+              const isGate = node.kind === "gate";
 
-                <MapPreviewCard
-                  node={node}
-                  visible={activePreviewNodeId === node.id}
-                  onMouseEnter={handleCardMouseEnter}
-                  onMouseLeave={handleCardMouseLeave}
-                />
-              </Box>
-            ))}
+              return (
+                <Box
+                  component="li"
+                  key={node.id}
+                  sx={{
+                    listStyle: "none",
+                    m: 0,
+                    p: 0,
+                    position: "absolute",
+                    left: { xs: xp, md: xl },
+                    top: { xs: yp, md: yl },
+                    width: { xs: isGate ? 50 : 64, md: isGate ? 58 : 74 },
+                    height: { xs: isGate ? 50 : 64, md: isGate ? 58 : 74 },
+                    transform: "translate(-50%, -50%)",
+                    pointerEvents: "none",
+                    zIndex: activePreviewNodeId === node.id ? 10 : node.state === "current" ? 5 : 3,
+                  }}
+                >
+                  <MapNodeButton
+                    node={node}
+                    isPop={popKey === node.id}
+                    isShake={shakeKey === node.id}
+                    onPointerDown={handlePointerDown}
+                    onTouchStart={handleTouchStart}
+                    onClick={() => handleNodeClick(node)}
+                    onMouseEnter={() => handleNodeMouseEnter(node)}
+                    onMouseLeave={handleNodeMouseLeave}
+                    onFocus={() => handleNodeMouseEnter(node)}
+                    onBlur={handleNodeMouseLeave}
+                  />
+
+                  <MapPreviewCard
+                    node={node}
+                    visible={activePreviewNodeId === node.id}
+                    onMouseEnter={handleCardMouseEnter}
+                    onMouseLeave={handleCardMouseLeave}
+                  />
+                </Box>
+              );
+            })}
           </Box>
         </Box>
       </Box>
