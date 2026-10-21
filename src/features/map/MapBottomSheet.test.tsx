@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { MapNode } from "./mapModel";
@@ -78,13 +78,76 @@ describe("MapBottomSheet", () => {
     expect(screen.getByRole("button", { name: "Đóng" })).toBeInTheDocument();
   });
 
-  it("closes when Escape key is pressed", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
+  it("focuses action button on open when actionLabel is available", async () => {
+    vi.useFakeTimers();
+    render(<MapBottomSheet node={mockCurrentNode} open={true} onClose={vi.fn()} />);
 
+    vi.advanceTimersByTime(20);
+    const actionBtn = screen.getByRole("button", { name: "Vào chương" });
+    expect(document.activeElement).toBe(actionBtn);
+    vi.useRealTimers();
+  });
+
+  it("focuses close button on open when node is locked", async () => {
+    vi.useFakeTimers();
+    render(<MapBottomSheet node={mockLockedNode} open={true} onClose={vi.fn()} />);
+
+    vi.advanceTimersByTime(20);
+    const closeBtn = screen.getByRole("button", { name: "Đóng" });
+    expect(document.activeElement).toBe(closeBtn);
+    vi.useRealTimers();
+  });
+
+  it("restores focus to node button on close via Close button", async () => {
+    const targetButton = document.createElement("button");
+    targetButton.setAttribute("data-node-id", "vuong-quoc-mau");
+    document.body.appendChild(targetButton);
+
+    const onClose = vi.fn();
     render(<MapBottomSheet node={mockCurrentNode} open={true} onClose={onClose} />);
 
-    await user.keyboard("{Escape}");
+    const closeBtn = screen.getByRole("button", { name: "Đóng" });
+    fireEvent.click(closeBtn);
+
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(targetButton);
+
+    document.body.removeChild(targetButton);
+  });
+
+  it("restores focus to node button on close via Escape key", async () => {
+    const targetButton = document.createElement("button");
+    targetButton.setAttribute("data-node-id", "vuong-quoc-mau");
+    document.body.appendChild(targetButton);
+
+    const onClose = vi.fn();
+    render(<MapBottomSheet node={mockCurrentNode} open={true} onClose={onClose} />);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(targetButton);
+
+    document.body.removeChild(targetButton);
+  });
+
+  it("restores focus to node button on close via Backdrop click", async () => {
+    const targetButton = document.createElement("button");
+    targetButton.setAttribute("data-node-id", "vuong-quoc-mau");
+    document.body.appendChild(targetButton);
+
+    const onClose = vi.fn();
+    const { container } = render(
+      <MapBottomSheet node={mockCurrentNode} open={true} onClose={onClose} />,
+    );
+
+    const backdrop = container.querySelector(".sheet-backdrop");
+    expect(backdrop).toBeInTheDocument();
+    fireEvent.click(backdrop!);
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(targetButton);
+
+    document.body.removeChild(targetButton);
   });
 });

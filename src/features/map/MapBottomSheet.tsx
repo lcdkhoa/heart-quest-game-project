@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Box, Button, IconButton, Typography } from "@mui/material";
-import Image from "next/image";
-import { BADGE_COLORS } from "@/features/certificate/badges";
+import { useCallback, useEffect, useRef } from "react";
+import { Box, ButtonBase } from "@mui/material";
+import { tokens } from "@/styles/color";
 import type { MapNode } from "./mapModel";
 
 export interface MapBottomSheetProps {
@@ -20,37 +19,92 @@ const CHAPTER_IMAGES: Record<string, string> = {
 };
 
 export default function MapBottomSheet({ node, open, onClose, onAction }: MapBottomSheetProps) {
-  const sheetRef = useRef<HTMLDivElement>(null);
+  const actionBtnRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
+  // Focus restore helper to return focus to the triggering node button
+  const restoreFocus = useCallback(() => {
+    if (node?.id) {
+      const nodeEl = document.querySelector<HTMLElement>(`[data-node-id="${node.id}"]`);
+      nodeEl?.focus();
+    }
+  }, [node]);
+
+  const handleClose = useCallback(() => {
+    restoreFocus();
+    onClose();
+  }, [onClose, restoreFocus]);
+
+  // Focus into sheet on open: action button if available, else close button
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      if (actionBtnRef.current) {
+        actionBtnRef.current.focus();
+      } else if (closeBtnRef.current) {
+        closeBtnRef.current.focus();
+      }
+    }, 10);
+    return () => clearTimeout(timer);
+  }, [open, node]);
+
+  // Trap focus and handle Escape
   useEffect(() => {
     if (!open) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        handleClose();
+      } else if (e.key === "Tab") {
+        const focusable = [actionBtnRef.current, closeBtnRef.current].filter(
+          Boolean,
+        ) as HTMLElement[];
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+  }, [open, handleClose]);
 
   if (!open || !node) return null;
 
   const imgSrc = CHAPTER_IMAGES[node.id];
   const isLocked = node.state === "locked";
   const isCleared = node.state === "cleared";
+  const isCurrent = node.state === "current";
+
+  const statusColor = isCleared
+    ? tokens.success[600]
+    : isCurrent
+      ? tokens.accent[600]
+      : tokens.neutral[600];
 
   return (
     <>
       {/* ─── Backdrop ─── */}
       <Box
-        onClick={onClose}
+        className="sheet-backdrop"
+        onClick={handleClose}
         sx={{
           position: "fixed",
           inset: 0,
-          backgroundColor: "rgba(33, 31, 27, 0.55)",
+          bgcolor: "rgba(33, 31, 27, 0.55)",
           backdropFilter: "blur(2px)",
           zIndex: 1290,
           animation: "backdrop-fade 0.2s ease",
@@ -61,242 +115,263 @@ export default function MapBottomSheet({ node, open, onClose, onAction }: MapBot
         }}
       />
 
-      {/* ─── Bottom Sheet ─── */}
+      {/* ─── Bottom Sheet (.sheet) ─── */}
       <Box
-        ref={sheetRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="sheet-title"
+        aria-label={node.title}
+        className="sheet"
         sx={{
           position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          maxHeight: "85vh",
-          overflowY: "auto",
-          backgroundColor: "background.paper",
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          boxShadow: "0 -8px 32px rgba(0,0,0,0.25)",
-          zIndex: 1300,
-          p: { xs: 2.5, sm: 3 },
-          pb: "calc(16px + env(safe-area-inset-bottom, 16px))",
-          maxWidth: 600,
+          bottom: "16px",
+          left: "16px",
+          right: "16px",
+          maxWidth: 500,
           mx: "auto",
-          animation: "sheet-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-          "@keyframes sheet-slide-up": {
-            from: { transform: "translateY(100%)" },
-            to: { transform: "translateY(0)" },
+          zIndex: 1300,
+          display: "flex",
+          gap: "12px",
+          p: "10px",
+          bgcolor: "#FFFFFF",
+          borderRadius: "20px",
+          boxShadow: "0 18px 40px -12px rgba(33,31,27,.55), 0 0 0 1px rgba(33,31,27,.06)",
+          animation: "sheet-slide 0.25s cubic-bezier(.2,1.25,.4,1)",
+          "@keyframes sheet-slide": {
+            from: { transform: "translateY(10px) scale(0.96)", opacity: 0 },
+            to: { transform: "none", opacity: 1 },
+          },
+          "@media (prefers-reduced-motion: reduce)": {
+            animation: "none !important",
           },
         }}
       >
-        {/* Drag handle pill */}
-        <Box
-          sx={{
-            width: 40,
-            height: 4,
-            borderRadius: 2,
-            backgroundColor: "divider",
-            mx: "auto",
-            mb: 2,
-          }}
-        />
-
-        {/* Content Layout */}
-        <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
-          {/* Thumbnail / Art */}
-          {imgSrc ? (
-            <Box
-              sx={{
-                position: "relative",
-                width: 90,
-                height: 90,
-                borderRadius: 2.5,
-                overflow: "hidden",
-                flexShrink: 0,
-                border: "1px solid",
-                borderColor: "divider",
-              }}
-            >
-              <Image src={imgSrc} alt="" fill sizes="90px" style={{ objectFit: "cover" }} />
-            </Box>
-          ) : (
-            <Box
-              sx={{
-                width: 72,
-                height: 72,
-                borderRadius: 2.5,
-                backgroundColor: node.kind === "gate" ? "var(--lh-pine-bg)" : "var(--lh-amber-bg)",
-                display: "grid",
-                placeItems: "center",
-                flexShrink: 0,
-              }}
-            >
-              {node.kind === "gate" ? (
-                <svg
-                  viewBox="0 0 24 24"
-                  width="36"
-                  height="36"
-                  fill="none"
-                  stroke={BADGE_COLORS.shield}
-                  strokeWidth="2"
-                >
-                  <path d="M4 21V9a8 8 0 0 1 16 0v12" />
-                  <path d="M9 21v-6a3 3 0 0 1 6 0v6" />
-                </svg>
-              ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  width="36"
-                  height="36"
-                  fill="none"
-                  stroke={BADGE_COLORS.heart}
-                  strokeWidth="2"
-                >
-                  <rect x="2" y="7" width="20" height="14" rx="2" />
-                  <path d="M2 11h20" />
-                  <path d="M12 7v8" />
-                </svg>
-              )}
-            </Box>
-          )}
-
-          {/* Details */}
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Box
-              sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}
-            >
-              <Typography
-                variant="caption"
-                sx={{
-                  fontWeight: 700,
-                  color: "secondary.main",
-                  letterSpacing: "0.04em",
-                  textTransform: "uppercase",
-                  fontSize: "0.75rem",
-                }}
-              >
-                {node.kicker}
-              </Typography>
-
-              <IconButton
-                onClick={onClose}
-                aria-label="Đóng bảng"
-                size="small"
-                sx={{
-                  color: "text.secondary",
-                  p: 0.5,
-                  mt: -1,
-                  mr: -1,
-                }}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </IconButton>
-            </Box>
-
-            <Typography
-              id="sheet-title"
-              variant="h6"
-              sx={{
-                fontFamily: "'Baloo 2', sans-serif",
-                fontWeight: 800,
-                fontSize: "1.25rem",
-                lineHeight: 1.2,
-                color: "text.primary",
-                mt: 0.25,
-              }}
-            >
-              {node.title}
-            </Typography>
-
-            <Typography
-              variant="body2"
-              sx={{
-                color: "text.secondary",
-                fontSize: "0.85rem",
-                lineHeight: 1.35,
-                mt: 0.5,
-              }}
-            >
-              {node.label}
-            </Typography>
-          </Box>
-        </Box>
-
-        {/* Status / Hint Box */}
-        <Box
-          sx={{
-            mt: 2,
-            p: 1.5,
-            borderRadius: 2,
-            backgroundColor: "background.default",
-            border: "1px solid",
-            borderColor: "divider",
-          }}
-        >
-          <Typography
+        {/* Left Thumbnail (92x92, r=14) */}
+        {imgSrc ? (
+          <Box
+            component="img"
+            className={`sheet-img ${isLocked ? "locked" : ""}`}
+            src={imgSrc}
+            alt=""
             sx={{
-              fontSize: "0.88rem",
+              width: 92,
+              height: 92,
+              flex: "none",
+              borderRadius: "14px",
+              objectFit: "cover",
+              display: "block",
+              filter: isLocked ? "grayscale(1) contrast(.92)" : "none",
+            }}
+          />
+        ) : node.kind === "gate" ? (
+          <Box
+            className="sheet-art"
+            aria-hidden="true"
+            sx={{
+              width: 92,
+              height: 92,
+              flex: "none",
+              borderRadius: "14px",
+              display: "grid",
+              placeItems: "center",
+              bgcolor: tokens.primary[600],
+              color: tokens.premium[300],
+            }}
+          >
+            <svg
+              className="ic"
+              viewBox="0 0 24 24"
+              width={40}
+              height={40}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M9 21v-7a3 3 0 0 1 6 0v7" />
+            </svg>
+          </Box>
+        ) : (
+          <Box
+            className="sheet-art"
+            aria-hidden="true"
+            sx={{
+              width: 92,
+              height: 92,
+              flex: "none",
+              borderRadius: "14px",
+              display: "grid",
+              placeItems: "center",
+              bgcolor: tokens.primary[600],
+              color: tokens.premium[300],
+            }}
+          >
+            <svg
+              className="ic"
+              viewBox="0 0 24 24"
+              width={40}
+              height={40}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 10h18v10H3z" />
+              <path d="M3 10c0-4 3-6 9-6s9 2 9 6" />
+              <path d="M10 13h4v3h-4z" />
+            </svg>
+          </Box>
+        )}
+
+        {/* Body */}
+        <Box className="sheet-body" sx={{ flex: 1, minWidth: 0, pr: "30px" }}>
+          <Box
+            component="span"
+            className="k"
+            sx={{
+              display: "block",
+              fontSize: "12px",
+              fontWeight: 600,
+              color: tokens.neutral[600],
+            }}
+          >
+            {node.kicker}
+          </Box>
+          <Box
+            component="span"
+            className="t"
+            sx={{
+              display: "block",
+              fontFamily: "'Baloo 2', sans-serif",
               fontWeight: 700,
-              color: isLocked ? "text.disabled" : isCleared ? "success.main" : "primary.main",
+              fontSize: "19px",
+              lineHeight: 1.15,
+              color: tokens.neutral[900],
+              mt: "2px",
+            }}
+          >
+            {node.title}
+          </Box>
+          <Box
+            component="span"
+            className="l"
+            sx={{
+              display: "block",
+              fontSize: "13px",
+              color: tokens.neutral[700],
+              mt: "2px",
+            }}
+          >
+            {node.label}
+          </Box>
+          <Box
+            component="span"
+            className={`st st-${node.state}`}
+            sx={{
+              display: "block",
+              fontSize: "13px",
+              fontWeight: 700,
+              mt: "6px",
+              color: statusColor,
             }}
           >
             {node.status}
-          </Typography>
-          <Typography
+          </Box>
+          <Box
+            component="span"
+            className="h"
             sx={{
-              fontSize: "0.8rem",
-              color: "text.secondary",
-              mt: 0.25,
+              display: "block",
+              fontSize: "12.5px",
+              color: tokens.neutral[700],
+              mt: "2px",
             }}
           >
             {node.hint}
-          </Typography>
-        </Box>
-
-        {/* Action Controls */}
-        <Box sx={{ mt: 2.5, display: "flex", gap: 1.5 }}>
-          <Button
-            variant="outlined"
-            onClick={onClose}
-            sx={{
-              flex: node.actionLabel ? "0 0 90px" : "1 1 auto",
-              minHeight: 44,
-              borderRadius: 2,
-              fontWeight: 700,
-            }}
-          >
-            Đóng
-          </Button>
+          </Box>
 
           {node.actionLabel && (
-            <Button
-              variant="contained"
+            <ButtonBase
+              component="button"
+              type="button"
+              className="btn go"
+              ref={actionBtnRef}
               onClick={onAction}
-              autoFocus
               sx={{
-                flex: 1,
-                minHeight: 44,
-                borderRadius: 2,
+                mt: "10px",
+                width: "100%",
+                minHeight: 46,
+                px: "18px",
+                borderRadius: "14px",
+                border: `2px solid ${tokens.primary[600]}`,
+                bgcolor: tokens.primary[600],
+                color: "#FFFFFF",
+                fontFamily: "'Be Vietnam Pro', sans-serif",
                 fontWeight: 700,
-                fontSize: "1rem",
-                fontFamily: "'Baloo 2', sans-serif",
+                fontSize: "15px",
+                cursor: "pointer",
+                boxShadow: `0 4px 0 ${tokens.primary[800]}`,
+                "&:active": {
+                  transform: "translateY(2px)",
+                  boxShadow: `0 2px 0 ${tokens.primary[800]}`,
+                },
+                "&:focus-visible": {
+                  outline: `3px solid ${tokens.primary[600]}`,
+                  outlineOffset: "3px",
+                },
               }}
             >
               {node.actionLabel}
-            </Button>
+            </ButtonBase>
           )}
         </Box>
+
+        {/* Close Button (44x44, top-right) */}
+        <ButtonBase
+          component="button"
+          type="button"
+          className="close"
+          ref={closeBtnRef}
+          aria-label="Đóng"
+          onClick={handleClose}
+          sx={{
+            position: "absolute",
+            top: "4px",
+            right: "4px",
+            width: 44,
+            height: 44,
+            border: 0,
+            bgcolor: "transparent",
+            borderRadius: "12px",
+            color: tokens.neutral[700],
+            display: "grid",
+            placeItems: "center",
+            cursor: "pointer",
+            "&:hover": {
+              bgcolor: tokens.neutral[100],
+            },
+            "&:focus-visible": {
+              outline: `3px solid ${tokens.primary[600]}`,
+              outlineOffset: "2px",
+            },
+          }}
+        >
+          <svg
+            className="ic"
+            viewBox="0 0 24 24"
+            width={20}
+            height={20}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </ButtonBase>
       </Box>
     </>
   );
