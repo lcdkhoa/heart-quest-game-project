@@ -34,4 +34,36 @@ describe("LevelShell", () => {
     );
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
+
+  it("remounts ModernAlert with a fresh DOM node when feedback reference changes with the same text", () => {
+    const { rerender } = renderWithProviders(
+      <LevelShell
+        title="t"
+        step={1}
+        total={1}
+        errors={0}
+        hints={0}
+        feedback={{ tone: "error", text: "Chưa đúng" }}
+        actions={null}
+      >
+        x
+      </LevelShell>,
+    );
+    const alert1 = screen.getByRole("alert");
+    rerender(
+      <LevelShell
+        title="t"
+        step={1}
+        total={1}
+        errors={0}
+        hints={0}
+        feedback={{ tone: "error", text: "Chưa đúng" }}
+        actions={null}
+      >
+        x
+      </LevelShell>,
+    );
+    const alert2 = screen.getByRole("alert");
+    expect(alert1).not.toBe(alert2);
+  });
 });

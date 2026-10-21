@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import ModernAlert from "@/components/ModernAlert";
 import ModernPanel from "@/components/ModernPanel";
 import { PageHeading } from "@/features/shell/RouteGuard";
@@ -33,6 +33,16 @@ export default function LevelShell({
   actions,
   children,
 }: LevelShellProps) {
+  const [prevFeedback, setPrevFeedback] = useState<LevelFeedback | null>(feedback);
+  const [key, setKey] = useState<number>(0);
+
+  if (prevFeedback !== feedback) {
+    setPrevFeedback(feedback);
+    if (feedback !== null) {
+      setKey((k) => k + 1);
+    }
+  }
+
   return (
     <ModernPanel>
       <Box
@@ -61,7 +71,11 @@ export default function LevelShell({
       {children}
 
       <Box role="status" aria-live="polite" sx={{ mt: 2, minHeight: feedback ? undefined : 0 }}>
-        {feedback && <ModernAlert severity={feedback.tone}>{feedback.text}</ModernAlert>}
+        {feedback && (
+          <ModernAlert key={key} severity={feedback.tone}>
+            {feedback.text}
+          </ModernAlert>
+        )}
       </Box>
 
       {actions && <Box sx={{ mt: 2, display: "flex", gap: 1.5, flexWrap: "wrap" }}>{actions}</Box>}

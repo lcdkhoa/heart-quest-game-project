@@ -636,6 +636,9 @@
     { "id":"D-42", "date":"2026-10-21", "decision":"**Chương 2, nhiệm vụ 2: Chuẩn hoá câu chữ hiện tượng thực bào (K2).** Sửa câu chữ mô tả hiện tượng thực bào làm rõ chỉ “một số bạch cầu” có khả năng thực bào (spec §5), không phải tất cả. Cập nhật `DISPATCH_EAT`, câu hỏi `DISPATCH_Q`, đáp án `DISPATCH_OPTIONS[0]`, phản hồi thắng `DISPATCH_WIN`, `DISPATCH_WRONG` và bài học `LESSONS[1]`. Thông tin mở rộng “Bạch cầu trung tính và đại thực bào là những tế bào có khả năng thực bào.” nằm trong thông báo khi thắng, không bắt học sinh học thuộc và không tính điểm.",
       "notes":"Xử lý triệt để ghi chú S2 trong spec gốc theo góp ý của giáo viên. Đã cập nhật test unit và test DOM trong `DispatchLevel.test.tsx` (kiểm tra hiện `DISPATCH_EAT`, thông tin mở rộng khi thắng và bảo toàn điểm 100).",
       "tags":["Game"] },
+    { "id":"D-43", "date":"2026-10-21", "decision":"**Engine: Cho phép trình đọc màn hình đọc lại phản hồi lặp trong `LevelShell` (K3).** Mỗi lần prop `feedback` đổi tham chiếu (kể cả cùng nội dung text và tone), `LevelShell` tự động tăng `key` để mount lại node `ModernAlert` bên trong vùng `role=\"status\" aria-live=\"polite\"` (spec §8). Giữ nguyên API của `LevelShell` và các level.",
+      "notes":"Giúp học sinh dùng trình đọc màn hình (hoặc trợ năng âm thanh) nghe lại thông báo khi mắc cùng một lỗi liên tiếp hoặc khi ăn vi khuẩn lặp lại (`DISPATCH_EAT`). Tuân thủ React Compiler qua mẫu lưu trữ thông tin render trước bằng state. Toàn bộ 22 test suite trong `src/games` đều xanh.",
+      "tags":["Game"] },
   ];
 
   // <</DECISIONS>>
