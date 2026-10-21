@@ -48,7 +48,7 @@ export const START_FEEDBACK = "⚡ Bắt đầu nào!";
 
 export const LESSONS: readonly string[] = [
   "Da là hàng rào bảo vệ ban đầu.",
-  "Bạch cầu thực bào bắt giữ và tiêu hóa tác nhân lạ.",
+  "Một số bạch cầu có khả năng thực bào: bao lấy và tiêu hóa tác nhân gây bệnh.",
   "Kháng thể nhận diện kháng nguyên đặc hiệu.",
   "Tế bào nhớ hỗ trợ đáp ứng khi gặp lại kháng nguyên.",
   "Vaccine giúp tạo hoặc củng cố miễn dịch phòng bệnh.",
@@ -132,21 +132,21 @@ export const GRID_START = 22;
 export const GRID_TARGETS: readonly number[] = [6, 13, 18];
 export const DISPATCH_LEGEND =
   "🧬 Chạm ô cạnh bạch cầu (⬆ ⬇ ⬅ ➡). Vị trí tế bào được cập nhật chính xác trên lưới.";
-export const DISPATCH_EAT = "🛡️ Bạch cầu vươn chân giả, bao lấy và tiêu hóa vi khuẩn!";
+export const DISPATCH_EAT = "🛡️ Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!";
 export const DISPATCH_JUMP =
   "Bạch cầu chỉ di chuyển tới ô liền kề. Hãy hoạch định lộ trình thay vì nhảy ô!";
 export const DISPATCH_Q_TITLE = "🧠 Báo cáo chiến thuật";
-export const DISPATCH_Q = "Phát biểu nào mô tả đúng cơ chế thực bào?";
+export const DISPATCH_Q = "Phát biểu nào mô tả đúng hiện tượng thực bào?";
 export const DISPATCH_OPTIONS: readonly string[] = [
-  "Bạch cầu nhận diện tác nhân, dùng chân giả bao lấy và tiêu hóa trong tế bào.",
+  "Một số bạch cầu có khả năng nhận diện, dùng chân giả bao lấy và tiêu hóa tác nhân gây bệnh.",
   "Bạch cầu tiết huyết sắc tố làm vi khuẩn biến mất ngay.",
   "Bạch cầu biến vi khuẩn thành hồng cầu để tái sử dụng.",
 ];
 export const DISPATCH_ANSWER = 0;
 export const DISPATCH_WIN =
-  "Thực bào là quá trình bạch cầu bắt giữ, bao lấy và tiêu hóa tác nhân lạ.";
+  "Thực bào là hiện tượng một số bạch cầu nhận diện, bao lấy và tiêu hóa tác nhân gây bệnh. Bạch cầu trung tính và đại thực bào là những tế bào có khả năng thực bào.";
 export const DISPATCH_WRONG =
-  "Sai cơ chế. Huyết sắc tố thuộc hồng cầu, không phải phương tiện thực bào.";
+  "Chưa đúng. Huyết sắc tố thuộc hồng cầu, không phải phương tiện thực bào.";
 
 // ---- Level 5, tình huống 1 only (g2:70) ----
 

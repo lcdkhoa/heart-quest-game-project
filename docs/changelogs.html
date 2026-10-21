@@ -633,6 +633,9 @@
     { "id":"D-41", "date":"2026-10-21", "decision":"**Chương 3: Làm rõ câu hỏi động mạch phổi trong nhiệm vụ Sửa bản đồ tuần hoàn (K1).** Thay câu hỏi cũ “Động mạch phổi phải xuất phát từ đâu?” (dễ gây nhầm với nhánh phải của động mạch phổi) bằng “Động mạch phổi xuất phát từ ngăn tim nào?”. Cập nhật phần giải thích `reason` thành “Động mạch phổi nhận máu từ tâm thất phải và đưa máu đến phổi để thực hiện trao đổi khí.” theo đúng góp ý của giáo viên (spec §7). Giữ nguyên 3 phương án lựa chọn và đáp án đúng là Tâm thất phải.",
       "notes":"Spec sửa nội dung theo góp ý giáo viên đã được duyệt (U1–U4); K1 xử lý triệt để ghi chú S3 trong spec gốc. Test unit so khớp chính xác từng ký tự trong `src/games/me-cung-trai-tim/content.test.ts`.",
       "tags":["Game"] },
+    { "id":"D-42", "date":"2026-10-21", "decision":"**Chương 2, nhiệm vụ 2: Chuẩn hoá câu chữ hiện tượng thực bào (K2).** Sửa câu chữ mô tả hiện tượng thực bào làm rõ chỉ “một số bạch cầu” có khả năng thực bào (spec §5), không phải tất cả. Cập nhật `DISPATCH_EAT`, câu hỏi `DISPATCH_Q`, đáp án `DISPATCH_OPTIONS[0]`, phản hồi thắng `DISPATCH_WIN`, `DISPATCH_WRONG` và bài học `LESSONS[1]`. Thông tin mở rộng “Bạch cầu trung tính và đại thực bào là những tế bào có khả năng thực bào.” nằm trong thông báo khi thắng, không bắt học sinh học thuộc và không tính điểm.",
+      "notes":"Xử lý triệt để ghi chú S2 trong spec gốc theo góp ý của giáo viên. Đã cập nhật test unit và test DOM trong `DispatchLevel.test.tsx` (kiểm tra hiện `DISPATCH_EAT`, thông tin mở rộng khi thắng và bảo toàn điểm 100).",
+      "tags":["Game"] },
   ];
 
   // <</DECISIONS>>

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AudioProvider } from "@/audio/AudioProvider";
 import { renderWithProviders, screen, userEvent } from "../../../test/render";
-import { DISPATCH_OPTIONS, DISPATCH_Q } from "./content";
+import { DISPATCH_EAT, DISPATCH_OPTIONS, DISPATCH_Q } from "./content";
 import DispatchLevel from "./DispatchLevel";
 
 function setup() {
@@ -79,12 +79,29 @@ describe("DispatchLevel", () => {
     expect(screen.getByText(/Lỗi: 0 · Gợi ý: 0/)).toBeInTheDocument();
   });
 
+  it("eating a bacterium announces DISPATCH_EAT", async () => {
+    setup();
+    await tap(17, 18);
+    expect(screen.getByText(DISPATCH_EAT)).toBeInTheDocument();
+  });
+
+  it("winning feedback includes neutrophil and macrophage note with full score", async () => {
+    const onComplete = setup();
+    await tap(17, 18, 12, 13, 11, 6);
+    await answer(0);
+    expect(
+      screen.getByText(/Bạch cầu trung tính và đại thực bào là những tế bào có khả năng thực bào/),
+    ).toBeInTheDocument();
+    await next();
+    expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
+  });
+
   it("a wrong MCQ answer and a hint each count an error", async () => {
     const onComplete = setup();
     await userEvent.click(screen.getByRole("button", { name: /Gợi ý/ }));
     await tap(17, 18, 12, 13, 11, 6);
     await answer(1);
-    expect(screen.getByText(/Sai cơ chế/)).toBeInTheDocument();
+    expect(screen.getByText(/Chưa đúng/)).toBeInTheDocument();
     await answer(0);
     await next();
     expect(onComplete).toHaveBeenCalledWith({ raw: 70, max: 100, errors: 2, hints: 1 });
