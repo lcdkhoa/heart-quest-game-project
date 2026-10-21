@@ -63,9 +63,9 @@ Xem D-01..D-09 trong `docs/changelogs.html` và bảng trong `AGENTS.md` §2.
 Điểm chương = `clamp(round(raw/max×100), 0, 100)`, tổng /300, danh hiệu ≥270 "Huyền thoại Sự sống", ≥210 "Chuyên gia Sự sống", còn lại "Nhà thám hiểm Sự sống".
 
 ### Nội dung Sinh học cần giáo viên xem lại (không tự sửa)
-- **S1** g2:40,59 — ghép kháng nguyên–kháng thể theo ký hiệu *giống hệt* nhau; thực tế là *bổ sung* (chìa khóa–ổ khóa).
-- **S2** g2:37 — "Bạch cầu… dùng chân giả bao lấy và tiêu hóa" (chung chung), trong khi g1 ghi "Một số bạch cầu…".
-- **S3** g3:773 — "Động mạch phổi phải xuất phát từ đâu?" dễ đọc thành "động mạch phổi phải" (nhánh giải phẫu).
+- **S1** g2:40,59 — ghép kháng nguyên–kháng thể theo ký hiệu *giống hệt* nhau; thực tế là *bổ sung* (chìa khóa–ổ khóa). (đã xử lý 2026-10-21, xem `docs/specs/2026-10-21-teacher-content-fixes-design.md`)
+- **S2** g2:37 — "Bạch cầu… dùng chân giả bao lấy và tiêu hóa" (chung chung), trong khi g1 ghi "Một số bạch cầu…". (đã xử lý 2026-10-21, xem `docs/specs/2026-10-21-teacher-content-fixes-design.md`)
+- **S3** g3:773 — "Động mạch phổi phải xuất phát từ đâu?" dễ đọc thành "động mạch phổi phải" (nhánh giải phẫu). (đã xử lý 2026-10-21, xem `docs/specs/2026-10-21-teacher-content-fixes-design.md`)
 - **S4** g2:35 — gợi ý "ưu tiên mẫu gần vết thương" trong khi vị trí mẫu là ngẫu nhiên.
 
 ## 5. Kiến trúc (SA)

@@ -1,12 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seedProgress, completedProgress, playerOnly } from "./helpers/progress";
 
-async function noHorizontalScroll(page: Page, path: string) {
+async function noHorizontalScroll(page: Page, path: string, maxWidth = 360) {
   await page.goto(path);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(scrollWidth).toBeLessThanOrEqual(360);
+  expect(scrollWidth).toBeLessThanOrEqual(maxWidth);
 }
+
+const keyRoutes = [
+  "/ban-do",
+  "/vuong-quoc-mau/nhiem-vu-1",
+  "/vuong-quoc-mau/nhiem-vu-2",
+  "/vuong-quoc-mau/nhiem-vu-3",
+  "/phao-dai-mien-dich/nhiem-vu-2",
+  "/phao-dai-mien-dich/nhiem-vu-3",
+  "/me-cung-trai-tim/nhiem-vu-3",
+  "/giay-chung-nhan",
+];
 
 test.describe("route guard", () => {
   test("empty storage: a locked level redirects to the welcome page", async ({ page }) => {
@@ -40,11 +51,22 @@ test.describe("route guard", () => {
 test.describe("360 x 640 touch viewport", () => {
   test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
 
-  test("no horizontal scroll on the map, a level and the certificate", async ({ page }) => {
+  test("no horizontal scroll on key routes", async ({ page }) => {
     await seedProgress(page, completedProgress());
-    await noHorizontalScroll(page, "/ban-do");
-    await noHorizontalScroll(page, "/vuong-quoc-mau/nhiem-vu-1");
-    await noHorizontalScroll(page, "/giay-chung-nhan");
+    for (const route of keyRoutes) {
+      await noHorizontalScroll(page, route, 360);
+    }
+  });
+});
+
+test.describe("390 x 844 touch viewport", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("no horizontal scroll on key routes", async ({ page }) => {
+    await seedProgress(page, completedProgress());
+    for (const route of keyRoutes) {
+      await noHorizontalScroll(page, route, 390);
+    }
   });
 });
 
