@@ -81,7 +81,14 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         }}
       >
         <defs>
-          <filter id="isle-locked-filter">
+          <filter
+            id="isle-locked-filter"
+            filterUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="1200"
+            height="760"
+          >
             <feColorMatrix type="saturate" values="0.18" />
             <feComponentTransfer>
               <feFuncR type="linear" slope="1.04" />
@@ -219,7 +226,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-1"
           filter={filterAttr(islandsUnlocked.chapter1, "isle-locked-filter")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -283,7 +289,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-2"
           filter={filterAttr(islandsUnlocked.chapter2, "isle-locked-filter")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -381,7 +386,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-3"
           filter={filterAttr(islandsUnlocked.chapter3, "isle-locked-filter")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -475,11 +479,7 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         </g>
 
         {/* Cửa ải cuối islet */}
-        <g
-          className="isle isle-g"
-          filter={filterAttr(islandsUnlocked.gate, "isle-locked-filter")}
-          style={{ transition: "filter 0.9s ease" }}
-        >
+        <g className="isle isle-g" filter={filterAttr(islandsUnlocked.gate, "isle-locked-filter")}>
           <path
             className="shoal"
             fill={tokens.premium[50]}
@@ -504,7 +504,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-t"
           filter={filterAttr(islandsUnlocked.treasure, "isle-locked-filter")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -847,7 +846,14 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         }}
       >
         <defs>
-          <filter id="isle-locked-filter-p">
+          <filter
+            id="isle-locked-filter-p"
+            filterUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="360"
+            height="960"
+          >
             <feColorMatrix type="saturate" values="0.18" />
             <feComponentTransfer>
               <feFuncR type="linear" slope="1.04" />
@@ -947,7 +953,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-1"
           filter={filterAttr(islandsUnlocked.chapter1, "isle-locked-filter-p")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -1004,7 +1009,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-2"
           filter={filterAttr(islandsUnlocked.chapter2, "isle-locked-filter-p")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -1074,7 +1078,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-3"
           filter={filterAttr(islandsUnlocked.chapter3, "isle-locked-filter-p")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -1164,7 +1167,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-g"
           filter={filterAttr(islandsUnlocked.gate, "isle-locked-filter-p")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"
@@ -1188,7 +1190,6 @@ export default function WorldArt({ vesselFill, islandsUnlocked }: WorldArtProps)
         <g
           className="isle isle-t"
           filter={filterAttr(islandsUnlocked.treasure, "isle-locked-filter-p")}
-          style={{ transition: "filter 0.9s ease" }}
         >
           <path
             className="shoal"

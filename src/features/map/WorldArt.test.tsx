@@ -119,4 +119,21 @@ describe("WorldArt", () => {
     const funcR = transfer?.querySelector("feFuncR");
     expect(funcR).toHaveAttribute("slope", "1.04");
   });
+
+  it("filters for locked islands cover the whole viewBox using userSpaceOnUse", () => {
+    const { container } = render(<WorldArt vesselFill={0} islandsUnlocked={defaultUnlocked} />);
+    const filterL = container.querySelector("filter#isle-locked-filter");
+    expect(filterL).toHaveAttribute("filterUnits", "userSpaceOnUse");
+    expect(filterL).toHaveAttribute("x", "0");
+    expect(filterL).toHaveAttribute("y", "0");
+    expect(filterL).toHaveAttribute("width", "1200");
+    expect(filterL).toHaveAttribute("height", "760");
+
+    const filterP = container.querySelector("filter#isle-locked-filter-p");
+    expect(filterP).toHaveAttribute("filterUnits", "userSpaceOnUse");
+    expect(filterP).toHaveAttribute("x", "0");
+    expect(filterP).toHaveAttribute("y", "0");
+    expect(filterP).toHaveAttribute("width", "360");
+    expect(filterP).toHaveAttribute("height", "960");
+  });
 });
