@@ -341,7 +341,7 @@ export default function AdventureMap() {
           Biển huyết tương
         </Box>
 
-        {/* Level Beads */}
+        {/* Level Beads (PT .bead) */}
         {beads.map((b) => {
           const isLit = progress.chapters[b.chapter]?.levels[b.level] !== undefined;
           const bLand = LANDSCAPE_WPS[b.index];
@@ -350,6 +350,7 @@ export default function AdventureMap() {
           return (
             <Box
               key={b.index}
+              className={`bead${isLit ? " lit" : ""}`}
               aria-hidden="true"
               sx={{
                 position: "absolute",
@@ -362,16 +363,25 @@ export default function AdventureMap() {
                   md: `${(bLand.y / 7.6).toFixed(3)}%`,
                 },
                 transform: "translate(-50%, -50%)",
-                width: { xs: 8, md: 12 },
-                height: { xs: 8, md: 12 },
+                width: { xs: 18, md: 20 },
+                height: { xs: 18, md: 20 },
                 borderRadius: "50%",
-                backgroundColor: isLit ? "warning.main" : "#FAF7F2",
-                border: "2px solid",
-                borderColor: isLit ? "warning.dark" : "#604214",
-                boxShadow: isLit ? "0 0 6px rgba(201, 147, 57, 0.65)" : "none",
+                backgroundColor: tokens.neutral[0], // #FFFFFF
+                border: "3px solid",
+                borderColor: isLit ? tokens.accent[600] : tokens.neutral[300], // #B93E22 or #D3CCBD
+                boxShadow: `0 3px 0 ${mapPalette.shadow.bead}`,
                 pointerEvents: "none",
                 zIndex: 2,
-                transition: "all 0.3s ease",
+                transition: "border-color 0.3s ease",
+                "&::after": isLit
+                  ? {
+                      content: '""',
+                      position: "absolute",
+                      inset: "3px",
+                      borderRadius: "50%",
+                      backgroundColor: tokens.accent[600], // #B93E22
+                    }
+                  : undefined,
               }}
             />
           );
