@@ -1,17 +1,35 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { normalizeName } from "@/domain/player";
 import type { StageKey } from "@/domain/stageClock";
-import { useProgressDispatch } from "@/storage/ProgressProvider";
+import { useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
 import { useStageClock } from "./StageClockProvider";
 
 export function useStageTimer(stage: StageKey, running: boolean) {
   const dispatch = useProgressDispatch();
+  const progressState = useProgress();
   const clockContext = useStageClock();
   const sliceFromRef = useRef<number>(0);
   const runningRef = useRef(running);
   const stageRef = useRef(stage);
   const clockContextRef = useRef(clockContext);
+  const prevNormalizedNameRef = useRef<string | null>(null);
+
+  const playerName =
+    progressState.status === "ready" ? (progressState.progress?.player?.name ?? "") : "";
+  const normalizedName = normalizeName(playerName);
+
+  if (progressState.status === "ready") {
+    if (
+      prevNormalizedNameRef.current !== null &&
+      prevNormalizedNameRef.current !== normalizedName
+    ) {
+      // AC-A13: When normalized player name changes, reset sliceFromRef to now and do NOT flush previous slice.
+      sliceFromRef.current = Date.now();
+    }
+    prevNormalizedNameRef.current = normalizedName;
+  }
 
   useEffect(() => {
     runningRef.current = running;

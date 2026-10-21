@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderWithProviders } from "../../../test/render";
 import { emptyProgress, type Progress } from "@/domain/progress";
+import { totalElapsedMs } from "@/domain/stageClock";
 import { MemoryProgressRepository } from "@/storage/MemoryProgressRepository";
 import { ProgressProvider, useProgressDispatch } from "@/storage/ProgressProvider";
 import { StageClockProvider, useStageClock } from "./StageClockProvider";
@@ -165,5 +166,56 @@ describe("useStageTimer & StageClockProvider", () => {
 
     // The sliceFrom should have been updated to the new now
     expect(latestSlice).toBe(baseTime + 10000);
+  });
+
+  it("AC-A13: running stage timer does not credit player A's elapsed time to player B on rename", async () => {
+    const baseTime = 1700000000000;
+    vi.setSystemTime(baseTime);
+
+    const repo = new MemoryProgressRepository();
+    await repo.save(withPlayer("Lan"));
+
+    function NameChanger() {
+      const dispatch = useProgressDispatch();
+      return (
+        <button
+          onClick={() => {
+            void dispatch({ type: "setPlayer", player: { name: "Hùng", className: "8A1" } });
+          }}
+        >
+          Change Name
+        </button>
+      );
+    }
+
+    const { getByRole, unmount } = renderWithProviders(
+      <ProgressProvider repo={repo}>
+        <StageClockProvider>
+          <TestTimerHarness running={true} />
+          <NameChanger />
+        </StageClockProvider>
+      </ProgressProvider>,
+    );
+
+    // Running at mission 1 for player Lan: advance 3 seconds
+    await act(async () => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    // Rename to player Hùng
+    await act(async () => {
+      getByRole("button", { name: "Change Name" }).click();
+    });
+
+    // Unmount harness (triggers unmount/flush)
+    await act(async () => {
+      unmount();
+    });
+
+    const saved = await repo.load();
+    expect(saved?.player?.name).toBe("Hùng");
+    const pending = saved?.chapters["vuong-quoc-mau"].pendingMs?.[1] ?? 0;
+    expect(pending).toBe(0);
+    expect(totalElapsedMs(saved ?? emptyProgress())).toBe(0);
   });
 });
