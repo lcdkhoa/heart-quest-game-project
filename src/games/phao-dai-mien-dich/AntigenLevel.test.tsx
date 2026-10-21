@@ -41,6 +41,14 @@ function mismatchingButton(roundIdx: number) {
   });
 }
 
+const visibleText = (container: HTMLElement) => container.textContent ?? "";
+function assertNoShapeNameLeakage(container: HTMLElement) {
+  const text = visibleText(container);
+  for (const name of Object.values(SHAPE_NAME)) {
+    expect(text).not.toContain(name);
+  }
+}
+
 beforeEach(() => {
   mockPlay.mockClear();
   mockReducedMotion = false;
@@ -75,21 +83,71 @@ describe("AntigenLevel", () => {
     expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
   });
 
-  it("chữ hiển thị không có tên hình nào (SHAPE_NAME), aria-label có", () => {
-    setup();
-    // Spoken names in SHAPE_NAME must not appear as visible text
-    for (const shape of Object.values(SHAPE_NAME)) {
-      expect(screen.queryByText(new RegExp(`^${shape}$`, "i"))).not.toBeInTheDocument();
-    }
-    // But must be present in accessible names (aria-label)
+  it("không lộ tên hình (SHAPE_NAME) ở mọi trạng thái: idle, rung sai, đã khớp, vòng 2, hết giờ, câu hỏi cuối, hoàn thành", async () => {
+    vi.useFakeTimers();
+    const { container } = setup();
+
+    // 1. Idle vòng 1
+    assertNoShapeNameLeakage(container);
+
+    // 2. Đang rung sai
+    click(mismatchingButton(0));
+    assertNoShapeNameLeakage(container);
+
+    // 3. Đã khớp vòng 1
+    click(matchingButton(0));
+    assertNoShapeNameLeakage(container);
+
+    // 4. Vòng 2
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(700);
+    });
+    assertNoShapeNameLeakage(container);
+
+    // 5. Hết giờ
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15200);
+    });
+    assertNoShapeNameLeakage(container);
+
+    // Thử lại vòng tốc độ
+    click(screen.getByRole("button", { name: "Thử lại vòng tốc độ" }));
+    assertNoShapeNameLeakage(container);
+
+    // 6. Khớp vòng 2 -> Câu hỏi cuối
+    click(matchingButton(1));
+    assertNoShapeNameLeakage(container);
+
+    // 7. Hoàn thành
+    click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
+    assertNoShapeNameLeakage(container);
+  });
+
+  it("khớp: [data-paratope] của stage bằng kháng thể đã bấm", async () => {
+    vi.useFakeTimers();
+    const { container } = setup();
+
+    // Round 1
     const r0 = ANTIGEN_ROUNDS[0];
-    const matchIdx = r0.paratopes.findIndex((p) => fits(r0.epitope, p));
-    const p = r0.paratopes[matchIdx];
-    expect(
-      screen.getByRole("button", {
-        name: new RegExp(`^Kháng thể ${matchIdx + 1}, vùng gắn lõm hình ${SHAPE_NAME[p]}$`),
-      }),
-    ).toBeInTheDocument();
+    const matchIdx0 = r0.paratopes.findIndex((p) => fits(r0.epitope, p));
+    const expectedParatope0 = r0.paratopes[matchIdx0];
+
+    click(matchingButton(0));
+    const stage0 = container.querySelector('[role="img"]');
+    expect(stage0).toHaveAttribute("data-paratope", expectedParatope0);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(700);
+    });
+
+    // Round 2
+    const r1 = ANTIGEN_ROUNDS[1];
+    const matchIdx1 = r1.paratopes.findIndex((p) => fits(r1.epitope, p));
+    const expectedParatope1 = r1.paratopes[matchIdx1];
+
+    click(matchingButton(1));
+    const stage1 = container.querySelector('[role="img"]');
+    expect(stage1).toHaveAttribute("data-paratope", expectedParatope1);
   });
 
   it("chọn sai thì +1 lỗi, đúng một '❌', không nút nào bị disabled", () => {
@@ -145,14 +203,15 @@ describe("AntigenLevel", () => {
     expect(mockPlay).toHaveBeenCalledWith("success");
   });
 
-  it("bấm đúng liên tiếp nhiều lần chỉ có 1 lần thành công, play('success') gọi 1 lần, 1 lần sang vòng", async () => {
+  it("hai .click() lên kháng thể đúng trong cùng một act chỉ tạo 1 âm thanh và 1 lần sang vòng", async () => {
     vi.useFakeTimers();
     setup();
 
     const rightBtn = matchingButton(0);
-    click(rightBtn);
-    click(rightBtn);
-    click(rightBtn);
+    act(() => {
+      fireEvent.click(rightBtn);
+      fireEvent.click(rightBtn);
+    });
 
     expect(mockPlay).toHaveBeenCalledTimes(1);
     expect(mockPlay).toHaveBeenCalledWith("success");
@@ -164,6 +223,26 @@ describe("AntigenLevel", () => {
     // Transitions to round 2 once
     expect(screen.getByText(/Kháng nguyên B/)).toBeInTheDocument();
     expect(screen.getByText(/Mẫu 2\/2/)).toBeInTheDocument();
+  });
+
+  it("chọn sai 2 lần liên tiếp trong 500 ms: nhóm kháng nguyên là node mới, lỗi +2", () => {
+    vi.useFakeTimers();
+    const { container } = setup();
+    const wrongBtn = mismatchingButton(0);
+
+    click(wrongBtn);
+    const firstGroup = container.querySelector('[data-testid="antigen-group"]');
+    expect(screen.getByText(/Lỗi: 1/)).toBeInTheDocument();
+
+    // Advance 200ms (still within 500ms BOUNCE_MS)
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+
+    click(wrongBtn);
+    const secondGroup = container.querySelector('[data-testid="antigen-group"]');
+    expect(screen.getByText(/Lỗi: 2/)).toBeInTheDocument();
+    expect(firstGroup).not.toBe(secondGroup);
   });
 
   it("1 sai được 85, 2 sai được 70", async () => {
@@ -220,11 +299,22 @@ describe("AntigenLevel", () => {
     expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 1 });
   });
 
-  it("reduced-motion tắt hiệu ứng", () => {
+  it("reduced-motion tắt hiệu ứng và hiển thị data-motion='reduced' ở cả idle, rejected, và docked", () => {
     mockReducedMotion = true;
     const { container } = setup();
     const stage = container.querySelector('[role="img"]');
     expect(stage).toHaveAttribute("data-motion", "reduced");
+    expect(stage).toHaveAttribute("data-state", "idle");
+
+    // Rejected
+    click(mismatchingButton(0));
+    expect(stage).toHaveAttribute("data-motion", "reduced");
+    expect(stage).toHaveAttribute("data-state", "rejected");
+
+    // Docked
+    click(matchingButton(0));
+    expect(stage).toHaveAttribute("data-motion", "reduced");
+    expect(stage).toHaveAttribute("data-state", "docked");
   });
 
   it("chọn đúng ở 14,9 s thì không hết giờ", async () => {
@@ -280,6 +370,37 @@ describe("AntigenLevel", () => {
     expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 0 });
   });
 
+  it("hết giờ sau một lần chọn sai đang rung: Thử lại xoá rung (stage về idle), đồng hồ về 15 s", async () => {
+    vi.useFakeTimers();
+    const { container } = setup();
+    click(matchingButton(0));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(700);
+    });
+    expect(screen.getByText(/Kháng nguyên B/)).toBeInTheDocument();
+
+    // Advance to 14.8s
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(14800);
+    });
+
+    // Wrong click at 14.8s
+    click(mismatchingButton(1));
+
+    // Advance past 15s to trigger timeout while vibrating
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    expect(screen.getByRole("heading", { name: /Hết giờ!/ })).toBeInTheDocument();
+
+    // Click "Thử lại vòng tốc độ"
+    click(screen.getByRole("button", { name: "Thử lại vòng tốc độ" }));
+
+    const stage = container.querySelector('[role="img"]');
+    expect(stage).toHaveAttribute("data-state", "idle");
+    expect(screen.getByText("Còn 15 giây")).toBeInTheDocument();
+  });
+
   it("unmount giữa lúc rung, khớp, nghỉ hay đếm ngược thì không còn timer, không gọi onComplete", async () => {
     vi.useFakeTimers();
 
@@ -287,20 +408,20 @@ describe("AntigenLevel", () => {
     {
       const first = setup();
       click(mismatchingButton(0));
-      const active = vi.getTimerCount();
       first.unmount();
       expect(first.onComplete).not.toHaveBeenCalled();
-      expect(vi.getTimerCount()).toBeLessThan(active);
+      vi.advanceTimersByTime(1);
+      expect(vi.getTimerCount()).toBe(0);
     }
 
     // Mid-pause unmount
     {
       const second = setup();
       click(matchingButton(0));
-      const active = vi.getTimerCount();
       second.unmount();
       expect(second.onComplete).not.toHaveBeenCalled();
-      expect(vi.getTimerCount()).toBeLessThan(active);
+      vi.advanceTimersByTime(1);
+      expect(vi.getTimerCount()).toBe(0);
     }
 
     // Mid-countdown unmount
@@ -315,6 +436,7 @@ describe("AntigenLevel", () => {
       expect(racing).toBeGreaterThan(0);
       third.unmount();
       expect(third.onComplete).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
       expect(vi.getTimerCount()).toBe(0);
     }
   });

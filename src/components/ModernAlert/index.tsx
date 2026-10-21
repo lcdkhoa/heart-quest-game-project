@@ -14,7 +14,7 @@ const SEVERITY_ICON: Record<ModernAlertSeverity, ComponentType<IconProps>> = {
   info: InfoIcon,
 };
 
-interface ModernAlertProps {
+export interface ModernAlertProps {
   /** Drives the accent colour + leading icon. Defaults to "info". */
   severity?: ModernAlertSeverity;
   children: ReactNode;
@@ -32,6 +32,12 @@ interface ModernAlertProps {
    * into view by id, and a caller may point `aria-describedby` at it.
    */
   id?: string;
+  /**
+   * ARIA role for the alert container. Defaults to "alert".
+   * Set to "none" when wrapped in an outer live region (e.g. LevelShell) to prevent
+   * double-reading by screen readers.
+   */
+  role?: "alert" | "status" | "none";
   sx?: SxProps<Theme>;
 }
 
@@ -46,6 +52,7 @@ export default function ModernAlert({
   onClose,
   hideIcon = false,
   id,
+  role = "alert",
   sx,
 }: ModernAlertProps) {
   const Icon = SEVERITY_ICON[severity];
@@ -53,7 +60,7 @@ export default function ModernAlert({
   return (
     <Box
       id={id}
-      role="alert"
+      role={role}
       sx={[
         (theme) => {
           const channel = (theme.vars || theme).palette[severity].mainChannel;

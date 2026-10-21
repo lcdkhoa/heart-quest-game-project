@@ -17,6 +17,11 @@ interface LevelShellProps {
   total: number;
   errors: number;
   hints: number;
+  /**
+   * Feedback message displayed in the live region.
+   * Passing a new object reference triggers re-announcement for screen readers.
+   * Do NOT construct object literals inline on every render.
+   */
   feedback: LevelFeedback | null;
   actions: ReactNode;
   children: ReactNode;
@@ -72,7 +77,7 @@ export default function LevelShell({
 
       <Box role="status" aria-live="polite" sx={{ mt: 2, minHeight: feedback ? undefined : 0 }}>
         {feedback && (
-          <ModernAlert key={key} severity={feedback.tone}>
+          <ModernAlert key={key} severity={feedback.tone} role="none">
             {feedback.text}
           </ModernAlert>
         )}

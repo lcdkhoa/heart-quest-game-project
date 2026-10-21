@@ -42,11 +42,15 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
   const [matched, setMatched] = useState(false); // current round solved
   const [timedOut, setTimedOut] = useState(false);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [won, setWon] = useState(false);
   const [feedback, setFeedback] = useState<LevelFeedback | null>({
     tone: "info",
     text: START_FEEDBACK,
   });
+
+  const lockRef = useRef(false);
 
   const speed = round === SPEED_ROUND;
   const r = ANTIGEN_ROUNDS[round];
@@ -77,9 +81,10 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
   );
 
   const choose = (i: number) => {
-    if (matched || timedOut) return;
+    if (lockRef.current || timedOut) return;
     const picked = r.paratopes[i];
     if (!fits(r.epitope, picked)) {
+      setAttempt((prev) => prev + 1);
       setWrongIdx(i);
       if (flash.current) clearTimeout(flash.current);
       flash.current = setTimeout(() => {
@@ -90,6 +95,9 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
       return;
     }
 
+    // Correct pick
+    lockRef.current = true;
+    setPickedIdx(i);
     if (flash.current) {
       clearTimeout(flash.current);
       flash.current = null;
@@ -104,6 +112,8 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
         setRound(SPEED_ROUND);
         setMatched(false);
         setWrongIdx(null);
+        setPickedIdx(null);
+        lockRef.current = false;
       }, ROUND_PAUSE_MS);
     } else {
       setFeedback({ tone: "success", text: ANTIGEN_MATCHED });
@@ -123,8 +133,10 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
 
   const retry = () => {
     reset();
+    lockRef.current = false;
     setTimedOut(false);
     setWrongIdx(null);
+    setPickedIdx(null);
     if (flash.current) {
       clearTimeout(flash.current);
       flash.current = null;
@@ -143,6 +155,13 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
   };
 
   const asking = speed && matched;
+
+  const activeParatope =
+    wrongIdx !== null
+      ? r.paratopes[wrongIdx]
+      : matched && pickedIdx !== null
+        ? r.paratopes[pickedIdx]
+        : undefined;
 
   return (
     <LevelShell
@@ -198,8 +217,9 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
           <Box sx={{ display: "flex", justifyContent: "center", mb: 2 }}>
             <BindingStage
               epitope={r.epitope}
-              paratope={wrongIdx !== null ? r.paratopes[wrongIdx] : matched ? r.epitope : undefined}
+              paratope={activeParatope}
               state={matched ? "docked" : wrongIdx !== null ? "rejected" : "idle"}
+              attempt={attempt}
               label={`Kháng nguyên ${String.fromCharCode(65 + round)}, phần nhô hình ${SHAPE_NAME[r.epitope]}`}
             />
           </Box>

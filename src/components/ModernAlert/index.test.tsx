@@ -13,6 +13,19 @@ describe("<ModernAlert />", () => {
     expect(alert).toHaveTextContent("Heads up");
   });
 
+  it("supports custom role prop: defaults to alert, supports none and status", () => {
+    const { rerender } = renderWithProviders(<ModernAlert>Default role</ModernAlert>);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    rerender(<ModernAlert role="none">No alert role</ModernAlert>);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("No alert role")).toBeInTheDocument();
+
+    rerender(<ModernAlert role="status">Status role</ModernAlert>);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("Status role");
+  });
+
   it("renders across every severity without error", () => {
     for (const severity of ["success", "error", "warning", "info"] as const) {
       const { unmount } = renderWithProviders(
