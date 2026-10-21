@@ -1,0 +1,108 @@
+import type { ChapterSlug } from "@/content/types";
+
+export type LayoutId = "landscape" | "portrait";
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface Waypoint extends Point {
+  kind: "node" | "bead" | "step";
+  chapter?: ChapterSlug;
+  level?: number;
+}
+
+export const LANDSCAPE_VIEWBOX = { width: 1200, height: 760 } as const;
+export const PORTRAIT_VIEWBOX = { width: 360, height: 960 } as const;
+
+export const LANDSCAPE_POINTS = {
+  n1: { x: 340, y: 560 },
+  n2: { x: 840, y: 500 },
+  n3: { x: 500, y: 215 },
+  tr: { x: 1045, y: 150 },
+  c1: { x: 590, y: 710 },
+  c2: { x: 880, y: 250 },
+  c3: { x: 760, y: 20 },
+} as const;
+
+export const PORTRAIT_POINTS = {
+  n1: { x: 150, y: 830 },
+  n2: { x: 210, y: 520 },
+  n3: { x: 150, y: 270 },
+  tr: { x: 85, y: 70 },
+  c1: { x: 330, y: 700 },
+  c2: { x: 20, y: 420 },
+  c3: { x: 380, y: 60 },
+} as const;
+
+export function qb(a: Point, c: Point, b: Point, t: number): Point {
+  const u = 1 - t;
+  return {
+    x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+    y: u * u * a.y + 2 * u * t * c.y + t * t * b.y,
+  };
+}
+
+export function segPath(a: Point, c: Point, b: Point): string {
+  return `M ${a.x} ${a.y} Q ${c.x} ${c.y} ${b.x} ${b.y}`;
+}
+
+export function quadBezierLength(a: Point, c: Point, b: Point, steps = 100): number {
+  let len = 0;
+  let prev = a;
+  for (let i = 1; i <= steps; i++) {
+    const pt = qb(a, c, b, i / steps);
+    len += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+    prev = pt;
+  }
+  return len;
+}
+
+export function buildWaypoints(layout: LayoutId): Waypoint[] {
+  const pts = layout === "landscape" ? LANDSCAPE_POINTS : PORTRAIT_POINTS;
+  const gt = qb(pts.n3, pts.c3, pts.tr, 0.5);
+
+  const waypoints: Waypoint[] = [];
+
+  // 0: Chapter 1 node
+  waypoints.push({ ...pts.n1, kind: "node", chapter: "vuong-quoc-mau" });
+
+  // 1..3: Chapter 1 level beads (3 levels -> t = 1/4, 2/4, 3/4)
+  for (let i = 1; i <= 3; i++) {
+    const pt = qb(pts.n1, pts.c1, pts.n2, i / 4);
+    waypoints.push({ ...pt, kind: "bead", chapter: "vuong-quoc-mau", level: i });
+  }
+
+  // 4: Chapter 2 node
+  waypoints.push({ ...pts.n2, kind: "node", chapter: "phao-dai-mien-dich" });
+
+  // 5..9: Chapter 2 level beads (5 levels -> t = 1/6, 2/6, 3/6, 4/6, 5/6)
+  for (let i = 1; i <= 5; i++) {
+    const pt = qb(pts.n2, pts.c2, pts.n3, i / 6);
+    waypoints.push({ ...pt, kind: "bead", chapter: "phao-dai-mien-dich", level: i });
+  }
+
+  // 10: Chapter 3 node
+  waypoints.push({ ...pts.n3, kind: "node", chapter: "me-cung-trai-tim" });
+
+  // 11..13: Chapter 3 level beads (3 levels along N3 -> Gate, t in [0, 0.5) -> t = (i/4) * 0.5 = i / 8)
+  for (let i = 1; i <= 3; i++) {
+    const pt = qb(pts.n3, pts.c3, pts.tr, (i / 4) * 0.5);
+    waypoints.push({ ...pt, kind: "bead", chapter: "me-cung-trai-tim", level: i });
+  }
+
+  // 14: Gate node
+  waypoints.push({ ...gt, kind: "node" });
+
+  // 15..16: Hidden steps between Gate and Treasure
+  const hiddenStep1 = qb(pts.n3, pts.c3, pts.tr, 0.67);
+  waypoints.push({ ...hiddenStep1, kind: "step" });
+  const hiddenStep2 = qb(pts.n3, pts.c3, pts.tr, 0.84);
+  waypoints.push({ ...hiddenStep2, kind: "step" });
+
+  // 17: Treasure node
+  waypoints.push({ ...pts.tr, kind: "node" });
+
+  return waypoints;
+}

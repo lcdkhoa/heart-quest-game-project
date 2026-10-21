@@ -6,6 +6,8 @@ export const CHAPTERS: readonly ChapterDef[] = [
     order: 1,
     name: "VƯƠNG QUỐC MÁU",
     label: "AI LÀ AI TRONG DÒNG MÁU?",
+    mapName: "Vương quốc Máu",
+    mapLabel: "Ai là ai trong dòng máu?",
     theme: "CHƯƠNG 1 · KHÁM PHÁ DÒNG MÁU",
     intro:
       "Hồng Hồng đã khám phá những thành phần quan trọng của máu. Hãy giúp bạn ấy khôi phục Vương quốc Máu bằng cách giải mã tế bào, ghép đúng chức năng và vá thành mạch!",
@@ -17,6 +19,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     durationLabel: "01:37",
     relicSymbol: "💎",
     relicName: "TINH THỂ MÁU",
+    mapRelicName: "Tinh thể Máu",
     relicRole: "Vận chuyển các chất trong cơ thể",
     levels: [
       { index: 1, title: "Giải mã tế bào", max: 40 },
@@ -29,6 +32,8 @@ export const CHAPTERS: readonly ChapterDef[] = [
     order: 2,
     name: "PHÁO ĐÀI MIỄN DỊCH",
     label: "BIỆT ĐỘI MIỄN DỊCH",
+    mapName: "Pháo đài Miễn dịch",
+    mapLabel: "Biệt đội Miễn dịch",
     theme: "CHƯƠNG 2 · BẢO VỆ CƠ THỂ",
     intro:
       "Báo động! Vi khuẩn đã xâm nhập. Bạn là chỉ huy Biệt đội Miễn dịch. Hãy phát hiện tác nhân gây bệnh, điều động bạch cầu, giải mã kháng nguyên và xây dựng lá chắn bảo vệ!",
@@ -40,6 +45,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     durationLabel: "01:10",
     relicSymbol: "🛡️",
     relicName: "LÁ CHẮN BẢO VỆ",
+    mapRelicName: "Lá chắn Bảo vệ",
     relicRole: "Bảo vệ cơ thể trước tác nhân gây bệnh",
     levels: [
       { index: 1, title: "Báo động xâm nhập", max: 100 },
@@ -54,6 +60,8 @@ export const CHAPTERS: readonly ChapterDef[] = [
     order: 3,
     name: "MÊ CUNG TRÁI TIM",
     label: "GIẢI MÃ MÊ CUNG TRÁI TIM",
+    mapName: "Mê cung Trái tim",
+    mapLabel: "Giải mã mê cung trái tim",
     theme: "CHƯƠNG 3 · HỆ TUẦN HOÀN",
     intro:
       "Bản đồ tuần hoàn bị đảo lộn! Cùng Hồng Hồng mở khóa bốn ngăn tim, tìm đúng đường đi của máu và sửa những đường mạch bị xáo trộn!",
@@ -65,6 +73,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     durationLabel: "01:40",
     relicSymbol: "💖",
     relicName: "TRÁI TIM NĂNG LƯỢNG",
+    mapRelicName: "Trái tim Năng lượng",
     relicRole: "Tạo lực đẩy giúp máu lưu thông",
     levels: [
       { index: 1, title: "Mở khóa trái tim", max: 20 },

@@ -609,6 +609,9 @@
     { "id":"D-33", "date":"2026-10-21", "decision":"**Sửa các phát hiện của đợt review cuối trước khi phát hành giai đoạn 1.** CSV chỉ còn một BOM (`toCsv` đã thêm sẵn). Nút “🗺️ Bản đồ” trên HUD ẩn ở route level (`/<chuong>/nhiem-vu-<n>`) để không vượt qua hộp thoại rời level. Mọi `MuiButton` có `minHeight: 44`. HUD chỉ `sticky` từ `md` trở lên (ở 360×640 từng chiếm 197/640 px). Câu giấy chứng nhận theo Q21: “Giấy chứng nhận được tạo ngay trên thiết bị này.”. Vòng nhạc bỏ qua nhịp khi `AudioContext` chưa `running` (hết loạt nốt dồn sau khi tải lại trang). SMIL `<animate>` ở `CirculationSvg` không render khi `prefers-reduced-motion`. Nhỏ: banner lưu trữ có `no-print`, `fillText` tên truyền `maxWidth`, `TreasureChest` `await` `issueCertificate` trước khi `router.push`.",
       "notes":"Không đổi hành vi nào khác. Mỗi mục có test (CertificateView, Hud, engine với AudioContext giả, CirculationSvg, ProgressProvider, draw). Prettier cũng căn lại vài dòng trong các file đã chạm.",
       "tags":["Certificate","Design","Game","Testing"] },
+    { "id":"D-34", "date":"2026-10-21", "decision":"**Giai đoạn 1.1: Spec bản đồ đi cảnh `/ban-do` được duyệt (U1–U14).** Thay lưới 3 thẻ chương cũ bằng bản đồ đi cảnh game gồm 5 điểm (3 chương, Cửa ải cuối, Kho báu), hai bố cục (ngang 1200×760, dọc 360×960). Thêm model thuần `mapModel.ts` (`buildMapModel`, `milestone` theo tiền tố dài nhất, `restingWaypoint`), toạ độ bezier và waypoint `layout.ts`. Bổ sung `mapName`, `mapLabel`, `mapRelicName` trong `ChapterDef` với bất biến viết hoa bằng tiếng Việt.",
+      "notes":"Tách biệt hoàn toàn `Progress` schema (không đổi). Bất biến điểm mở ⇔ `canAccess().ok` được chứng minh trên cả 32 tổ hợp cờ. Kho báu dẫn tới `/giay-chung-nhan` khi đã có giấy, `/kho-bau` khi đang chơi. Hồng cầu trang trí có tâm nhạt hơn viền theo nguyên lý sinh học U8.",
+      "tags":["Design","Routing","Docs"] },
   ];
 
   // <</DECISIONS>>

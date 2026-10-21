@@ -34,9 +34,27 @@ describe("chapters content", () => {
 
   it("stores text in NFC", () => {
     for (const c of CHAPTERS) {
-      for (const s of [c.name, c.label, c.theme, c.intro, c.rewardText, c.relicRole]) {
+      for (const s of [
+        c.name,
+        c.label,
+        c.mapName,
+        c.mapLabel,
+        c.theme,
+        c.intro,
+        c.rewardText,
+        c.relicRole,
+        c.mapRelicName,
+      ]) {
         expect(s.normalize("NFC")).toBe(s);
       }
+    }
+  });
+
+  it("satisfies the uppercase invariant for map-only names", () => {
+    for (const c of CHAPTERS) {
+      expect(c.mapName.toLocaleUpperCase("vi")).toBe(c.name);
+      expect(c.mapLabel.toLocaleUpperCase("vi")).toBe(c.label);
+      expect(c.mapRelicName.toLocaleUpperCase("vi")).toBe(c.relicName);
     }
   });
 

@@ -11,6 +11,8 @@ export interface ChapterDef {
   order: 1 | 2 | 3;
   name: string;
   label: string;
+  mapName: string;
+  mapLabel: string;
   theme: string;
   intro: string;
   rewardText: string;
@@ -20,6 +22,7 @@ export interface ChapterDef {
   durationLabel: string;
   relicSymbol: string;
   relicName: string;
+  mapRelicName: string;
   relicRole: string;
   levels: readonly LevelDef[];
 }
