@@ -699,6 +699,12 @@
     { "id":"D-63", "date":"2026-10-22", "decision":"**Chương 2 nhiệm vụ 3 Giải mã kháng nguyên: bỏ câu hỏi \"Giải thích nhanh\".** Câu \"Vì sao kháng thể chỉ gắn đặc hiệu với những kháng nguyên phù hợp?\" cùng 3 đáp án bị xóa, giống nhiệm vụ 1 và 2. Chọn đúng kháng thể ở vòng tốc độ là hoàn thành, thông điệp thắng vẫn giữ ý \"vùng gắn quyết định tính đặc hiệu của kháng thể\".",
       "notes":"Charlie yêu cầu ngày 2026-10-22. Điểm vẫn `immuneLevelScore(errors)`; lỗi chỉ còn từ chọn sai kháng thể, hết giờ hoặc dùng gợi ý. Xóa `ANTIGEN_Q_TITLE`, `ANTIGEN_Q`, `ANTIGEN_OPTIONS`, `ANTIGEN_ANSWER`, `ANTIGEN_WRONG`.",
       "tags":["Game","Testing"] },
+    { "id":"D-64", "date":"2026-10-22", "decision":"**Chương 2 nhiệm vụ 4 Trí nhớ miễn dịch: phần sắp xếp chuỗi sự kiện và câu \"Giải thích đồ thị\" thay bằng 2 câu trắc nghiệm A/B/C \"Thử thách: Giải mã đồ thị\".** Đồ thị giữ nguyên. Câu 1/2: so với lần đầu, gặp lại cùng kháng nguyên thì đáp ứng thế nào (đúng: \"Nhanh hơn và mạnh hơn.\"). Câu 2/2: vì sao (đúng: \"Vì có tế bào nhớ đặc hiệu đã được hình thành.\"). Trả lời đúng câu 1 mới sang câu 2; sai thì +1 lỗi và giữ câu. `Choices` thêm prop `lettered` hiện A./B./C. (aria-hidden, tên truy cập vẫn là nội dung đáp án).",
+      "notes":"Charlie gửi nội dung 2 câu hỏi qua ảnh ngày 2026-10-22. Lời báo sai, câu chúc khi đúng câu 1 và lời hướng dẫn/gợi ý mới do Claude viết, chờ Charlie duyệt trên preview. Xóa `MEMORY_EVENTS`, `MEMORY_ORDER`, `MEMORY_STEP_TITLE`, `MEMORY_EMPTY`, `MEMORY_UNDO`, `MEMORY_RESET`, `MEMORY_WRONG_ORDER`, `MEMORY_Q*`, `MEMORY_OPTIONS`, `MEMORY_ANSWER`, `MEMORY_WRONG`; thêm `MEMORY_QUESTIONS`.",
+      "tags":["Game","Testing"] },
+    { "id":"D-65", "date":"2026-10-22", "decision":"**Chương 2 nhiệm vụ 5 Lá chắn vaccine: bỏ câu \"Bảo vệ kết luận\".** Chọn đúng bộ nhận định là hoàn thành. Lời chúc gộp lại thành một đoạn: nhận định phù hợp → giải thích của tình huống → \"Vì vậy, đã tiêm vaccine vẫn cần kết hợp các biện pháp phòng bệnh khác như giữ vệ sinh và bảo vệ da.\" (giữ ý của đáp án đúng cũ).",
+      "notes":"Charlie yêu cầu ngày 2026-10-22. Xóa `VACCINE_REASON_*`; thêm `VACCINE_RIGHT`; `VACCINE_WIN` viết lại. Điểm vẫn `immuneLevelScore(errors)`.",
+      "tags":["Game","Testing"] },
   ];
 
   // <</DECISIONS>>

@@ -1,12 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { CHAPTERS } from "../../src/content/chapters";
 import { clot, clues, parts, answers } from "../../src/games/vuong-quoc-mau/content";
-import {
-  MEMORY_EVENTS,
-  MEMORY_OPTIONS,
-  VACCINE_CASE,
-  VACCINE_REASON_OPTIONS,
-} from "../../src/games/phao-dai-mien-dich/content";
+import { MEMORY_QUESTIONS, VACCINE_CASE } from "../../src/games/phao-dai-mien-dich/content";
 import { FIXES, ROUTE } from "../../src/games/me-cung-trai-tim/content";
 
 const NEXT = "Tiếp tục ➜";
@@ -106,10 +101,7 @@ export async function playChapter2(page: Page) {
   await levelDone(page, /nhiem-vu-4$/);
 
   // 4. Trí nhớ miễn dịch
-  for (const id of [0, 1, 2, 3]) {
-    await press(page, MEMORY_EVENTS.find((e) => e.id === id)!.text);
-  }
-  await press(page, MEMORY_OPTIONS[0]);
+  for (const q of MEMORY_QUESTIONS) await press(page, q.options[q.answer]);
   await levelDone(page, /nhiem-vu-5$/);
 
   // 5. Lá chắn vaccine
@@ -117,7 +109,6 @@ export async function playChapter2(page: Page) {
     await page.getByRole("checkbox", { name: VACCINE_CASE.opts[i] }).check();
   }
   await press(page, /Trình bày kết luận hội đồng/);
-  await press(page, VACCINE_REASON_OPTIONS[0]);
   await levelDone(page, /phan-thuong$/);
 
   await collectReward(page, ch.relicName);

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AudioProvider } from "@/audio/AudioProvider";
 import { renderWithProviders, screen, userEvent } from "../../../test/render";
-import { MEMORY_EVENTS, MEMORY_OPTIONS, MEMORY_Q } from "./content";
+import { MEMORY_QUESTIONS } from "./content";
 import MemoryLevel from "./MemoryLevel";
 
 function setup() {
@@ -14,68 +14,61 @@ function setup() {
   return onComplete;
 }
 
-const text = (id: number) => MEMORY_EVENTS.find((e) => e.id === id)!.text;
-const pick = async (...ids: number[]) => {
-  for (const id of ids) await userEvent.click(screen.getByRole("button", { name: text(id) }));
-};
-const answer = (i: number) =>
-  userEvent.click(screen.getByRole("button", { name: MEMORY_OPTIONS[i] }));
+const [Q1, Q2] = MEMORY_QUESTIONS;
+const answer = (q: (typeof MEMORY_QUESTIONS)[number], i: number) =>
+  userEvent.click(screen.getByRole("button", { name: q.options[i] }));
 const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
 
 describe("MemoryLevel", () => {
-  it("renders the chart with an accessible name", () => {
+  it("renders the chart and question 1/2 with A/B/C options", () => {
     setup();
     expect(
       screen.getByRole("img", { name: /Biểu đồ mô phỏng đáp ứng miễn dịch/ }),
     ).toBeInTheDocument();
+    expect(screen.getByText("🔎 Thử thách: Giải mã đồ thị")).toBeInTheDocument();
+    expect(screen.getByText("Câu 1/2.")).toBeInTheDocument();
+    expect(screen.getByText(Q1.question)).toBeInTheDocument();
+    const buttons = Q1.options.map((o) => screen.getByRole("button", { name: o }));
+    expect(buttons.map((b) => b.textContent)).toEqual(Q1.options.map((o, i) => `${"ABC"[i]}.${o}`));
+    expect(screen.queryByText(/Sắp xếp chuỗi sự kiện/)).not.toBeInTheDocument();
   });
 
-  it("tapping 4 events in order + MCQ → 100", async () => {
+  it("right answers on both questions → 100", async () => {
     const onComplete = setup();
-    await pick(0, 1, 2, 3);
-    expect(screen.getByText(MEMORY_Q)).toBeInTheDocument();
-    await answer(0);
+    await answer(Q1, 0);
+    expect(screen.getByText("Câu 2/2.")).toBeInTheDocument();
+    expect(screen.getByText(Q2.question)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: Q1.options[0] })).not.toBeInTheDocument();
+    await answer(Q2, 0);
     expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
-    for (const t of MEMORY_OPTIONS) expect(screen.getByRole("button", { name: t })).toBeDisabled();
+    for (const t of Q2.options) expect(screen.getByRole("button", { name: t })).toBeDisabled();
+    expect(onComplete).not.toHaveBeenCalled();
     await next();
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
   });
 
-  it("wrong order resets the sequence and counts an error", async () => {
+  it("a wrong answer counts an error and the question stays", async () => {
     const onComplete = setup();
-    await pick(1, 0, 2, 3);
-    expect(screen.getByText(/Thứ tự chưa hợp lý/)).toBeInTheDocument();
-    expect(screen.getByText(/Lỗi: 1 · Gợi ý: 0/)).toBeInTheDocument();
-    expect(screen.getByText("Chạm từng sự kiện theo thứ tự...")).toBeInTheDocument();
-    for (const e of MEMORY_EVENTS)
-      expect(screen.getByRole("button", { name: e.text })).toBeEnabled();
-    await pick(0, 1, 2, 3);
-    await answer(0);
+    await answer(Q1, 1);
+    expect(screen.getByText(/đường "Gặp lại" đi lên sớm hơn/)).toBeInTheDocument();
+    expect(screen.getByText("Câu 1/2.")).toBeInTheDocument();
+    await answer(Q1, 0);
+    await answer(Q2, 2);
+    expect(screen.getByText(/Hãy nghĩ tới trí nhớ miễn dịch/)).toBeInTheDocument();
+    expect(screen.getByText("Câu 2/2.")).toBeInTheDocument();
+    await answer(Q2, 0);
     await next();
-    expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 0 });
+    expect(onComplete).toHaveBeenCalledWith({ raw: 70, max: 100, errors: 2, hints: 0 });
   });
 
-  it("undo removes the last pick without an error; reset clears all", async () => {
-    setup();
-    await pick(0, 1);
-    expect(screen.getByText(`2. ${text(1)}`)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "↶ Bỏ bước cuối" }));
-    expect(screen.queryByText(`2. ${text(1)}`)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: text(1) })).toBeInTheDocument();
-    expect(screen.getByText(/Lỗi: 0 · Gợi ý: 0/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "↻ Làm lại" }));
-    expect(screen.queryByText(`1. ${text(0)}`)).not.toBeInTheDocument();
-    expect(screen.getByText(/Lỗi: 0 · Gợi ý: 0/)).toBeInTheDocument();
-  });
-
-  it("a wrong MCQ answer and a hint each count an error", async () => {
+  it("a hint counts an error and a hint", async () => {
     const onComplete = setup();
     await userEvent.click(screen.getByRole("button", { name: /Gợi ý/ }));
-    await pick(0, 1, 2, 3);
-    await answer(1);
-    await answer(0);
+    expect(screen.getByText(/So sánh độ dốc và độ cao/)).toBeInTheDocument();
+    await answer(Q1, 0);
+    await answer(Q2, 0);
     await next();
-    expect(onComplete).toHaveBeenCalledWith({ raw: 70, max: 100, errors: 2, hints: 1 });
+    expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 1 });
   });
 });

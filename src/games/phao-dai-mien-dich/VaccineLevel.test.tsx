@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { AudioProvider } from "@/audio/AudioProvider";
 import { renderWithProviders, screen, userEvent } from "../../../test/render";
-import { VACCINE_CASE, VACCINE_REASON_OPTIONS } from "./content";
+import { VACCINE_CASE } from "./content";
 import VaccineLevel from "./VaccineLevel";
 
 function setup() {
@@ -20,8 +20,6 @@ const tick = async (...ids: number[]) => {
 };
 const verify = () =>
   userEvent.click(screen.getByRole("button", { name: /Trình bày kết luận hội đồng/ }));
-const reason = (i: number) =>
-  userEvent.click(screen.getByRole("button", { name: VACCINE_REASON_OPTIONS[i] }));
 const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
 
 describe("VaccineLevel", () => {
@@ -30,16 +28,18 @@ describe("VaccineLevel", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(5);
   });
 
-  it("right set + right reasoning → 100", async () => {
+  it("right set completes the level with no follow-up question → 100", async () => {
     const onComplete = setup();
     await tick(0, 2, 4);
     await verify();
-    expect(screen.getByText(/Các nhận định được lựa chọn đều phù hợp/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/HOÀN THÀNH! Các nhận định hội đồng chọn đều phù hợp/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/vẫn cần kết hợp các biện pháp phòng bệnh khác/)).toBeInTheDocument();
+    expect(screen.queryByText(/Bảo vệ kết luận/)).not.toBeInTheDocument();
     for (let i = 0; i < 5; i++) expect(box(i)).toBeDisabled();
-    await reason(0);
-    expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
-    for (const t of VACCINE_REASON_OPTIONS)
-      expect(screen.getByRole("button", { name: t })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Trình bày kết luận hội đồng/ })).toBeDisabled();
+    expect(onComplete).not.toHaveBeenCalled();
     await next();
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
@@ -57,7 +57,6 @@ describe("VaccineLevel", () => {
     expect(screen.getByText(/Lỗi: 1 · Gợi ý: 0/)).toBeInTheDocument();
     await tick(1, 2, 4);
     await verify();
-    await reason(0);
     await next();
     expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 0 });
   });
@@ -71,15 +70,12 @@ describe("VaccineLevel", () => {
     expect(screen.getByText(/Lỗi: 1 · Gợi ý: 0/)).toBeInTheDocument();
   });
 
-  it("wrong reasoning and a hint each count an error", async () => {
+  it("a hint counts an error and a hint", async () => {
     const onComplete = setup();
     await userEvent.click(screen.getByRole("button", { name: /Gợi ý/ }));
     await tick(0, 2, 4);
     await verify();
-    await reason(1);
-    expect(screen.getByText(/Lý giải chưa chính xác/)).toBeInTheDocument();
-    await reason(0);
     await next();
-    expect(onComplete).toHaveBeenCalledWith({ raw: 70, max: 100, errors: 2, hints: 1 });
+    expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 1 });
   });
 });
