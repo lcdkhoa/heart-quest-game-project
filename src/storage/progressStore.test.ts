@@ -45,7 +45,58 @@ describe("progressStore", () => {
     expect(state.progress.chapters["vuong-quoc-mau"].levels[1]).toEqual({
       ...outcome,
       completedAt: NOW,
+      elapsedMs: 0,
     });
+  });
+
+  it("dispatch(accrueStageTime) saves when time advances, does not save if locked (AC-A4)", async () => {
+    const repo = new MemoryProgressRepository();
+    const save = vi.spyOn(repo, "save");
+    const store = await ready(repo);
+    save.mockClear();
+
+    // Not locked: from 0 to 5000ms
+    await store.dispatch({
+      type: "accrueStageTime",
+      stage: { kind: "level", chapter: "vuong-quoc-mau", level: 1 },
+      fromMs: 0,
+      player: "",
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+
+    save.mockClear();
+    // Same timestamp (no advance) -> should not save
+    await store.dispatch({
+      type: "accrueStageTime",
+      stage: { kind: "level", chapter: "vuong-quoc-mau", level: 1 },
+      fromMs: Date.parse(NOW),
+      player: "",
+    });
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("dispatch(accrueStageTime) returns same identity and does not save when player does not match owner", async () => {
+    const repo = new MemoryProgressRepository();
+    const save = vi.spyOn(repo, "save");
+    const store = createProgressStore(repo, clock);
+    await store.dispatch({ type: "setPlayer", player: { name: "Lan", className: "8A1" } });
+    save.mockClear();
+
+    const snapshotBefore = store.getSnapshot();
+    if (snapshotBefore.status !== "ready") throw new Error("not ready");
+
+    // Action with a different player ("Hùng" vs "Lan")
+    await store.dispatch({
+      type: "accrueStageTime",
+      stage: { kind: "level", chapter: "vuong-quoc-mau", level: 1 },
+      fromMs: 0,
+      player: "hung",
+    });
+
+    expect(save).not.toHaveBeenCalled();
+    const snapshotAfter = store.getSnapshot();
+    if (snapshotAfter.status !== "ready") throw new Error("not ready");
+    expect(snapshotAfter.progress).toBe(snapshotBefore.progress);
   });
 
   it("notifies subscribers and stops after unsubscribe", async () => {

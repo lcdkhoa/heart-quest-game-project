@@ -146,6 +146,31 @@ export function semanticCssVars(): Record<string, string> {
     "--lh-tooltip-text": neutral[900],
     "--lh-tooltip-border": neutral[200],
     "--lh-shadow-rgb": SHADOW_RGB_LIGHT,
+    // Race clock, video controls & chapter quest board (plan §2.2)
+    "--lh-action-soft": primary[50],
+    "--lh-action-soft-border": primary[200],
+    "--lh-blood-soft": accent[50],
+    "--lh-blood-ring": accent[200],
+    "--lh-blood-shadow": accent[800],
+    "--lh-blood-bright": accent[400],
+    "--lh-blood-rgb": "185,62,34",
+    "--lh-relic-gold-soft": premium[50],
+    "--lh-relic-gold-text": premium[700],
+    "--lh-quest-done": success[500],
+    "--lh-quest-done-soft": success[50],
+    "--lh-quest-done-ring": success[200],
+    "--lh-on-media": neutral[0],
+    "--lh-on-media-eyebrow": accent[100],
+    "--lh-on-media-chip-bg": "rgba(255,255,255,0.14)",
+    "--lh-on-media-chip-border": "rgba(255,255,255,0.3)",
+    "--lh-on-media-outline": "rgba(255,255,255,0.7)",
+    "--lh-on-media-strong": "rgba(255,255,255,0.92)",
+    "--lh-scrim-banner":
+      "linear-gradient(90deg, rgba(17,56,40,0.92) 0%, rgba(17,56,40,0.65) 45%, rgba(17,56,40,0.05) 100%)",
+    "--lh-scrim-banner-mobile":
+      "linear-gradient(0deg, rgba(17,56,40,0.95) 0%, rgba(17,56,40,0.55) 60%, rgba(17,56,40,0.1) 100%)",
+    "--lh-scrim-endcard":
+      "radial-gradient(ellipse at center, rgba(17,56,40,0.55), rgba(17,56,40,0.88))",
     // Neutral overlays/hairlines.
     "--lh-overlay-faint": "rgba(0,0,0,0.01)",
     "--lh-overlay-soft": "rgba(0,0,0,0.02)",

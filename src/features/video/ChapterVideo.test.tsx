@@ -18,7 +18,7 @@ describe("ChapterVideo", () => {
     const { fake, repo, router } = await setup();
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/Vương quốc Máu/i);
     expect(screen.queryByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ })).toBeNull();
-    await screen.findByRole("button", { name: "Phát" });
+    await screen.findByRole("button", { name: "Phát video" });
     await act(async () => {
       fake.finish();
     });
@@ -27,14 +27,14 @@ describe("ChapterVideo", () => {
     await userEvent.click(next);
     expect(router.push).toHaveBeenCalledWith("/vuong-quoc-mau/nhiem-vu");
     // controls do not swap mid-page after the first watch
-    expect(screen.getByRole("button", { name: "Phát" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Phát video" })).toBeInTheDocument();
   });
 
   it("an already watched chapter is in review mode with the next button right away", async () => {
     const { container } = await setup(withChapter1Cleared(withPlayer()));
     expect(await screen.findByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ })).toBeInTheDocument();
     expect(container.querySelector("video")).toHaveAttribute("controls");
-    expect(screen.queryByRole("button", { name: "Phát" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Phát video" })).toBeNull();
   });
 
   it("a cleared chapter without videoWatchedAt still shows the next button immediately", async () => {

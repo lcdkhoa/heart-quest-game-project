@@ -31,7 +31,6 @@ export default function ChapterVideo({
     setMode(ch.videoWatchedAt || ch.clearedAt ? "review" : "first");
   }
   if (state.status !== "ready" || chapter === undefined || mode === null) return null;
-  const watched = Boolean(state.progress.chapters[slug].videoWatchedAt);
 
   return (
     <PageContainer tier="content">
@@ -56,7 +55,6 @@ export default function ChapterVideo({
               {chapter.name}
             </PageHeading>
           </Box>
-          <Typography sx={{ flexShrink: 0, fontWeight: 700 }}>{chapter.durationLabel}</Typography>
         </Box>
 
         <StoryVideo
@@ -67,14 +65,18 @@ export default function ChapterVideo({
           onEnded={() => {
             if (mode === "first") void dispatch({ type: "markVideoWatched", chapter: slug });
           }}
+          onAdvance={() => router.push(`/${slug}/nhiem-vu`)}
         />
 
-        {(mode === "review" || watched) && (
+        {mode === "review" && (
           <ModernButton
             onClick={() => router.push(`/${slug}/nhiem-vu`)}
             sx={{ mt: 3, minHeight: 48, px: 3, width: { xs: "100%", sm: "auto" } }}
           >
-            ⚡ BƯỚC VÀO NHIỆM VỤ
+            <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
+              ⚡
+            </Box>{" "}
+            BƯỚC VÀO NHIỆM VỤ
           </ModernButton>
         )}
       </ModernPanel>

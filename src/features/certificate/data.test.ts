@@ -52,7 +52,7 @@ describe("certificateData", () => {
 });
 
 describe("resultRows", () => {
-  it("has header and data row", () => {
+  it("has header and data row with race clock columns", () => {
     const rows = resultRows(make("8A1"));
     expect(rows[0]).toEqual([
       "Họ tên",
@@ -61,6 +61,8 @@ describe("resultRows", () => {
       "Chặng 2",
       "Chặng 3",
       "Tổng điểm",
+      "Tổng thời gian (giây)",
+      "Tổng thời gian",
       "Số bảo vật",
       "Danh hiệu",
       "Ngày",
@@ -70,6 +72,10 @@ describe("resultRows", () => {
       "Gợi ý chặng 2",
       "Lỗi chặng 3",
       "Gợi ý chặng 3",
+      "Thời gian chặng 1 (giây)",
+      "Thời gian chặng 2 (giây)",
+      "Thời gian chặng 3 (giây)",
+      "Thời gian cửa ải cuối (giây)",
     ]);
     expect(rows[1]).toEqual([
       "Nguyễn Văn An",
@@ -78,6 +84,8 @@ describe("resultRows", () => {
       0,
       0,
       100,
+      0,
+      "0:00:00",
       1,
       "Nhà thám hiểm Sự sống",
       "20/10/2026",
@@ -87,6 +95,36 @@ describe("resultRows", () => {
       0,
       0,
       0,
+      0,
+      0,
+      0,
+      0,
     ]);
+  });
+
+  it("exports formatted non-zero times (AC-A12)", () => {
+    const p = make("8A1");
+    p.chapters["vuong-quoc-mau"].levels[1]!.elapsedMs = 45000;
+    p.chapters["vuong-quoc-mau"].levels[2]!.elapsedMs = 15000;
+    p.chapters["vuong-quoc-mau"].levels[3]!.elapsedMs = 15400; // sum = 75400 ms (75s)
+    p.chapters["phao-dai-mien-dich"].levels[1] = {
+      raw: 100,
+      max: 100,
+      errors: 0,
+      hints: 0,
+      completedAt: T,
+      elapsedMs: 120000, // 120s
+    };
+    p.gateElapsedMs = 35000; // 35s
+    // Total = 75400 + 120000 + 35000 = 230400 ms = 230s -> 0:03:50
+
+    const rows = resultRows(p);
+    const row = rows[1];
+    expect(row[6]).toBe(230); // Tổng thời gian (giây)
+    expect(row[7]).toBe("0:03:50"); // Tổng thời gian (h:mm:ss)
+    expect(row[17]).toBe(75); // Thời gian chặng 1 (giây)
+    expect(row[18]).toBe(120); // Thời gian chặng 2 (giây)
+    expect(row[19]).toBe(0); // Thời gian chặng 3 (giây)
+    expect(row[20]).toBe(35); // Thời gian cửa ải cuối (giây)
   });
 });

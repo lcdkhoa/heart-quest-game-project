@@ -13,7 +13,9 @@ import { PageHeading } from "@/features/shell/RouteGuard";
 import type { LevelOutcome, LevelProps } from "@/games/engine/types";
 import { useLeaveGuard } from "@/games/engine/useLeaveGuard";
 import { getLevelComponent } from "@/games/registry";
-import { useProgressDispatch } from "@/storage/ProgressProvider";
+import { useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
+import { isStageLocked } from "@/domain/stageClock";
+import { useStageTimer } from "@/features/clock/useStageTimer";
 
 const ADVANCE_DELAY_MS = 450;
 
@@ -31,12 +33,21 @@ export default function LevelPlayer({
 }: LevelPlayerProps) {
   const router = useRouter();
   const dispatch = useProgressDispatch();
+  const state = useProgress();
   const { play } = useAudio();
   const chapter = getChapter(slug);
   const [attempt, setAttempt] = useState(0);
   const [completed, setCompleted] = useState(false);
   const completedRef = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isLocked =
+    state.status === "ready"
+      ? isStageLocked(state.progress, { kind: "level", chapter: slug, level })
+      : false;
+  const running = !completed && !isLocked;
+  const { getSliceFrom } = useStageTimer({ kind: "level", chapter: slug, level }, running);
+
   // Resolved once per mount (the page keys this component by chapter and level).
   const [Level] = useState(() => resolveLevel(slug, level));
   const { confirmNavigate, dialog } = useLeaveGuard(Level !== null && !completed);
@@ -54,12 +65,13 @@ export default function LevelPlayer({
       if (completedRef.current) return;
       completedRef.current = true;
       setCompleted(true);
-      void dispatch({ type: "recordLevel", chapter: slug, level, outcome });
+      const fromMs = getSliceFrom();
+      void dispatch({ type: "recordLevel", chapter: slug, level, outcome, fromMs });
       play("success");
       const next = level < total ? `/${slug}/nhiem-vu-${level + 1}` : `/${slug}/phan-thuong`;
       timer.current = setTimeout(() => router.push(next), ADVANCE_DELAY_MS);
     },
-    [dispatch, level, play, router, slug, total],
+    [dispatch, getSliceFrom, level, play, router, slug, total],
   );
 
   if (!chapter) return null;
