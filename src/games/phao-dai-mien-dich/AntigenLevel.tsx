@@ -27,7 +27,7 @@ import { Antibody } from "./ImmuneGlyphs";
 import { useImmuneLevel } from "./useImmuneLevel";
 
 const { instruction, guide, hint } = TEXTS[2];
-const SPEED_ROUND = 1;
+const LAST_ROUND = ANTIGEN_ROUNDS.length - 1;
 
 export default function AntigenLevel({ onComplete }: LevelProps) {
   const level = useImmuneLevel();
@@ -46,7 +46,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
 
   const lockRef = useRef(false);
 
-  const speed = round === SPEED_ROUND;
+  const last = round === LAST_ROUND;
   const r = ANTIGEN_ROUNDS[round];
 
   const fail = (text: string) => {
@@ -56,7 +56,8 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
   };
 
   const { remaining, reset } = useCountdown(SPEED_SECONDS, {
-    running: speed && !matched && !timedOut,
+    // Every round is timed (Charlie, 2026-10-22), not only the last one.
+    running: !matched && !timedOut,
     onExpire: () => {
       setTimedOut(true);
       fail(ANTIGEN_TIMEOUT);
@@ -99,18 +100,19 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
     setWrongIdx(null);
     setMatched(true);
     play("success");
-    if (!speed) {
+    if (!last) {
       setFeedback({ tone: "success", text: ANTIGEN_ROUND1_DONE });
       pause.current = setTimeout(() => {
         pause.current = null;
-        setRound(SPEED_ROUND);
+        setRound(round + 1);
+        reset();
         setMatched(false);
         setWrongIdx(null);
         setPickedIdx(null);
         lockRef.current = false;
       }, ROUND_PAUSE_MS);
     } else {
-      // Matching the speed round completes the level.
+      // Matching the last round completes the level.
       setWon(true);
       setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${ANTIGEN_WIN}` });
     }
@@ -175,7 +177,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
           <Typography component="h2" sx={{ fontSize: "1.4rem", fontWeight: 900, mb: 1.5 }}>
             ⏱️ Hết giờ!
           </Typography>
-          <ModernButton onClick={retry}>Thử lại vòng tốc độ</ModernButton>
+          <ModernButton onClick={retry}>Thử lại mẫu này</ModernButton>
         </Box>
       ) : (
         <>
@@ -193,7 +195,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
               {`🧬 Kháng nguyên ${String.fromCharCode(65 + round)}`}
             </Typography>
             <Typography color="text.secondary" sx={{ fontWeight: 700 }}>
-              {speed ? "⏳ Vòng tốc độ" : "🔎 Nhận diện"}
+              {`⏳ ${SPEED_SECONDS} giây mỗi mẫu`}
             </Typography>
           </Box>
 
@@ -267,28 +269,26 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
             })}
           </Box>
 
-          {speed && (
-            <Box sx={{ mt: 1.5 }}>
+          <Box sx={{ mt: 1.5 }}>
+            <Box
+              aria-hidden="true"
+              sx={{
+                height: 10,
+                borderRadius: 5,
+                overflow: "hidden",
+                bgcolor: "var(--lh-track)",
+              }}
+            >
               <Box
-                aria-hidden="true"
                 sx={{
-                  height: 10,
-                  borderRadius: 5,
-                  overflow: "hidden",
-                  bgcolor: "var(--lh-track)",
+                  height: "100%",
+                  width: `${(remaining / SPEED_SECONDS) * 100}%`,
+                  bgcolor: "var(--lh-relic-gold)",
                 }}
-              >
-                <Box
-                  sx={{
-                    height: "100%",
-                    width: `${(remaining / SPEED_SECONDS) * 100}%`,
-                    bgcolor: "var(--lh-relic-gold)",
-                  }}
-                />
-              </Box>
-              <Typography sx={{ mt: 0.5 }}>{`Còn ${Math.ceil(remaining)} giây`}</Typography>
+              />
             </Box>
-          )}
+            <Typography sx={{ mt: 0.5 }}>{`Còn ${Math.ceil(remaining)} giây`}</Typography>
+          </Box>
 
           <Typography component="h2" sx={{ fontSize: "1.16rem", fontWeight: 900, mt: 1.5 }}>
             {`Mẫu ${round + 1}/2`}

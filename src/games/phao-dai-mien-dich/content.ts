@@ -30,7 +30,7 @@ export const TEXTS: readonly LevelTexts[] = [
     hint: "Chọn ô kề cạnh theo chiều ngang/dọc; khi bạch cầu đứng sát vi khuẩn, chạm trực tiếp lên vi khuẩn.",
   },
   {
-    instruction: "Ghép kháng thể khớp với kháng nguyên. Vòng cuối có đồng hồ!",
+    instruction: "Ghép kháng thể khớp với kháng nguyên. Mỗi mẫu có đồng hồ 15 giây!",
     guide:
       "Quan sát hình dạng kháng nguyên và chọn kháng thể có vùng gắn phù hợp, giống như chìa khóa khớp với ổ khóa.",
     hint: "Phần nhô của kháng nguyên phải lọt vừa vùng gắn lõm ở đầu kháng thể, giống chìa khóa vừa ổ khóa.",
@@ -164,17 +164,18 @@ export const ANTIGEN_ROUNDS: readonly AntigenRound[] = [
   { epitope: "circle", paratopes: ["square", "circle", "triangle"] },
 ];
 
+/** Seconds allowed per round; every round is timed since 2026-10-22. */
 export const SPEED_SECONDS = 15;
-/** Pause between the end of round 1 and the speed round (g2:63). */
+/** Pause between the end of round 1 and round 2 (g2:63). */
 export const ROUND_PAUSE_MS = 650;
 export const ANTIGEN_NOTE = "Quan sát kỹ vùng gắn ở đầu mỗi kháng thể.";
 export const ANTIGEN_MATCHED =
   "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp.";
 export const ANTIGEN_ROUND1_DONE =
-  "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị vòng tốc độ!";
+  "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị mẫu tiếp theo!";
 export const ANTIGEN_WRONG_PICK =
   "Chưa chính xác! Vùng gắn của kháng thể chưa phù hợp với kháng nguyên. Hãy thử lại nhé!";
-export const ANTIGEN_TIMEOUT = "Hết giờ! Bạn có thể làm lại vòng tốc độ.";
+export const ANTIGEN_TIMEOUT = "Hết giờ! Bạn có thể làm lại mẫu này.";
 export const ANTIGEN_WIN = "Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.";
 
 // ---- Level 4 (g2:68) ----
