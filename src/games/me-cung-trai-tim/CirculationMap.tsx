@@ -22,15 +22,17 @@ interface Layout {
 
 // Landscape keeps the old map: right heart left, lungs on top, body below. Phones get a portrait
 // version with the same sides. Segment 9 (TM chủ → tâm nhĩ phải) bends around tâm thất phải.
+// Động mạch, mao mạch and tĩnh mạch phổi belong to both lungs, so they sit in a column down the
+// middle of the lungs, climbing in the direction blood flows: in at the bottom, out at the top.
 const WIDE: Layout = {
   view: [0, 0, 800, 565],
   w: 150,
   pos: [
     [150, 150],
     [150, 300],
-    [290, 225],
-    [400, 72],
-    [510, 225],
+    [400, 262],
+    [400, 182],
+    [400, 102],
     [650, 150],
     [650, 300],
     [580, 445],
@@ -51,16 +53,16 @@ const TALL: Layout = {
   pos: [
     [80, 270],
     [110, 410],
-    [110, 150],
-    [200, 40],
-    [290, 150],
+    [200, 190],
+    [200, 122],
+    [200, 54],
     [320, 270],
     [320, 410],
     [320, 560],
     [200, 650],
     [80, 560],
   ],
-  ctrl: { 1: [250, 300], 9: [-20, 415] },
+  ctrl: { 4: [330, 60], 9: [-20, 415] },
   atlas: {
     lungs: [200, 118, 0.62],
     heartR: [95, 340, 0.82],
