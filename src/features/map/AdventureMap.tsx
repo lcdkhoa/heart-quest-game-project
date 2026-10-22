@@ -358,16 +358,18 @@ export default function AdventureMap() {
           className="sea-label"
           aria-hidden="true"
           sx={{
+            // The portrait illustration has no open sea big enough for the label.
+            display: { xs: "none", md: "block" },
             position: "absolute",
-            left: { xs: "5%", md: "3.5%" },
-            top: { xs: "67.5%", md: "37%" },
+            left: "3.5%",
+            top: "37%",
             fontFamily: "'Be Vietnam Pro', sans-serif",
             fontStyle: "italic",
             fontWeight: 500,
             fontSize: { xs: "14px", md: "15px" },
             color: tokens.premium[700], // #82591D
             letterSpacing: "0.02em",
-            textShadow: { md: mapPalette.illustration.labelHalo },
+            textShadow: mapPalette.illustration.labelHalo,
             pointerEvents: "none",
             userSelect: "none",
             zIndex: 1,

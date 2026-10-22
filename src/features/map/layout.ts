@@ -15,7 +15,8 @@ export interface Waypoint extends Point {
 
 // Matches the 1737×906 illustration (public/images/map/ban-do-ngang.webp).
 export const LANDSCAPE_VIEWBOX = { width: 1200, height: 626 } as const;
-export const PORTRAIT_VIEWBOX = { width: 360, height: 960 } as const;
+// Matches the 941×1672 illustration (public/images/map/ban-do-doc.webp).
+export const PORTRAIT_VIEWBOX = { width: 360, height: 640 } as const;
 
 export const LANDSCAPE_POINTS = {
   n1: { x: 345, y: 452 },
@@ -28,13 +29,13 @@ export const LANDSCAPE_POINTS = {
 } as const;
 
 export const PORTRAIT_POINTS = {
-  n1: { x: 150, y: 830 },
-  n2: { x: 210, y: 520 },
-  n3: { x: 150, y: 270 },
-  tr: { x: 85, y: 70 },
-  c1: { x: 330, y: 700 },
-  c2: { x: 20, y: 420 },
-  c3: { x: 380, y: 60 },
+  n1: { x: 126, y: 562 },
+  n2: { x: 165, y: 408 },
+  n3: { x: 249, y: 291 },
+  tr: { x: 249, y: 92 },
+  c1: { x: 283, y: 497 },
+  c2: { x: 291, y: 386 },
+  c3: { x: -11, y: 139 },
 } as const;
 
 export function qb(a: Point, c: Point, b: Point, t: number): Point {

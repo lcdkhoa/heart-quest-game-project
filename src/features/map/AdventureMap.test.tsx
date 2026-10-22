@@ -552,7 +552,7 @@ describe("AdventureMap", () => {
     view.unmount();
   });
 
-  it("milestone 3 static: fogT is cleared, treasure island has no filter, treasure node remains locked", async () => {
+  it("milestone 3 static: fogT is cleared, treasure node remains locked", async () => {
     localStorage.setItem(MAP_SEEN_KEY, "3");
 
     await renderShell(
@@ -570,11 +570,6 @@ describe("AdventureMap", () => {
     const fogT = document.querySelector(".fogT") as SVGElement;
     expect(fogT).toBeInTheDocument();
     expect(fogT.style.opacity).toBe("0");
-
-    // Treasure island has no locked filter
-    const isleT = document.querySelector(".isle-t") as SVGElement;
-    expect(isleT).toBeInTheDocument();
-    expect(isleT).not.toHaveAttribute("filter");
   });
 
   it("milestone 2 -> 3 animation: fogT remains locked before arrival, clears once Hong Hong reaches the gate", async () => {

@@ -678,6 +678,9 @@
     { "id":"D-56", "date":"2026-10-22", "decision":"**Hồng Hồng đứng ở hạt nhiệm vụ vừa qua, không quay về nút chương.** Khi user xong một màn nhỏ rồi quay lại `/ban-do`, Hồng Hồng đứng trên hạt của level xa nhất đã qua trong chương hiện tại (`restingWaypointFor`). Khi qua hết chương, Hồng Hồng chạy từ hạt cuối của chương đó sang nút chương mới (`planReveal` nhận `restWp`, xuất phát từ `lastBeadWaypoint`). Trên bản đồ ngang, Hồng Hồng đứng **bên phải** nút để không che nhân vật vẽ sẵn trong tranh.",
       "notes":"User yêu cầu 2026-10-22. Đi giữa các hạt trong cùng một chương thì chỉ đặt thẳng vào vị trí, không có hoạt ảnh: `heart_quest_map_seen` chỉ lưu mốc chương, không lưu level. Không đổi schema. User đồng ý bỏ quả bóng đỏ vẽ sẵn ở chương 3 khỏi tranh; đang chờ user gửi ảnh đã sửa bằng AI.",
       "tags":["Game","Design"] },
+    { "id":"D-57", "date":"2026-10-22", "decision":"**Bản đồ dọc (điện thoại) cũng dùng tranh minh họa; thay ảnh ngang bản sạch nhân vật.** Ảnh dọc `public/images/map/ban-do-doc.webp` (941×1672), khung dọc đổi sang viewBox **360×640** (9:16), toạ độ nút và đường cong trong `layout.ts` chỉnh theo tranh. Ảnh ngang được thay bằng bản user tạo lại, không còn nhân vật vẽ sẵn. `WorldArt` gộp hai bố cục vào một `ArtLayer` (ảnh + la bàn + mây che + mạch máu), bỏ toàn bộ đảo SVG cũ và bộ lọc làm xám.",
+      "notes":"Nhãn “Biển huyết tương” ẩn trên điện thoại vì tranh dọc không có khoảng biển trống. Mỗi bố cục có gradient mây riêng (`cloud-puff-l` / `cloud-puff-p`), tránh trường hợp `url(#id)` trỏ vào một svg đang `display:none`. Ảnh lazy-load nên mỗi thiết bị chỉ tải ảnh của bố cục mình. e2e: `race-clock` AC-A8 vẫn đỏ sẵn trên `main`; test focus bottom sheet trong `map.spec` chập chờn từ trước (2/5 lần trên commit cũ).",
+      "tags":["Design","Game"] },
   ];
 
   // <</DECISIONS>>
