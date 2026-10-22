@@ -40,10 +40,11 @@ describe("RouteLevel", () => {
     expect(onComplete).toHaveBeenCalledWith({ raw: 50, max: 50, errors: 0, hints: 0 });
   });
 
-  it("a wrong station adds an error, shows the hint for where Hồng Hồng stands, draws nothing", async () => {
+  it("a wrong station adds an error, asks to choose again without spelling out the answer, draws nothing", async () => {
     const onComplete = setup();
     await tap("Động mạch chủ");
-    expect(screen.getByText(new RegExp(STATIONS[0].hint))).toBeInTheDocument();
+    expect(screen.getByText("Chưa đúng, xin chọn lại.")).toBeInTheDocument();
+    expect(screen.queryByText(/van ba lá/)).not.toBeInTheDocument();
     expect(document.querySelectorAll(".hq-edge")).toHaveLength(0);
     for (const n of ORDER) await tap(n);
     await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));

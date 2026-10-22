@@ -98,65 +98,53 @@ export const RESCUE_WIN = {
 };
 
 // "Hành trình không lạc lối": the ten stations in the order blood visits them, starting and ending
-// at the right atrium. `hint` explains the next step and is shown after a wrong tap while standing
-// on that station; the hints for ĐM phổi, ĐM chủ and mao mạch cơ thể were written for the redesign
-// and approved by Charlie on 2026-10-22, the rest come from the earlier ROUTE / FIXES copy.
+// at the right atrium. A wrong tap only asks to choose again; per Charlie (2026-10-22) the game
+// never spells out the next station.
 export interface Station {
   name: string;
   sub: string;
-  hint: string;
 }
 
 export const STATIONS: readonly Station[] = [
   {
     name: "Tâm nhĩ phải",
     sub: "Nhận máu TM chủ",
-    hint: "Từ tâm nhĩ phải, máu qua van ba lá xuống tâm thất phải.",
   },
   {
     name: "Tâm thất phải",
     sub: "Bơm máu lên phổi",
-    hint: "Động mạch phổi dẫn máu từ tâm thất phải đến phổi.",
   },
   {
     name: "Động mạch phổi",
     sub: "Máu đỏ thẫm (CO₂)",
-    hint: "Động mạch phổi đưa máu tới mao mạch phổi để trao đổi khí.",
   },
   {
     name: "Mao mạch phổi",
     sub: "Nhận O₂, thải CO₂",
-    hint: "Sau trao đổi khí, máu theo tĩnh mạch phổi về tim.",
   },
   {
     name: "Tĩnh mạch phổi",
     sub: "Máu đỏ tươi (O₂)",
-    hint: "Tĩnh mạch phổi đưa máu giàu oxygen về tâm nhĩ trái.",
   },
   {
     name: "Tâm nhĩ trái",
     sub: "Nhận máu TM phổi",
-    hint: "Từ tâm nhĩ trái, máu qua van hai lá xuống tâm thất trái.",
   },
   {
     name: "Tâm thất trái",
     sub: "Bơm ra ĐM chủ",
-    hint: "Tâm thất trái đưa máu vào động mạch chủ, đến các cơ quan.",
   },
   {
     name: "Động mạch chủ",
     sub: "Máu giàu O₂",
-    hint: "Động mạch chủ phân nhánh, đưa máu tới mao mạch ở các cơ quan.",
   },
   {
     name: "Mao mạch cơ thể",
     sub: "Nuôi tế bào & mô",
-    hint: "Tại mao mạch cơ thể, máu nhường O₂, nhận CO₂ rồi theo tĩnh mạch về tim.",
   },
   {
     name: "Tĩnh mạch chủ",
     sub: "Máu nhiều CO₂",
-    hint: "Tĩnh mạch chủ đưa máu từ các cơ quan trở về tâm nhĩ phải.",
   },
 ];
 
