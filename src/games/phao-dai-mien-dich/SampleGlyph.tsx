@@ -1,13 +1,16 @@
+import BloodPartIcon from "@/games/vuong-quoc-mau/BloodPartIcon";
 import type { SampleKind } from "./content";
 
 const GREEN = "var(--lh-feedback-success)";
-const RED = "var(--lh-blood-red)";
-const GOLD = "var(--lh-relic-gold)";
-const BLUE = "var(--lh-action-primary)";
-const GREY = "var(--lh-text-disabled)";
 
-/** Decorative microscope sample (the owning button carries the accessible name). */
+/**
+ * Decorative microscope sample (the owning button carries the accessible name).
+ * Blood parts reuse the chapter-1 icons so students recognise them; bacteria keep their own glyphs.
+ */
 export default function SampleGlyph({ kind }: { kind: SampleKind }) {
+  if (kind === "rbc" || kind === "wbc" || kind === "platelet" || kind === "plasma") {
+    return <BloodPartIcon part={kind} style={{ width: "100%", height: "100%" }} />;
+  }
   return (
     <svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true" focusable="false">
       {kind === "bacteria-rod" && (
@@ -58,30 +61,6 @@ export default function SampleGlyph({ kind }: { kind: SampleKind }) {
           strokeLinecap="round"
         />
       )}
-      {kind === "rbc" && (
-        <>
-          <circle cx="20" cy="20" r="15" fill={RED} />
-          <circle
-            cx="20"
-            cy="20"
-            r="6"
-            fill={RED}
-            opacity="0.55"
-            stroke="currentColor"
-            strokeWidth="0.5"
-          />
-        </>
-      )}
-      {kind === "body" && (
-        <>
-          <circle cx="20" cy="20" r="16" fill={BLUE} opacity="0.35" />
-          <circle cx="20" cy="20" r="7" fill={BLUE} />
-        </>
-      )}
-      {kind === "platelet" && (
-        <ellipse cx="20" cy="20" rx="8" ry="5" fill={GOLD} transform="rotate(30 20 20)" />
-      )}
-      {kind === "debris" && <polygon points="8,30 14,10 24,14 32,26 20,34" fill={GREY} />}
     </svg>
   );
 }

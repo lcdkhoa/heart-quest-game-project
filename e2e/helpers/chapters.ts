@@ -4,7 +4,6 @@ import { clot, clues, parts, answers } from "../../src/games/vuong-quoc-mau/cont
 import {
   ANTIGEN_OPTIONS,
   DISPATCH_OPTIONS,
-  INTRUSION_WHY,
   MEMORY_EVENTS,
   MEMORY_OPTIONS,
   VACCINE_CASE,
@@ -96,7 +95,6 @@ export async function playChapter2(page: Page) {
   });
   await expect(bacteria).toHaveCount(3);
   for (let i = 0; i < 3; i++) await bacteria.nth(i).click();
-  await press(page, INTRUSION_WHY[0]);
   await levelDone(page, /nhiem-vu-2$/);
 
   // 2. Điều động bạch cầu: start at cell 22, eat 18, 13 and 6 through adjacent cells.

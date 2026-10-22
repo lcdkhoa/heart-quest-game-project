@@ -20,8 +20,8 @@ export interface LevelTexts {
 /** (instruction, guide, hint) per level, g2:33-37 (instruction = the short line the baseline shows). */
 export const TEXTS: readonly LevelTexts[] = [
   {
-    instruction: "Tìm 3 vi khuẩn và giải thích đường xâm nhập.",
-    guide: "Chạm vào vi khuẩn 🦠, tránh tế bào thường.",
+    instruction: "Tìm 3 vi khuẩn xâm nhập qua vết thương.",
+    guide: "Chạm vào vi khuẩn 🦠, tránh các thành phần của máu.",
     hint: "Hãy ưu tiên các mẫu nằm gần vết thương và có hình trực khuẩn, cầu khuẩn hoặc vi khuẩn xoắn.",
   },
   {
@@ -58,9 +58,10 @@ export const LESSONS: readonly string[] = [
 ];
 
 // ---- Level 1 (g2:35) ----
+// Updated 2026-10-22: non-bacteria use the chapter-1 blood-part icons; the follow-up MCQ was removed.
 
 export type SampleKind =
-  "bacteria-rod" | "bacteria-cocci" | "bacteria-spiral" | "rbc" | "body" | "platelet" | "debris";
+  "bacteria-rod" | "bacteria-cocci" | "bacteria-spiral" | "rbc" | "wbc" | "platelet" | "plasma";
 
 export interface Sample {
   kind: SampleKind;
@@ -97,14 +98,14 @@ export const SAMPLES: readonly Sample[] = [
   s("rbc"),
   s("rbc"),
   s("rbc"),
-  s("body"),
-  s("body"),
-  s("body"),
+  s("wbc"),
+  s("wbc"),
+  s("wbc"),
   s("platelet"),
   s("platelet"),
-  s("debris"),
-  s("debris"),
-  s("body"),
+  s("plasma"),
+  s("plasma"),
+  s("wbc"),
   s("rbc"),
   s("platelet"),
 ];
@@ -112,21 +113,10 @@ export const SAMPLES: readonly Sample[] = [
 export const INTRUSION_SIDE = "Đừng chọn vội. Chọn sai sẽ bị trừ điểm thưởng.";
 export const INTRUSION_LEGEND = "🔬 Có 16 mẫu quan sát • chỉ 3 mẫu là vi khuẩn xâm nhập thật sự";
 export const INTRUSION_FOUND_SOME = "📡 Đúng một mẫu vi khuẩn! Hãy tiếp tục rà soát.";
-export const INTRUSION_FOUND_ALL =
-  "🧪 Đã xác định đủ 3 vị trí xâm nhập. Giờ hãy giải thích vì sao vi khuẩn có thể vào cơ thể.";
 export const INTRUSION_WRONG_SAMPLE =
-  "Mẫu này là thành phần của cơ thể hoặc mảnh vụn mô, chưa đủ dấu hiệu của vi khuẩn. Hãy quan sát lại hình dạng.";
-export const INTRUSION_WHY_TITLE = "Vì sao vi khuẩn dễ xâm nhập ở vị trí này?";
-export const INTRUSION_WHY: readonly string[] = [
-  "Vết thương làm gián đoạn hàng rào da, tạo đường cho vi khuẩn đi vào mô.",
-  "Hồng cầu thoát ra ngoài nên tự biến thành vi khuẩn gây bệnh.",
-  "Mọi tế bào có nhân trong vùng mô đều là tác nhân lạ.",
-];
-export const INTRUSION_WHY_ANSWER = 0;
+  "Mẫu này là thành phần của máu (hồng cầu, bạch cầu, tiểu cầu hoặc huyết tương), không phải vi khuẩn. Hãy quan sát lại hình dạng.";
 export const INTRUSION_WIN =
-  "Chính xác! Da là hàng rào bảo vệ đầu tiên. Khi da bị tổn thương, vi khuẩn có thể xâm nhập vào mô qua vết thương.";
-export const INTRUSION_WHY_WRONG =
-  "Chưa đúng. Hồng cầu không biến thành vi khuẩn, và không phải mọi tế bào có nhân đều là tác nhân gây bệnh.";
+  "Đã tìm đủ 3 vi khuẩn! Da là hàng rào bảo vệ đầu tiên. Khi da bị tổn thương, vi khuẩn có thể xâm nhập vào mô qua vết thương.";
 
 // ---- Level 2 (g2:37) ----
 
