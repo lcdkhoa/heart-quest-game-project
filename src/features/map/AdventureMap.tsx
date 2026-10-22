@@ -458,7 +458,9 @@ export default function AdventureMap() {
                 transform: atNode
                   ? {
                       xs: "translate(calc(-50% - 50px), -72%) !important",
-                      md: "translate(calc(-50% - 58px), -72%) !important",
+                      // Landscape art has background characters left of the nodes,
+                      // so Hồng Hồng waits on the right-hand side there.
+                      md: "translate(calc(-50% + 58px), -72%) !important",
                     }
                   : "translate(-50%, -92%) !important",
                 "& .hh-shadow": {
@@ -478,7 +480,7 @@ export default function AdventureMap() {
                   className="say"
                   sx={{
                     position: "absolute",
-                    left: atNode ? { xs: "-50px", md: "-58px" } : "0px",
+                    left: atNode ? { xs: "-50px", md: "58px" } : "0px",
                     bottom: atNode ? { xs: "56px", md: "65px" } : { xs: "70px", md: "80px" },
                     transform: "translateX(-50%)",
                     width: "max-content",
