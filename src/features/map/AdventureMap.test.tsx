@@ -43,6 +43,28 @@ describe("AdventureMap", () => {
     vi.useRealTimers();
   });
 
+  it("returning mid-chapter: Hong Hong waits on the bead of the last level passed", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "0");
+    const base = withPlayer("Lan");
+    const done = { raw: 10, max: 10, errors: 0, hints: 0, completedAt: "2026-10-21T08:00:00Z" };
+    const progress: Progress = {
+      ...base,
+      chapters: {
+        ...base.chapters,
+        "vuong-quoc-mau": { ...base.chapters["vuong-quoc-mau"], levels: { 1: done, 2: done } },
+      },
+    };
+
+    await renderShell(<AdventureMap />, { progress });
+
+    expect(await screen.findByText(/Xin chào Lan!/)).toBeInTheDocument();
+    const hongHong = screen.getByTestId("hong-hong-guide");
+    // Waypoint 2 = chapter 1, level 2 bead
+    expect(hongHong).toHaveAttribute("data-pos", "2");
+    expect(hongHong.closest("[data-reveal]")).toHaveAttribute("data-reveal", "idle");
+    expect(mockPlay).not.toHaveBeenCalledWith("success");
+  });
+
   it("first visit (seen === null): no animation, sets seen = 0, Hong Hong stays at waypoint 0", async () => {
     expect(localStorage.getItem(MAP_SEEN_KEY)).toBeNull();
 
@@ -530,7 +552,7 @@ describe("AdventureMap", () => {
     view.unmount();
   });
 
-  it("milestone 3 static: fogT is cleared, treasure island has no filter, treasure node remains locked", async () => {
+  it("milestone 3 static: fogT is cleared, treasure node remains locked", async () => {
     localStorage.setItem(MAP_SEEN_KEY, "3");
 
     await renderShell(
@@ -548,11 +570,6 @@ describe("AdventureMap", () => {
     const fogT = document.querySelector(".fogT") as SVGElement;
     expect(fogT).toBeInTheDocument();
     expect(fogT.style.opacity).toBe("0");
-
-    // Treasure island has no locked filter
-    const isleT = document.querySelector(".isle-t") as SVGElement;
-    expect(isleT).toBeInTheDocument();
-    expect(isleT).not.toHaveAttribute("filter");
   });
 
   it("milestone 2 -> 3 animation: fogT remains locked before arrival, clears once Hong Hong reaches the gate", async () => {

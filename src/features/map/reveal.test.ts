@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildWaypoints } from "./layout";
-import { restingWaypoint } from "./mapModel";
+import { lastBeadWaypoint, restingWaypoint } from "./mapModel";
 import { buildHopTimeline, planReveal } from "./reveal";
 
 describe("reveal planning and timeline", () => {
@@ -12,11 +12,24 @@ describe("reveal planning and timeline", () => {
       expect(res.to).toBe(restingWaypoint(2));
     });
 
-    it("returns animate=true from seen to now when seen < now", () => {
+    it("returns animate=true from the cleared chapter's last bead to now when seen < now", () => {
       const res = planReveal(1, 3);
       expect(res.animate).toBe(true);
-      expect(res.from).toBe(restingWaypoint(1));
+      expect(res.from).toBe(lastBeadWaypoint(1));
+      expect(res.from).toBe(9);
       expect(res.to).toBe(restingWaypoint(3));
+    });
+
+    it("starts from the treasure-side node when seen is past the chapters", () => {
+      const res = planReveal(3, 4);
+      expect(res.animate).toBe(true);
+      expect(res.from).toBe(restingWaypoint(3));
+      expect(res.to).toBe(restingWaypoint(4));
+    });
+
+    it("rests on the given waypoint (a passed level bead) when nothing new was unlocked", () => {
+      const res = planReveal(1, 1, 6);
+      expect(res).toEqual({ from: 6, to: 6, animate: false });
     });
 
     it("returns animate=false and snaps to now when seen > now (reset or switch player)", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { Box } from "@mui/material";
 import { mapPalette } from "@/styles/mapPalette";
 
@@ -16,6 +17,9 @@ export default function HongHongSprite({
   atNode = false,
   durMs = 330,
 }: HongHongSpriteProps) {
+  // Gradient ids must be unique per instance and valid inside url(#…).
+  const uid = `hh${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
   return (
     <Box
       className={`hh${running ? " running" : ""}${atNode ? " at-node" : ""}`}
@@ -91,6 +95,17 @@ export default function HongHongSprite({
             aria-hidden="true"
             style={{ display: "block", width: "100%", height: "100%", overflow: "visible" }}
           >
+            <defs>
+              <radialGradient id={`${uid}-rim`} cx="34%" cy="28%" r="78%">
+                <stop offset="0%" stopColor={mapPalette.hongHong.rimLight} />
+                <stop offset="100%" stopColor={mapPalette.hongHong.rimDark} />
+              </radialGradient>
+              <radialGradient id={`${uid}-center`} cx="50%" cy="56%" r="60%">
+                <stop offset="0%" stopColor={mapPalette.hongHong.centerLight} />
+                <stop offset="100%" stopColor={mapPalette.hongHong.centerMid} />
+              </radialGradient>
+            </defs>
+
             {/* Legs with walking animation when running */}
             <g
               className="leg leg-l"
@@ -100,13 +115,21 @@ export default function HongHongSprite({
               }}
             >
               <path
-                d="M42 92 L39 110"
+                d="M42 92 L39 108"
                 stroke={mapPalette.hongHong.limb}
-                strokeWidth="4"
+                strokeWidth="5"
                 strokeLinecap="round"
                 fill="none"
               />
-              <ellipse cx="36" cy="112" rx="8" ry="4.5" fill={mapPalette.hongHong.foot} />
+              <ellipse cx="35" cy="111" rx="9" ry="5.5" fill={mapPalette.hongHong.boot} />
+              <ellipse
+                cx="32"
+                cy="109"
+                rx="3"
+                ry="1.6"
+                fill={mapPalette.hongHong.highlight}
+                opacity="0.45"
+              />
             </g>
             <g
               className="leg leg-r"
@@ -116,25 +139,41 @@ export default function HongHongSprite({
               }}
             >
               <path
-                d="M58 92 L61 110"
+                d="M58 92 L61 108"
                 stroke={mapPalette.hongHong.limb}
-                strokeWidth="4"
+                strokeWidth="5"
                 strokeLinecap="round"
                 fill="none"
               />
-              <ellipse cx="64" cy="112" rx="8" ry="4.5" fill={mapPalette.hongHong.foot} />
+              <ellipse cx="65" cy="111" rx="9" ry="5.5" fill={mapPalette.hongHong.boot} />
+              <ellipse
+                cx="62"
+                cy="109"
+                rx="3"
+                ry="1.6"
+                fill={mapPalette.hongHong.highlight}
+                opacity="0.45"
+              />
             </g>
 
-            {/* Left resting arm */}
+            {/* Left resting arm with glove */}
             <path
-              d="M13 62 C6 68 4 76 6 84"
+              d="M13 62 C6 68 4 76 6 83"
               stroke={mapPalette.hongHong.limb}
-              strokeWidth="4"
+              strokeWidth="4.5"
               strokeLinecap="round"
               fill="none"
             />
+            <circle
+              cx="6"
+              cy="86"
+              r="5.5"
+              fill={mapPalette.hongHong.glove}
+              stroke={mapPalette.hongHong.limb}
+              strokeWidth="1.5"
+            />
 
-            {/* Right waving arm */}
+            {/* Right waving arm with glove */}
             <g
               className="arm-wave"
               style={{
@@ -143,59 +182,108 @@ export default function HongHongSprite({
               }}
             >
               <path
-                d="M87 56 C94 50 96 42 95 34"
+                d="M87 56 C94 50 96 43 95 36"
                 stroke={mapPalette.hongHong.limb}
-                strokeWidth="4"
+                strokeWidth="4.5"
                 strokeLinecap="round"
                 fill="none"
               />
+              <circle
+                cx="95"
+                cy="32"
+                r="5.5"
+                fill={mapPalette.hongHong.glove}
+                stroke={mapPalette.hongHong.limb}
+                strokeWidth="1.5"
+              />
             </g>
 
-            {/* Erythrocyte Body: Outer rim (darker) */}
-            <circle cx="50" cy="56" r="40" fill={mapPalette.hongHong.bodyOuter} />
+            {/* Erythrocyte body: glossy darker rim */}
             <circle
               cx="50"
               cy="56"
-              r="39"
-              fill="none"
+              r="40"
+              fill={`url(#${uid}-rim)`}
               stroke={mapPalette.hongHong.rimStroke}
               strokeWidth="2.5"
             />
 
-            {/* Spec U8: Pale center biconcave depression */}
-            <circle cx="50" cy="58" r="24" fill={mapPalette.hongHong.bodyCenter} />
-
-            {/* Surface Highlight */}
-            <ellipse
-              cx="36"
-              cy="30"
-              rx="13"
-              ry="6"
-              fill={mapPalette.hongHong.highlight}
-              opacity="0.65"
-              transform="rotate(-28 36 30)"
-            />
-
-            {/* Eyes */}
-            <ellipse cx="41" cy="54" rx="6" ry="7.5" fill="#FFFFFF" />
-            <ellipse cx="59" cy="54" rx="6" ry="7.5" fill="#FFFFFF" />
-            <circle cx="42.5" cy="55.5" r="4" fill={mapPalette.hongHong.eye} />
-            <circle cx="60.5" cy="55.5" r="4" fill={mapPalette.hongHong.eye} />
-            <circle cx="44" cy="53.5" r="1.4" fill={mapPalette.hongHong.eyeSparkle} />
-            <circle cx="62" cy="53.5" r="1.4" fill={mapPalette.hongHong.eyeSparkle} />
-
-            {/* Cheerful blush */}
-            <ellipse cx="33" cy="65" rx="5" ry="3" fill={mapPalette.hongHong.blush} opacity="0.9" />
-            <ellipse cx="67" cy="65" rx="5" ry="3" fill={mapPalette.hongHong.blush} opacity="0.9" />
-
-            {/* Smile */}
+            {/* Spec U8: biconcave depression, paler than the rim */}
+            <ellipse cx="50" cy="58" rx="26" ry="25" fill={`url(#${uid}-center)`} />
+            {/* Inner lip shadow gives the depression depth */}
             <path
-              d="M44 67 Q50 72 56 67"
-              stroke={mapPalette.hongHong.mouth}
-              strokeWidth="2.5"
+              d="M25 54 A26 25 0 0 1 72 46"
+              stroke={mapPalette.hongHong.centerShade}
+              strokeWidth="4"
               strokeLinecap="round"
               fill="none"
             />
+
+            {/* Glossy highlights */}
+            <ellipse
+              cx="30"
+              cy="30"
+              rx="11"
+              ry="5.5"
+              fill={mapPalette.hongHong.highlight}
+              opacity="0.85"
+              transform="rotate(-35 30 30)"
+            />
+            <circle cx="44" cy="22" r="2.6" fill={mapPalette.hongHong.highlight} opacity="0.8" />
+
+            {/* Eyes */}
+            <ellipse
+              cx="40"
+              cy="53"
+              rx="7"
+              ry="9"
+              fill={mapPalette.hongHong.eyeWhite}
+              stroke={mapPalette.hongHong.eye}
+              strokeWidth="1.2"
+            />
+            <ellipse
+              cx="60"
+              cy="53"
+              rx="7"
+              ry="9"
+              fill={mapPalette.hongHong.eyeWhite}
+              stroke={mapPalette.hongHong.eye}
+              strokeWidth="1.2"
+            />
+            <circle cx="41.5" cy="55" r="5" fill={mapPalette.hongHong.eye} />
+            <circle cx="61.5" cy="55" r="5" fill={mapPalette.hongHong.eye} />
+            <circle cx="43.5" cy="52.5" r="2" fill={mapPalette.hongHong.eyeSparkle} />
+            <circle cx="63.5" cy="52.5" r="2" fill={mapPalette.hongHong.eyeSparkle} />
+            <circle cx="39.8" cy="57.8" r="0.9" fill={mapPalette.hongHong.eyeSparkle} />
+            <circle cx="59.8" cy="57.8" r="0.9" fill={mapPalette.hongHong.eyeSparkle} />
+
+            {/* Cheek blush */}
+            <ellipse
+              cx="30"
+              cy="66"
+              rx="5.5"
+              ry="3.2"
+              fill={mapPalette.hongHong.blush}
+              opacity="0.85"
+            />
+            <ellipse
+              cx="70"
+              cy="66"
+              rx="5.5"
+              ry="3.2"
+              fill={mapPalette.hongHong.blush}
+              opacity="0.85"
+            />
+
+            {/* Open smile with tongue */}
+            <path
+              d="M43 66 Q50 76 57 66 Z"
+              fill={mapPalette.hongHong.mouth}
+              stroke={mapPalette.hongHong.mouth}
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <ellipse cx="50" cy="70.5" rx="3.6" ry="2.2" fill={mapPalette.hongHong.tongue} />
           </svg>
         </Box>
       </Box>

@@ -1,16 +1,20 @@
 import type { Waypoint } from "./layout";
-import { restingWaypoint } from "./mapModel";
+import { lastBeadWaypoint, restingWaypoint } from "./mapModel";
 
+/**
+ * `restWp` is where Hồng Hồng rests now (a passed level bead or the milestone's
+ * node). A new milestone is run to from the last bead of the chapter just cleared.
+ */
 export function planReveal(
   seen: number | null,
   now: number,
+  restWp: number = restingWaypoint(now),
 ): { from: number; to: number; animate: boolean } {
   if (seen === null || seen >= now) {
-    const dest = restingWaypoint(now);
-    return { from: dest, to: dest, animate: false };
+    return { from: restWp, to: restWp, animate: false };
   }
-  const from = restingWaypoint(seen);
-  const to = restingWaypoint(now);
+  const from = lastBeadWaypoint(seen) ?? restingWaypoint(seen);
+  const to = restWp;
   if (from === to) {
     return { from: to, to: to, animate: false };
   }

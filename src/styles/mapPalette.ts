@@ -85,25 +85,39 @@ export const mapPalette = {
     shadow: "rgba(82, 29, 16, 0.25)",
   },
 
-  // Hồng Hồng guide character
+  // Hồng Hồng guide character (glossy style matching the illustrated map)
   hongHong: {
-    rimStroke: "#96311B", // Accent 700 outer contour
-    bodyOuter: "#B93E22", // Accent 600 outer rim
-    bodyCenter: "#E68D6F", // Accent 300 pale biconcave depression (U8)
-    highlight: "#FBEEE9", // Accent 50 surface reflection
-    eye: "#3B1A12", // Dark pupil
+    rimLight: "#F2574A", // Rim gradient top-left
+    rimDark: "#B8231D", // Rim gradient bottom-right
+    rimStroke: "#8E1A15", // Outer contour
+    centerLight: "#FFB3A6", // Pale biconcave depression (U8), lightest point
+    centerMid: "#F78174", // Depression edge, still lighter than the rim
+    centerShade: "rgba(142, 26, 21, 0.28)", // Inner lip shadow of the depression
+    highlight: "#FFFFFF", // Glossy reflection
+    eyeWhite: "#FFFFFF",
+    eye: "#2A0F0B", // Dark pupil
     eyeSparkle: "#FFFFFF",
-    blush: "#F28B7B", // Cheerful cheek blush
-    mouth: "#521D10", // Smile stroke
-    limb: "#96311B", // Legs and arms
-    foot: "#96311B",
-    shadow: "rgba(51, 48, 42, 0.22)",
+    blush: "#FF8FA0", // Cheek blush
+    mouth: "#5A140F", // Open-smile outline / inside
+    tongue: "#FF7A85",
+    limb: "#9E1F19", // Arms and legs
+    glove: "#FFFFFF",
+    boot: "#7A2A1E",
+    shadow: "rgba(122, 52, 20, 0.28)",
   },
 
-  // Clouds and fog of war
+  // Clouds and fog of war (fluffy style matching the illustrated map)
   fog: {
     white: "#FFFFFF",
     mist: "rgba(255, 255, 255, 0.92)",
     shadow: "rgba(176, 169, 151, 0.2)",
+    puffShade: "#E6E1F5", // Lavender underside of illustrated clouds
+    puffMid: "#F6F3FC",
+    puffEdge: "rgba(160, 148, 196, 0.35)",
+  },
+
+  // Raster illustration overlays (landscape map)
+  illustration: {
+    labelHalo: "0 0 6px #FFF6D9, 0 0 2px #FFF6D9", // Keeps the sea label legible over the art
   },
 } as const;

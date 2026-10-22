@@ -10,8 +10,8 @@ import { useProgress } from "@/storage/ProgressProvider";
 import { tokens } from "@/styles/color";
 import { mapPalette } from "@/styles/mapPalette";
 import HongHongSprite from "./HongHongSprite";
-import { buildWaypoints } from "./layout";
-import { buildMapModel, milestone } from "./mapModel";
+import { LANDSCAPE_VIEWBOX, PORTRAIT_VIEWBOX, buildWaypoints } from "./layout";
+import { buildMapModel, milestone, restingWaypointFor } from "./mapModel";
 import MapBottomSheet from "./MapBottomSheet";
 import MapNodeButton from "./MapNodeButton";
 import MapPreviewCard from "./MapPreviewCard";
@@ -21,6 +21,13 @@ import WorldArt from "./WorldArt";
 
 const LANDSCAPE_WPS = buildWaypoints("landscape");
 const PORTRAIT_WPS = buildWaypoints("portrait");
+
+// Viewbox units -> CSS percentages of the map frame.
+const pct = (v: number, size: number) => `${((v / size) * 100).toFixed(3)}%`;
+const lx = (x: number) => pct(x, LANDSCAPE_VIEWBOX.width);
+const ly = (y: number) => pct(y, LANDSCAPE_VIEWBOX.height);
+const px = (x: number) => pct(x, PORTRAIT_VIEWBOX.width);
+const py = (y: number) => pct(y, PORTRAIT_VIEWBOX.height);
 
 export default function AdventureMap() {
   const router = useRouter();
@@ -33,6 +40,10 @@ export default function AdventureMap() {
   const hasPlayer = Boolean(progress?.player);
 
   const currentMilestone = useMemo(() => (progress ? milestone(progress) : 0), [progress]);
+  const restWaypoint = useMemo(
+    () => (progress ? restingWaypointFor(progress, currentMilestone) : undefined),
+    [progress, currentMilestone],
+  );
 
   const playSfx = useCallback(
     (sfx: "success" | "error") => {
@@ -57,6 +68,7 @@ export default function AdventureMap() {
     fastForward,
   } = useRevealAnimation({
     milestone: currentMilestone,
+    restWaypoint,
     ready: isReady,
     hasPlayer,
     playSfx,
@@ -312,7 +324,10 @@ export default function AdventureMap() {
           position: "relative",
           width: "100%",
           maxWidth: { xs: 560, md: 1200 },
-          aspectRatio: { xs: "360 / 960", md: "1200 / 760" },
+          aspectRatio: {
+            xs: `${PORTRAIT_VIEWBOX.width} / ${PORTRAIT_VIEWBOX.height}`,
+            md: `${LANDSCAPE_VIEWBOX.width} / ${LANDSCAPE_VIEWBOX.height}`,
+          },
           mx: "auto",
           borderRadius: { xs: "22px", sm: "30px" },
           border: { xs: "4px solid #FFFFFF", sm: "6px solid #FFFFFF" },
@@ -343,15 +358,18 @@ export default function AdventureMap() {
           className="sea-label"
           aria-hidden="true"
           sx={{
+            // The portrait illustration has no open sea big enough for the label.
+            display: { xs: "none", md: "block" },
             position: "absolute",
-            left: { xs: "5%", md: "3.2%" },
-            top: { xs: "67.5%", md: "44.5%" },
+            left: "3.5%",
+            top: "37%",
             fontFamily: "'Be Vietnam Pro', sans-serif",
             fontStyle: "italic",
             fontWeight: 500,
             fontSize: { xs: "14px", md: "15px" },
             color: tokens.premium[700], // #82591D
             letterSpacing: "0.02em",
+            textShadow: mapPalette.illustration.labelHalo,
             pointerEvents: "none",
             userSelect: "none",
             zIndex: 1,
@@ -374,12 +392,12 @@ export default function AdventureMap() {
               sx={{
                 position: "absolute",
                 left: {
-                  xs: `${(bPort.x / 3.6).toFixed(3)}%`,
-                  md: `${(bLand.x / 12).toFixed(3)}%`,
+                  xs: px(bPort.x),
+                  md: lx(bLand.x),
                 },
                 top: {
-                  xs: `${(bPort.y / 9.6).toFixed(3)}%`,
-                  md: `${(bLand.y / 7.6).toFixed(3)}%`,
+                  xs: py(bPort.y),
+                  md: ly(bLand.y),
                 },
                 transform: "translate(-50%, -50%)",
                 width: { xs: 18, md: 20 },
@@ -429,12 +447,12 @@ export default function AdventureMap() {
               pointerEvents: "none",
               zIndex: 6,
               "--hh-x": {
-                xs: `${(currentWpPort.x / 3.6).toFixed(3)}%`,
-                md: `${(currentWpLand.x / 12).toFixed(3)}%`,
+                xs: px(currentWpPort.x),
+                md: lx(currentWpLand.x),
               },
               "--hh-y": {
-                xs: `${(currentWpPort.y / 9.6).toFixed(3)}%`,
-                md: `${(currentWpLand.y / 7.6).toFixed(3)}%`,
+                xs: py(currentWpPort.y),
+                md: ly(currentWpLand.y),
               },
               transitionProperty: "transform",
               transitionTimingFunction: "linear",
@@ -447,7 +465,9 @@ export default function AdventureMap() {
                 transform: atNode
                   ? {
                       xs: "translate(calc(-50% - 50px), -72%) !important",
-                      md: "translate(calc(-50% - 58px), -72%) !important",
+                      // Landscape art has background characters left of the nodes,
+                      // so Hồng Hồng waits on the right-hand side there.
+                      md: "translate(calc(-50% + 58px), -72%) !important",
                     }
                   : "translate(-50%, -92%) !important",
                 "& .hh-shadow": {
@@ -467,7 +487,7 @@ export default function AdventureMap() {
                   className="say"
                   sx={{
                     position: "absolute",
-                    left: atNode ? { xs: "-50px", md: "-58px" } : "0px",
+                    left: atNode ? { xs: "-50px", md: "58px" } : "0px",
                     bottom: atNode ? { xs: "56px", md: "65px" } : { xs: "70px", md: "80px" },
                     transform: "translateX(-50%)",
                     width: "max-content",
@@ -528,10 +548,10 @@ export default function AdventureMap() {
             {nodes.map((node) => {
               const wpL = LANDSCAPE_WPS[node.waypoint] ?? { x: 0, y: 0 };
               const wpP = PORTRAIT_WPS[node.waypoint] ?? { x: 0, y: 0 };
-              const xl = `${(wpL.x / 12).toFixed(3)}%`;
-              const yl = `${(wpL.y / 7.6).toFixed(3)}%`;
-              const xp = `${(wpP.x / 3.6).toFixed(3)}%`;
-              const yp = `${(wpP.y / 9.6).toFixed(3)}%`;
+              const xl = lx(wpL.x);
+              const yl = ly(wpL.y);
+              const xp = px(wpP.x);
+              const yp = py(wpP.y);
               const isGate = node.kind === "gate";
 
               return (
