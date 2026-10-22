@@ -119,27 +119,18 @@ export const INTRUSION_WIN =
   "Đã tìm đủ 3 vi khuẩn! Da là hàng rào bảo vệ đầu tiên. Khi da bị tổn thương, vi khuẩn có thể xâm nhập vào mô qua vết thương.";
 
 // ---- Level 2 (g2:37) ----
+// Updated 2026-10-22: white-cell icon with a phagocytosis animation; the follow-up MCQ was removed.
 
 export const GRID_SIZE = 5;
 export const GRID_START = 22;
 export const GRID_TARGETS: readonly number[] = [6, 13, 18];
 export const DISPATCH_LEGEND =
   "🧬 Chạm ô cạnh bạch cầu (⬆ ⬇ ⬅ ➡). Vị trí tế bào được cập nhật chính xác trên lưới.";
-export const DISPATCH_EAT = "🛡️ Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!";
+export const DISPATCH_EAT = "✨ Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!";
 export const DISPATCH_JUMP =
   "Bạch cầu chỉ di chuyển tới ô liền kề. Hãy hoạch định lộ trình thay vì nhảy ô!";
-export const DISPATCH_Q_TITLE = "🧠 Báo cáo chiến thuật";
-export const DISPATCH_Q = "Phát biểu nào mô tả đúng hiện tượng thực bào?";
-export const DISPATCH_OPTIONS: readonly string[] = [
-  "Một số bạch cầu có khả năng nhận diện, dùng chân giả bao lấy và tiêu hóa tác nhân gây bệnh.",
-  "Bạch cầu tiết huyết sắc tố làm vi khuẩn biến mất ngay.",
-  "Bạch cầu biến vi khuẩn thành hồng cầu để tái sử dụng.",
-];
-export const DISPATCH_ANSWER = 0;
 export const DISPATCH_WIN =
   "Thực bào là hiện tượng một số bạch cầu nhận diện, bao lấy và tiêu hóa tác nhân gây bệnh. Bạch cầu trung tính và đại thực bào là những tế bào có khả năng thực bào.";
-export const DISPATCH_WRONG =
-  "Chưa đúng. Huyết sắc tố thuộc hồng cầu, không phải phương tiện thực bào.";
 
 // ---- Level 5, tình huống 1 only (g2:70) ----
 

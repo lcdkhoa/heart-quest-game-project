@@ -1,22 +1,19 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { keyframes } from "@mui/system";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useAudio } from "@/audio/AudioProvider";
+import { useReducedMotion } from "@/components/icons";
 import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
-import Choices from "./Choices";
+import BloodPartIcon from "@/games/vuong-quoc-mau/BloodPartIcon";
 import {
-  DISPATCH_ANSWER,
   DISPATCH_EAT,
   DISPATCH_JUMP,
   DISPATCH_LEGEND,
-  DISPATCH_OPTIONS,
-  DISPATCH_Q,
-  DISPATCH_Q_TITLE,
   DISPATCH_WIN,
-  DISPATCH_WRONG,
   GRID_SIZE,
   GRID_START,
   GRID_TARGETS,
@@ -27,6 +24,44 @@ import {
 import { useImmuneLevel } from "./useImmuneLevel";
 
 const { instruction, guide, hint } = TEXTS[1];
+
+// Phagocytosis, played in the eaten cell once the white cell has moved in. --ox/--oy point back to
+// the cell it came from; STEP is one cell plus the grid gap (gap 0.75 = 6px).
+const EAT_MS = 900;
+const STEP = "(100% + 6px)";
+const FROM = `calc(var(--ox) * ${STEP}), calc(var(--oy) * ${STEP})`;
+// The pseudopod reaches out from the previous cell, then pulls back.
+const reach = keyframes`
+  0% { transform: rotate(var(--rot)) scaleX(0); }
+  30% { transform: rotate(var(--rot)) scaleX(1); }
+  65%, 100% { transform: rotate(var(--rot)) scaleX(0); }
+`;
+// The bacterium is dragged back into the white cell and engulfed.
+const engulf = keyframes`
+  0%, 30% { transform: translate(0, 0) scale(1); opacity: 1; }
+  65% { transform: translate(${FROM}) scale(0); opacity: 0; }
+  100% { transform: translate(${FROM}) scale(0); opacity: 0; }
+`;
+// Then the white cell steps into the emptied cell.
+const step = keyframes`
+  0%, 65% { transform: translate(${FROM}); }
+  100% { transform: translate(0, 0); }
+`;
+
+interface Eat {
+  cell: number;
+  ox: number;
+  oy: number;
+}
+
+const layer = {
+  position: "absolute",
+  inset: 0,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  pointerEvents: "none",
+} as const;
 
 const dist = (a: number, b: number) =>
   Math.abs(Math.floor(a / GRID_SIZE) - Math.floor(b / GRID_SIZE)) +
@@ -49,36 +84,44 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
   const [pos, setPos] = useState(GRID_START);
   const [targets, setTargets] = useState<ReadonlySet<number>>(new Set(GRID_TARGETS));
   const [moves, setMoves] = useState(0);
+  const [eat, setEat] = useState<Eat | null>(null);
   const [won, setWon] = useState(false);
+  const reduced = useReducedMotion();
   const [feedback, setFeedback] = useState<LevelFeedback | null>({
     tone: "info",
     text: START_FEEDBACK,
   });
 
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
-  const asking = targets.size === 0;
-
-  const fail = (text: string) => {
-    level.addError();
-    play("error");
-    setFeedback({ tone: "error", text: `❌ ${text}` });
-  };
-
   const goTo = (to: number) => {
-    if (asking) return;
+    if (won) return;
     if (dist(pos, to) !== 1) {
-      fail(DISPATCH_JUMP);
+      level.addError();
+      play("error");
+      setFeedback({ tone: "error", text: `❌ ${DISPATCH_JUMP}` });
       return;
     }
+    // The white cell always moves; entering a bacterium's cell eats it on the way in.
+    setPos(to);
+    setMoves((m) => m + 1);
     if (targets.has(to)) {
       const next = new Set(targets);
       next.delete(to);
       setTargets(next);
+      setEat({
+        cell: to,
+        ox: (pos % GRID_SIZE) - (to % GRID_SIZE),
+        oy: Math.floor(pos / GRID_SIZE) - Math.floor(to / GRID_SIZE),
+      });
       play("success");
-      setFeedback({ tone: "success", text: DISPATCH_EAT });
+      if (next.size === 0) {
+        setWon(true);
+        setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${DISPATCH_WIN}` });
+      } else {
+        setFeedback({ tone: "success", text: DISPATCH_EAT });
+      }
     } else {
-      setPos(to);
-      setMoves((m) => m + 1);
+      setEat(null);
       play("tap");
     }
   };
@@ -87,22 +130,9 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
     if (!e.key.startsWith("Arrow")) return;
     e.preventDefault();
     const to = neighbour(pos, e.key);
-    if (to === null || asking) return;
-    // The white cell moves to `to`, unless `to` holds a bacterium (eaten in place).
-    const landing = targets.has(to) ? pos : to;
+    if (to === null || won) return;
     goTo(to);
-    cells.current[landing]?.focus();
-  };
-
-  const answer = (i: number) => {
-    if (won) return;
-    if (i === DISPATCH_ANSWER) {
-      play("success");
-      setWon(true);
-      setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${DISPATCH_WIN}` });
-    } else {
-      fail(DISPATCH_WRONG);
-    }
+    cells.current[to]?.focus();
   };
 
   const takeHint = () => {
@@ -154,6 +184,7 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
       >
         {Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => {
           const here = i === pos;
+          const eating = here && !reduced && eat?.cell === i ? eat : null;
           return (
             <Box
               key={i}
@@ -172,6 +203,8 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
                 p: 0,
                 fontSize: "1.5rem",
                 cursor: "pointer",
+                position: "relative",
+                zIndex: eating ? 1 : undefined,
                 borderRadius: 2,
                 color: "var(--lh-text-primary)",
                 bgcolor: here ? "var(--lh-selection-bg)" : "var(--lh-surface-card)",
@@ -184,7 +217,53 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
                 },
               }}
             >
-              {here ? "🛡️" : targets.has(i) ? "🦠" : ""}
+              {eating && (
+                <Box
+                  key={`${eating.ox},${eating.oy},${moves}`}
+                  aria-hidden="true"
+                  style={
+                    {
+                      "--ox": eating.ox,
+                      "--oy": eating.oy,
+                      "--rot": `${Math.atan2(-eating.oy, -eating.ox)}rad`,
+                    } as CSSProperties
+                  }
+                  sx={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+                >
+                  <Box
+                    sx={{
+                      position: "absolute",
+                      left: `calc(50% + var(--ox) * ${STEP})`,
+                      top: `calc(38% + var(--oy) * ${STEP})`,
+                      width: `calc${STEP}`,
+                      height: "24%",
+                      transformOrigin: "0 50%",
+                      transform: "rotate(var(--rot)) scaleX(0)",
+                      borderRadius: 999,
+                      bgcolor: "var(--lh-surface-card)",
+                      border: "2px solid var(--lh-wbc-stroke)",
+                      animation: `${reach} ${EAT_MS}ms ease-in-out both`,
+                    }}
+                  />
+                  <Box sx={{ ...layer, animation: `${engulf} ${EAT_MS}ms ease-in both` }}>🦠</Box>
+                </Box>
+              )}
+              {here && (
+                <Box
+                  component="span"
+                  data-cell="wbc"
+                  sx={{
+                    ...layer,
+                    ...(eating && { animation: `${step} ${EAT_MS}ms ease-out both` }),
+                  }}
+                  style={
+                    eating ? ({ "--ox": eating.ox, "--oy": eating.oy } as CSSProperties) : undefined
+                  }
+                >
+                  <BloodPartIcon part="wbc" style={{ width: "70%", height: "70%" }} />
+                </Box>
+              )}
+              {!here && targets.has(i) && "🦠"}
             </Box>
           );
         })}
@@ -195,15 +274,6 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
       <Typography component="h2" sx={{ fontSize: "1.16rem", fontWeight: 900, mt: 1.5 }}>
         {`Vi khuẩn còn: ${targets.size} • Bước đi: ${moves}`}
       </Typography>
-      {asking && (
-        <Choices
-          title={DISPATCH_Q_TITLE}
-          question={DISPATCH_Q}
-          options={DISPATCH_OPTIONS}
-          disabled={won}
-          onPick={answer}
-        />
-      )}
     </LevelShell>
   );
 }

@@ -3,7 +3,6 @@ import { CHAPTERS } from "../../src/content/chapters";
 import { clot, clues, parts, answers } from "../../src/games/vuong-quoc-mau/content";
 import {
   ANTIGEN_OPTIONS,
-  DISPATCH_OPTIONS,
   MEMORY_EVENTS,
   MEMORY_OPTIONS,
   VACCINE_CASE,
@@ -97,9 +96,8 @@ export async function playChapter2(page: Page) {
   for (let i = 0; i < 3; i++) await bacteria.nth(i).click();
   await levelDone(page, /nhiem-vu-2$/);
 
-  // 2. Điều động bạch cầu: start at cell 22, eat 18, 13 and 6 through adjacent cells.
-  for (const c of [17, 18, 12, 13, 11, 6]) await press(page, `Ô ${c + 1}`);
-  await press(page, DISPATCH_OPTIONS[0]);
+  // 2. Điều động bạch cầu: start at cell 22, eat 18, 13 and 6; the white cell steps into each eaten cell.
+  for (const c of [17, 18, 13, 12, 11, 6]) await press(page, `Ô ${c + 1}`);
   await levelDone(page, /nhiem-vu-3$/);
 
   // 3. Giải mã kháng nguyên: round 2 is timed (15 s); the clicks below take well under a second.
