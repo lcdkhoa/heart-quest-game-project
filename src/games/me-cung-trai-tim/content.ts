@@ -1,4 +1,5 @@
-// Data ported verbatim from _baseline/games/game3.html (g3:702-797, 941, 958, 1238).
+// Data ported verbatim from _baseline/games/game3.html (g3:702-797, 941, 958, 1238); the rescue
+// level (level 3) comes from Charlie's Chương 3 HTML (`gasTasks`, `renderCells`, `renderPulse`).
 
 export type ChamberId = "ra" | "rv" | "la" | "lv";
 
@@ -11,7 +12,7 @@ export interface AnatomyItem {
 export const LEVEL_NAMES = [
   "Mở khóa trái tim",
   "Hành trình không lạc lối",
-  "Sửa bản đồ tuần hoàn",
+  "Đại giải cứu – Tiếp sức sự sống",
 ] as const;
 
 export const ANATOMY: readonly AnatomyItem[] = [
@@ -24,42 +25,77 @@ export const ANATOMY: readonly AnatomyItem[] = [
 export const HEART_WRONG_HINT =
   "Chưa đúng rồi! Hãy nhìn lại vị trí nhĩ ở trên, thất ở dưới và nhớ bên phải tim nằm ở phía trái hình.";
 
-export interface FixItem {
-  label: string;
-  wrong: string;
-  right: string;
-  options: readonly string[];
-  reason: string;
+export type GasPlace = "lung" | "blood";
+
+export interface GasToken {
+  id: string;
+  gas: "O₂" | "CO₂";
+  /** Where the bubble starts. */
+  place: GasPlace;
+  /** Where it has to go. */
+  target: GasPlace;
 }
 
-export const FIXES: readonly FixItem[] = [
-  {
-    label: "Động mạch phổi xuất phát từ ngăn tim nào?",
-    wrong: "Tâm thất trái",
-    right: "Tâm thất phải",
-    options: ["Tâm thất trái", "Tâm nhĩ phải", "Tâm thất phải"],
-    reason:
-      "Động mạch phổi nhận máu từ tâm thất phải và đưa máu đến phổi để thực hiện trao đổi khí.",
-  },
-  {
-    label: "Tĩnh mạch phổi đưa máu về ngăn nào?",
-    wrong: "Tâm nhĩ phải",
-    right: "Tâm nhĩ trái",
-    options: ["Tâm thất trái", "Tâm nhĩ phải", "Tâm nhĩ trái"],
-    reason: "Tĩnh mạch phổi đưa máu giàu oxygen về tâm nhĩ trái.",
-  },
-  {
-    label: "Chiều máu trong tĩnh mạch chủ?",
-    wrong: "Từ tâm nhĩ phải ra cơ thể",
-    right: "Từ cơ thể về tâm nhĩ phải",
-    options: [
-      "Từ tâm nhĩ phải ra cơ thể",
-      "Từ cơ thể về tâm nhĩ phải",
-      "Từ phổi đến tâm thất phải",
-    ],
-    reason: "Tĩnh mạch chủ đưa máu từ các cơ quan trở về tâm nhĩ phải.",
-  },
+export const GAS_TOKENS: readonly GasToken[] = [
+  { id: "o2-a", gas: "O₂", place: "lung", target: "blood" },
+  { id: "co2-a", gas: "CO₂", place: "blood", target: "lung" },
+  { id: "o2-b", gas: "O₂", place: "lung", target: "blood" },
+  { id: "co2-b", gas: "CO₂", place: "blood", target: "lung" },
 ];
+
+export const GAS_PLACE_LABEL: Record<GasPlace, string> = {
+  lung: "trong phế nang",
+  blood: "trong mao mạch máu",
+};
+
+export const GAS_TARGET_LABEL: Record<GasPlace, string> = {
+  blood: "Đưa vào máu",
+  lung: "Đưa ra phế nang",
+};
+
+export const BODY_CELLS = [
+  { id: "muscle", icon: "💪", name: "Tế bào cơ" },
+  { id: "brain", icon: "🧠", name: "Tế bào não" },
+  { id: "skin", icon: "🔬", name: "Tế bào da" },
+] as const;
+
+export const RESCUE_STAGES = [
+  {
+    icon: "🫁",
+    tab: "Trao đổi khí",
+    title: "Nạp năng lượng tại phổi",
+    sub: "Chạm vào bóng khí rồi chọn nơi khí cần đến. Có thể kéo thả trên máy tính.",
+    done: "✅ Hoàn thành! O₂ đi từ phế nang vào máu, CO₂ đi từ máu ra phế nang. +10 điểm",
+  },
+  {
+    icon: "✨",
+    tab: "Tiếp sức tế bào",
+    title: "Tiếp sức tế bào",
+    sub: "Chọn hoặc kéo O₂ từ Hồng Hồng đến từng tế bào đang thiếu khí.",
+    done: "✅ Ba tế bào đã được cung cấp O₂ để duy trì hoạt động sống! +10 điểm",
+  },
+  {
+    icon: "💗",
+    tab: "Nhịp tim chiến thắng",
+    title: "Kích hoạt nhịp tim chiến thắng",
+    sub: "Canh lúc vòng nhịp sáng xanh, bấm CO TIM đủ 3 lần.",
+    done: "Cơ thể đã được tiếp sức! Bạn hoàn thành cả ba chặng giải cứu!",
+  },
+] as const;
+
+export const GAS_WRONG = "Chưa đúng. Hãy nghĩ xem mỗi khí khuếch tán theo hướng nào ở phổi.";
+export const PULSE_WRONG = "Chưa đúng nhịp! Hãy bấm khi vòng nhịp chuyển sang màu xanh.";
+
+/** One heartbeat cycle; CO TIM counts only while the ring is green (38%–88% of the cycle). */
+export const PULSE_CYCLE_MS = 2600;
+export const PULSE_WINDOW = [0.38, 0.88] as const;
+export const PULSE_TARGET = 3;
+
+export const RESCUE_WIN = {
+  title: "GIẢI CỨU THÀNH CÔNG!",
+  text: "Bạn đã giúp Hồng Hồng trao đổi khí, tiếp sức cho 3 tế bào và kích hoạt 3 nhịp tim.",
+  fact: "🫁 O₂ đi từ phổi vào máu rồi đến tế bào. 💗 Hai tâm thất co để đẩy máu vào động mạch phổi và động mạch chủ.",
+};
 
 // Route data for the "Hành trình không lạc lối" level (Task 11).
 export interface RouteStep {

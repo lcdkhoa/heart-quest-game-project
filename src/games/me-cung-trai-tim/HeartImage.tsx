@@ -164,13 +164,7 @@ export default function HeartImage({ states, onSelect }: HeartImageProps) {
           <path
             d={active.d}
             fill="none"
-            stroke={
-              states[active.id] === "wrong"
-                ? STROKE.wrong
-                : states[active.id] === "glow"
-                  ? STROKE.glow
-                  : "var(--lh-relic-gold)"
-            }
+            stroke={STROKE[states[active.id] ?? "idle"]}
             strokeWidth={4}
             vectorEffect="non-scaling-stroke"
           />

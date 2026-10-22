@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { CHAPTERS } from "../../src/content/chapters";
 import { clot, clues, parts, answers } from "../../src/games/vuong-quoc-mau/content";
 import { MEMORY_QUESTIONS, VACCINE_CASE } from "../../src/games/phao-dai-mien-dich/content";
-import { FIXES, ROUTE } from "../../src/games/me-cung-trai-tim/content";
+import { ROUTE } from "../../src/games/me-cung-trai-tim/content";
 
 const NEXT = "Tiếp tục ➜";
 
@@ -128,9 +128,19 @@ export async function playChapter3(page: Page) {
   for (const s of ROUTE) await press(page, s.to);
   await levelDone(page, /nhiem-vu-3$/);
 
-  // 3. Sửa bản đồ
-  for (const [i, f] of FIXES.entries()) {
-    await page.getByRole("combobox", { name: `Sửa lỗi ${i + 1}` }).selectOption(f.right);
+  // 3. Đại giải cứu: gas exchange, oxygen to cells, three heartbeats on the green window
+  const tap = async (item: RegExp, target: RegExp) => {
+    await page.getByRole("button", { name: item }).first().click();
+    await page.getByRole("button", { name: target }).click();
+  };
+  for (let i = 0; i < 2; i++) {
+    await tap(/^O₂ trong phế nang/, /Đưa vào máu/);
+    await tap(/^CO₂ trong mao mạch máu/, /Đưa ra phế nang/);
+  }
+  for (const cell of [/Tế bào cơ/, /Tế bào não/, /Tế bào da/]) await tap(/^O₂$/, cell);
+  for (let i = 0; i < 3; i++) {
+    await expect(page.getByText("🟢 ĐẾN NHỊP!")).toBeVisible({ timeout: 5000 });
+    await press(page, "💗 CO TIM NGAY!");
   }
   await levelDone(page, /phan-thuong$/);
 
