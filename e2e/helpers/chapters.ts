@@ -2,7 +2,6 @@ import { expect, type Page } from "@playwright/test";
 import { CHAPTERS } from "../../src/content/chapters";
 import { clot, clues, parts, answers } from "../../src/games/vuong-quoc-mau/content";
 import {
-  ANTIGEN_OPTIONS,
   MEMORY_EVENTS,
   MEMORY_OPTIONS,
   VACCINE_CASE,
@@ -104,7 +103,6 @@ export async function playChapter2(page: Page) {
   await page.getByRole("button", { name: /vùng gắn lõm hình tam giác$/ }).click();
   await expect(page.getByText(/Mẫu 2\/2/)).toBeVisible();
   await page.getByRole("button", { name: /vùng gắn lõm hình tròn$/ }).click();
-  await press(page, ANTIGEN_OPTIONS[0]);
   await levelDone(page, /nhiem-vu-4$/);
 
   // 4. Trí nhớ miễn dịch

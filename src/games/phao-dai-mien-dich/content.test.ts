@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { fits } from "./bindingShapes";
 import {
-  ANTIGEN_ANSWER,
   ANTIGEN_MATCHED,
   ANTIGEN_NOTE,
-  ANTIGEN_OPTIONS,
-  ANTIGEN_Q,
   ANTIGEN_ROUND1_DONE,
   ANTIGEN_ROUNDS,
   ANTIGEN_WIN,
-  ANTIGEN_WRONG,
   ANTIGEN_WRONG_PICK,
   DISPATCH_EAT,
   DISPATCH_WIN,
@@ -62,12 +58,6 @@ describe("phao-dai-mien-dich content (Level 3 lock-and-key complementary fit)", 
       "Chưa chính xác! Vùng gắn của kháng thể chưa phù hợp với kháng nguyên. Hãy thử lại nhé!",
     );
     expect(ANTIGEN_WRONG_PICK.startsWith("❌")).toBe(false);
-    expect(ANTIGEN_Q).toBe("Vì sao kháng thể chỉ gắn đặc hiệu với những kháng nguyên phù hợp?");
-    expect(ANTIGEN_OPTIONS[0]).toBe(
-      "Vì vùng gắn của kháng thể có cấu trúc phù hợp với những vị trí nhất định trên kháng nguyên.",
-    );
-    expect(ANTIGEN_ANSWER).toBe(0);
     expect(ANTIGEN_WIN).toBe("Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.");
-    expect(ANTIGEN_WRONG).toBe("Chưa đúng. Hãy suy nghĩ về vùng gắn đặc hiệu của kháng thể.");
   });
 });

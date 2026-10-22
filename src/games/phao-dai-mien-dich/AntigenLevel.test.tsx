@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders, screen } from "../../../test/render";
 import AntigenLevel from "./AntigenLevel";
 import { fits, SHAPE_NAME } from "./bindingShapes";
-import { ANTIGEN_OPTIONS, ANTIGEN_Q, ANTIGEN_ROUNDS, ANTIGEN_WRONG_PICK } from "./content";
+import { ANTIGEN_ROUNDS, ANTIGEN_WRONG_PICK } from "./content";
 
 const mockPlay = vi.fn();
 vi.mock("@/audio/AudioProvider", () => ({ useAudio: () => ({ play: mockPlay }) }));
@@ -72,18 +72,17 @@ describe("AntigenLevel", () => {
 
     // Round 2
     expect(screen.getByText(/Kháng nguyên B/)).toBeInTheDocument();
+    // Matching the speed round completes the level: no follow-up question.
     click(matchingButton(1));
-    expect(screen.getByText(ANTIGEN_Q)).toBeInTheDocument();
-
-    // Question
-    click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
     expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
+    expect(screen.queryByText(/Giải thích nhanh/)).not.toBeInTheDocument();
+    expect(onComplete).not.toHaveBeenCalled();
 
     click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
   });
 
-  it("không lộ tên hình (SHAPE_NAME) ở mọi trạng thái: idle, rung sai, đã khớp, vòng 2, hết giờ, câu hỏi cuối, hoàn thành", async () => {
+  it("không lộ tên hình (SHAPE_NAME) ở mọi trạng thái: idle, rung sai, đã khớp, vòng 2, hết giờ, hoàn thành", async () => {
     vi.useFakeTimers();
     const { container } = setup();
 
@@ -114,12 +113,9 @@ describe("AntigenLevel", () => {
     click(screen.getByRole("button", { name: "Thử lại vòng tốc độ" }));
     assertNoShapeNameLeakage(container);
 
-    // 6. Khớp vòng 2 -> Câu hỏi cuối
+    // 6. Khớp vòng 2 -> Hoàn thành
     click(matchingButton(1));
-    assertNoShapeNameLeakage(container);
-
-    // 7. Hoàn thành
-    click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
+    expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
     assertNoShapeNameLeakage(container);
   });
 
@@ -257,7 +253,6 @@ describe("AntigenLevel", () => {
         await vi.advanceTimersByTimeAsync(700);
       });
       click(matchingButton(1));
-      click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
       click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
       expect(first.onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 0 });
       first.unmount();
@@ -273,7 +268,6 @@ describe("AntigenLevel", () => {
         await vi.advanceTimersByTimeAsync(700);
       });
       click(matchingButton(1));
-      click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
       click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
       expect(second.onComplete).toHaveBeenCalledWith({ raw: 70, max: 100, errors: 2, hints: 0 });
       second.unmount();
@@ -293,7 +287,6 @@ describe("AntigenLevel", () => {
     });
 
     click(matchingButton(1));
-    click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
     click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
 
     expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 1 });
@@ -340,7 +333,7 @@ describe("AntigenLevel", () => {
     });
 
     expect(screen.queryByText(/Hết giờ!/)).not.toBeInTheDocument();
-    expect(screen.getByText(ANTIGEN_Q)).toBeInTheDocument();
+    expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
   });
 
   it("hết giờ tính 1 lỗi, Thử lại đưa đồng hồ về 15 s và xoá rung, kết quả 85", async () => {
@@ -364,7 +357,6 @@ describe("AntigenLevel", () => {
     expect(screen.getByText("Còn 15 giây")).toBeInTheDocument();
 
     click(matchingButton(1));
-    click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
     click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
 
     expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 0 });
@@ -441,7 +433,7 @@ describe("AntigenLevel", () => {
     }
   });
 
-  it("câu hỏi cuối: sai thì +1 lỗi; đúng thì hiện HOÀN THÀNH! và khóa các lựa chọn", async () => {
+  it("khớp vòng tốc độ thì hoàn thành ngay, kháng thể bị khóa", async () => {
     vi.useFakeTimers();
     setup();
 
@@ -451,16 +443,11 @@ describe("AntigenLevel", () => {
     });
     click(matchingButton(1));
 
-    // Wrong answer
-    click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[1] }));
-    expect(screen.getByText(/Lỗi: 1/)).toBeInTheDocument();
-
-    // Right answer
-    click(screen.getByRole("button", { name: ANTIGEN_OPTIONS[0] }));
     expect(screen.getByText(/HOÀN THÀNH!/)).toBeInTheDocument();
-
-    for (const opt of ANTIGEN_OPTIONS) {
-      expect(screen.getByRole("button", { name: opt })).toBeDisabled();
+    expect(screen.getByText(/Lỗi: 0/)).toBeInTheDocument();
+    for (const b of screen.getAllByRole("button", { name: /^Kháng thể/ })) {
+      expect(b).toBeDisabled();
     }
+    expect(screen.getByRole("button", { name: "Tiếp tục ➜" })).toBeInTheDocument();
   });
 });

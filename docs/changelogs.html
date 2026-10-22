@@ -696,6 +696,9 @@
     { "id":"D-62", "date":"2026-10-22", "decision":"**Chương 2 nhiệm vụ 2 Điều động bạch cầu: khiên 🛡️ thành icon bạch cầu, có hiệu ứng thực bào, bỏ câu hỏi trắc nghiệm cuối.** Bạch cầu dùng `BloodPartIcon part=\"wbc\"` của chương 1. Bước vào ô có vi khuẩn giờ là **một** lượt: bạch cầu vươn chân giả sang, kéo vi khuẩn về nuốt rồi đi vào ô đó (900 ms, bỏ qua khi `prefers-reduced-motion`). Trước đây vi khuẩn bị ăn tại chỗ, bạch cầu đứng yên nên phải bấm thêm lần nữa mới vào ô (Charlie coi là lỗi). Bước ăn cũng tính vào \"Bước đi\". Câu \"Báo cáo chiến thuật\" cùng 3 đáp án bị xóa: ăn vi khuẩn cuối là hoàn thành, thông điệp thắng vẫn giữ định nghĩa thực bào.",
       "notes":"Charlie yêu cầu ngày 2026-10-22. Trạng thái game cập nhật ngay khi bấm, hiệu ứng chỉ là lớp trình bày trong ô đích (biến CSS `--ox`/`--oy`/`--rot`), nên không khóa thao tác và test không cần fake timer. Đường đi mẫu (test + e2e) đổi thành 17 → 18 → 13 → 12 → 11 → 6. `DISPATCH_EAT` đổi emoji 🛡️ → ✨. Câu trả lời đúng cũ có ý \"dùng chân giả\" nay được thể hiện bằng hiệu ứng.",
       "tags":["Game","Design","Testing"] },
+    { "id":"D-63", "date":"2026-10-22", "decision":"**Chương 2 nhiệm vụ 3 Giải mã kháng nguyên: bỏ câu hỏi \"Giải thích nhanh\".** Câu \"Vì sao kháng thể chỉ gắn đặc hiệu với những kháng nguyên phù hợp?\" cùng 3 đáp án bị xóa, giống nhiệm vụ 1 và 2. Chọn đúng kháng thể ở vòng tốc độ là hoàn thành, thông điệp thắng vẫn giữ ý \"vùng gắn quyết định tính đặc hiệu của kháng thể\".",
+      "notes":"Charlie yêu cầu ngày 2026-10-22. Điểm vẫn `immuneLevelScore(errors)`; lỗi chỉ còn từ chọn sai kháng thể, hết giờ hoặc dùng gợi ý. Xóa `ANTIGEN_Q_TITLE`, `ANTIGEN_Q`, `ANTIGEN_OPTIONS`, `ANTIGEN_ANSWER`, `ANTIGEN_WRONG`.",
+      "tags":["Game","Testing"] },
   ];
 
   // <</DECISIONS>>
