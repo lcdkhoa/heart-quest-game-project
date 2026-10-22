@@ -9,13 +9,12 @@ import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
 import CirculationMap from "./CirculationMap";
-import { LEVEL_NAMES, PULMONARY_DONE, SEGMENTS, STATIONS } from "./content";
+import { LEVEL_NAMES, PULMONARY_DONE, SEGMENTS, STATIONS, WRONG_TEXT } from "./content";
 
 const POINTS = 5;
 const MAX = SEGMENTS * POINTS;
 const WRONG_FLASH_MS = 520;
 const TOAST_MS = 4000;
-const WRONG_TEXT = "Chưa đúng, xin chọn lại.";
 
 const chip = (on: boolean, color: string) => ({
   display: "inline-block",

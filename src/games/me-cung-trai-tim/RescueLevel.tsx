@@ -1,48 +1,44 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
-import { useEffect, useRef, useState } from "react";
+import { Box, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { useAudio } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
+import ModernDialog from "@/components/ModernDialog";
+import ModernSnackbar from "@/components/ModernSnackbar";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
-import TapOrDrag from "@/games/engine/TapOrDrag";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
-import {
-  BODY_CELLS,
-  GAS_PLACE_LABEL,
-  GAS_TARGET_LABEL,
-  GAS_TOKENS,
-  GAS_WRONG,
-  LEVEL_NAMES,
-  PULSE_CYCLE_MS,
-  PULSE_TARGET,
-  PULSE_WINDOW,
-  PULSE_WRONG,
-  RESCUE_STAGES,
-  RESCUE_WIN,
-  type GasPlace,
-} from "./content";
+import AlveolusStage from "./AlveolusStage";
+import HeartbeatStage from "./HeartbeatStage";
+import TissueStage from "./TissueStage";
+import { LEVEL_NAMES, RESCUE_STAGES, RESCUE_WIN, WRONG_TEXT } from "./content";
+import type { RescueStageProps } from "./rescueParts";
 
 const POINTS = 10;
 const MAX = RESCUE_STAGES.length * POINTS;
-const ADVANCE_MS = 650;
-const PULSE_TICK_MS = 80;
-const OXYGEN = ["o2-0", "o2-1", "o2-2"] as const;
-
-const pulseFraction = (start: number) => ((Date.now() - start) % PULSE_CYCLE_MS) / PULSE_CYCLE_MS;
-const inWindow = (f: number) => f >= PULSE_WINDOW[0] && f <= PULSE_WINDOW[1];
+const ADVANCE_MS = 2200;
+const TOAST_MS = 4000;
+const STAGES: readonly ComponentType<RescueStageProps>[] = [
+  AlveolusStage,
+  TissueStage,
+  HeartbeatStage,
+];
 
 export default function RescueLevel({ onComplete }: LevelProps) {
   const session = useLevelSession(MAX);
   const { play } = useAudio();
+  const theme = useTheme();
+  const compact = useMediaQuery(theme.breakpoints.down("sm"));
   // 0-2: the three stages; 3: rescue complete.
   const [stage, setStage] = useState(0);
   const [cleared, setCleared] = useState(0);
-  const [gasDone, setGasDone] = useState<ReadonlySet<string>>(new Set());
-  const [cellsDone, setCellsDone] = useState<readonly string[]>([]);
-  const [pumps, setPumps] = useState(0);
+  const [step, setStep] = useState(0);
+  // The "Cách chơi" dialog opens by itself the first time each stage starts.
+  const [help, setHelp] = useState(true);
   const [feedback, setFeedback] = useState<LevelFeedback | null>(null);
+  // Counts wrong moves so the toast replays on each one.
+  const [toast, setToast] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -51,69 +47,25 @@ export default function RescueLevel({ onComplete }: LevelProps) {
     [],
   );
 
-  const clearStage = (i: number, advance: boolean) => {
+  const onWrong = useCallback(() => {
+    session.addError();
+    play("error");
+    setToast((t) => (t ?? 0) + 1);
+  }, [session, play]);
+
+  const onClear = useCallback(() => {
+    const i = stage;
     session.award(POINTS);
     setCleared(i + 1);
     play("success");
+    setToast(null);
     setFeedback({ tone: "success", text: RESCUE_STAGES[i].done });
-    if (!advance) {
+    timer.current = setTimeout(() => {
       setStage(i + 1);
-      return;
-    }
-    timer.current = setTimeout(() => setStage(i + 1), ADVANCE_MS);
-  };
-
-  const placeGas = (itemId: string, targetId: string) => {
-    const g = GAS_TOKENS.find((t) => t.id === itemId);
-    if (!g || gasDone.has(g.id) || cleared > 0) return;
-    if (targetId !== g.target) {
-      session.addError();
-      play("error");
-      setFeedback({ tone: "error", text: `💡 ${GAS_WRONG} Bạn có thể thử lại!` });
-      return;
-    }
-    const next = new Set(gasDone).add(g.id);
-    setGasDone(next);
-    if (next.size === GAS_TOKENS.length) clearStage(0, true);
-    else {
-      play("success");
-      setFeedback({
-        tone: "success",
-        text: `✅ Chính xác! Còn ${GAS_TOKENS.length - next.size} bóng khí.`,
-      });
-    }
-  };
-
-  const placeOxygen = (_itemId: string, cellId: string) => {
-    if (cellsDone.includes(cellId) || cleared > 1) return;
-    const next = [...cellsDone, cellId];
-    setCellsDone(next);
-    if (next.length === BODY_CELLS.length) clearStage(1, true);
-    else {
-      play("success");
-      setFeedback({ tone: "success", text: "✨ Tế bào đã nhận O₂ và khỏe lại!" });
-    }
-  };
-
-  const pump = (ok: boolean) => {
-    if (cleared > 2) return;
-    if (!ok) {
-      session.addError();
-      play("error");
-      setFeedback({ tone: "error", text: `💡 ${PULSE_WRONG}` });
-      return;
-    }
-    const next = pumps + 1;
-    setPumps(next);
-    if (next === PULSE_TARGET) clearStage(2, false);
-    else {
-      play("success");
-      setFeedback({
-        tone: "success",
-        text: `✅ Nhịp ${next}: hai tâm thất đẩy máu vào động mạch!`,
-      });
-    }
-  };
+      setStep(0);
+      if (i + 1 < RESCUE_STAGES.length) setHelp(true);
+    }, ADVANCE_MS);
+  }, [stage, session, play]);
 
   const finish = () => {
     const outcome = session.complete();
@@ -122,6 +74,8 @@ export default function RescueLevel({ onComplete }: LevelProps) {
 
   const finished = stage >= RESCUE_STAGES.length;
   const current = RESCUE_STAGES[Math.min(stage, RESCUE_STAGES.length - 1)];
+  const stageDone = cleared > stage;
+  const Stage = STAGES[stage];
 
   return (
     <LevelShell
@@ -140,39 +94,13 @@ export default function RescueLevel({ onComplete }: LevelProps) {
       }
     >
       <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 1,
-          mb: 1.5,
-        }}
-      >
-        <Typography
-          sx={{
-            fontWeight: 800,
-            fontSize: "0.85rem",
-            px: 1.25,
-            py: 0.5,
-            borderRadius: 999,
-            bgcolor: "var(--lh-quest-done-soft)",
-            color: "var(--lh-quest-done)",
-          }}
-        >
-          {`🚨 GIẢI CỨU CƠ THỂ · CHẶNG ${Math.min(stage + 1, 3)}/3`}
-        </Typography>
-        <Typography sx={{ fontWeight: 800, color: "var(--lh-blood-red)" }}>
-          {`${cleared * POINTS}/${MAX} điểm`}
-        </Typography>
-      </Box>
-      <Box
         component="ol"
+        aria-label="Các chặng giải cứu"
         sx={{
           listStyle: "none",
           p: 0,
           m: 0,
-          mb: 2,
+          mb: 1.5,
           display: "grid",
           gridTemplateColumns: "repeat(3, 1fr)",
           gap: 1,
@@ -187,10 +115,10 @@ export default function RescueLevel({ onComplete }: LevelProps) {
               key={s.tab}
               aria-current={active ? "step" : undefined}
               sx={{
-                textAlign: "center",
-                fontWeight: 700,
-                fontSize: { xs: "0.8rem", sm: "0.9rem" },
-                px: 1,
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                px: { xs: 1, sm: 1.5 },
                 py: 1,
                 borderRadius: 2,
                 border: "2px solid",
@@ -204,23 +132,83 @@ export default function RescueLevel({ onComplete }: LevelProps) {
                   : done
                     ? "var(--lh-quest-done-soft)"
                     : "transparent",
+                opacity: active || done ? 1 : 0.7,
               }}
             >
-              {`${done ? "✅" : s.icon} ${s.tab}`}
+              <Box
+                aria-hidden="true"
+                sx={{ fontSize: { xs: "1.3rem", sm: "1.6rem" }, lineHeight: 1 }}
+              >
+                {done ? "✅" : s.icon}
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    fontWeight: 800,
+                    fontSize: { xs: "0.78rem", sm: "0.92rem" },
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {s.tab}
+                </Typography>
+                <Typography
+                  sx={{
+                    display: { xs: "none", sm: "block" },
+                    fontSize: "0.78rem",
+                    color: "text.secondary",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {s.sub}
+                </Typography>
+              </Box>
             </Box>
           );
         })}
       </Box>
 
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
+        <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", whiteSpace: "nowrap" }}>
+          💓 Sinh lực cơ thể
+        </Typography>
+        <Box
+          role="progressbar"
+          aria-label="Sinh lực cơ thể"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round((cleared / RESCUE_STAGES.length) * 100)}
+          sx={{
+            flex: 1,
+            height: 12,
+            borderRadius: 999,
+            bgcolor: "var(--lh-track)",
+            overflow: "hidden",
+          }}
+        >
+          <Box
+            sx={{
+              height: "100%",
+              borderRadius: 999,
+              background: "linear-gradient(90deg, var(--lh-blood-red), var(--lh-feedback-success))",
+              transition: "width 0.8s ease-out",
+              "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+            }}
+            style={{ width: `${(cleared / RESCUE_STAGES.length) * 100}%` }}
+          />
+        </Box>
+        <Typography sx={{ fontWeight: 800, color: "var(--lh-blood-red)", whiteSpace: "nowrap" }}>
+          {`${cleared * POINTS}/${MAX} điểm`}
+        </Typography>
+      </Box>
+
       {finished ? (
         <Box sx={{ textAlign: "center", py: 2 }}>
           <Typography aria-hidden="true" sx={{ fontSize: "2.5rem", mb: 1 }}>
-            🫀 🩸 🏆
+            🫁 🩸 💗 🏆
           </Typography>
-          <Typography component="h3" sx={{ fontSize: "1.4rem", fontWeight: 900, mb: 1 }}>
+          <Typography component="h3" sx={{ fontSize: "1.4rem", fontWeight: 900, mb: 1.5 }}>
             {RESCUE_WIN.title}
           </Typography>
-          <Typography sx={{ fontWeight: 700, mb: 1.5 }}>{RESCUE_WIN.text}</Typography>
           <Typography
             sx={{
               display: "inline-block",
@@ -230,195 +218,147 @@ export default function RescueLevel({ onComplete }: LevelProps) {
               borderRadius: 2,
               bgcolor: "var(--lh-relic-gold-soft)",
               color: "var(--lh-relic-gold-text)",
-              mb: 1.5,
+              mb: 2,
             }}
           >
-            🏅 +30 điểm · Huy hiệu Tiếp sức sự sống
+            {`🏅 +${cleared * POINTS} điểm · Huy hiệu Tiếp sức sự sống`}
           </Typography>
-          <Typography color="text.secondary" sx={{ maxWidth: 680, mx: "auto" }}>
-            {RESCUE_WIN.fact}
-          </Typography>
+          <Box
+            component="ul"
+            sx={{
+              listStyle: "none",
+              p: 0,
+              m: 0,
+              mx: "auto",
+              maxWidth: 680,
+              display: "grid",
+              gap: 1,
+              textAlign: "left",
+            }}
+          >
+            {RESCUE_WIN.facts.map((f) => (
+              <Box
+                component="li"
+                key={f}
+                sx={{
+                  px: 1.75,
+                  py: 1.25,
+                  borderRadius: 2,
+                  bgcolor: "var(--lh-surface-page)",
+                  border: "1px solid var(--lh-border-subtle)",
+                  fontWeight: 600,
+                }}
+              >
+                {f}
+              </Box>
+            ))}
+          </Box>
         </Box>
       ) : (
         <>
-          <Typography component="h3" sx={{ fontSize: "1.2rem", fontWeight: 900 }}>
-            {current.title}
-          </Typography>
-          <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-            {current.sub}
-          </Typography>
-          {stage === 0 && (
-            <>
-              <TapOrDrag
-                disabled={cleared > 0}
-                itemsTitle="Bóng khí"
-                targetsTitle="Nơi khí cần đến"
-                items={GAS_TOKENS.filter((g) => !gasDone.has(g.id)).map((g) => ({
-                  id: g.id,
-                  label: `${g.gas} ${GAS_PLACE_LABEL[g.place]}`,
-                  icon: g.place === "lung" ? "🫁" : "🩸",
-                }))}
-                targets={(["blood", "lung"] as GasPlace[]).map((p) => ({
-                  id: p,
-                  label: `${p === "blood" ? "🩸" : "🫁"} ${GAS_TARGET_LABEL[p]}`,
-                }))}
-                onPlace={placeGas}
-                onTargetWithoutPick={() =>
-                  setFeedback({ tone: "info", text: "Chạm một bóng khí O₂ hoặc CO₂ trước nhé!" })
-                }
-              />
-              <Typography color="text.secondary" sx={{ mt: 1 }}>
-                {`Đã trao đổi: ${gasDone.size}/${GAS_TOKENS.length} bóng khí.`}
-              </Typography>
-            </>
-          )}
-          {stage === 1 && (
-            <>
-              <TapOrDrag
-                disabled={cleared > 1}
-                itemsTitle="🩸 Hồng Hồng mang O₂"
-                targetsTitle="Tế bào đang cần O₂"
-                items={OXYGEN.slice(cellsDone.length).map((id) => ({
-                  id,
-                  label: "O₂",
-                  icon: "💎",
-                }))}
-                targets={BODY_CELLS.map((c) => {
-                  const ok = cellsDone.includes(c.id);
-                  return {
-                    id: c.id,
-                    label: `${ok ? "😊" : "🥺"} ${c.name}`,
-                    filled: ok ? "✅ Đã nhận O₂" : "⚠️ Đang cần O₂",
-                    state: ok ? ("ok" as const) : undefined,
-                  };
-                })}
-                onPlace={placeOxygen}
-                onTargetWithoutPick={() =>
-                  setFeedback({
-                    tone: "info",
-                    text: "Hãy chọn hoặc kéo một viên O₂ từ Hồng Hồng!",
-                  })
-                }
-              />
-              <Typography color="text.secondary" sx={{ mt: 1 }}>
-                {`Đã tiếp sức: ${cellsDone.length}/${BODY_CELLS.length} tế bào.`}
-              </Typography>
-            </>
-          )}
-          {stage === 2 && <PulseStage pumps={pumps} onPump={pump} />}
-        </>
-      )}
-    </LevelShell>
-  );
-}
-
-interface PulseStageProps {
-  pumps: number;
-  onPump(inWindow: boolean): void;
-}
-
-/** A ring fills over one heartbeat; it turns green during the window when CO TIM counts. */
-function PulseStage({ pumps, onPump }: PulseStageProps) {
-  const start = useRef(0);
-  const [fraction, setFraction] = useState(0);
-  const [beat, setBeat] = useState(0);
-  useEffect(() => {
-    start.current = Date.now();
-    const id = setInterval(() => setFraction(pulseFraction(start.current)), PULSE_TICK_MS);
-    return () => clearInterval(id);
-  }, []);
-
-  const active = inWindow(fraction);
-  const press = () => {
-    const ok = inWindow(pulseFraction(start.current));
-    if (ok) {
-      start.current = Date.now();
-      setFraction(0);
-      setBeat((b) => b + 1);
-    }
-    onPump(ok);
-  };
-  const pct = `${(fraction * 100).toFixed(2)}%`;
-  const ring = active ? "var(--lh-feedback-success)" : "var(--lh-feedback-warning)";
-
-  return (
-    <Box
-      sx={{
-        display: "grid",
-        gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-        gap: 2.25,
-        alignItems: "center",
-      }}
-    >
-      <Box sx={{ textAlign: "center" }}>
-        <Box
-          key={beat}
-          aria-hidden="true"
-          sx={{
-            fontSize: "4.5rem",
-            lineHeight: 1,
-            mb: 1.5,
-            "@keyframes hq-beat": {
-              "0%": { transform: "scale(1)" },
-              "35%": { transform: "scale(1.25)" },
-              "100%": { transform: "scale(1)" },
-            },
-            animation: beat > 0 ? "hq-beat 420ms ease-out" : "none",
-            "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-          }}
-        >
-          💗
-        </Box>
-        <Box sx={{ display: "grid", gap: 0.75, fontWeight: 700 }}>
-          <span>🔵 Tâm thất phải → Phổi</span>
-          <span>🔴 Tâm thất trái → Cơ thể</span>
-        </Box>
-      </Box>
-      <Box sx={{ display: "grid", justifyItems: "center", gap: 1.25 }}>
-        <Box
-          data-testid="pulse-ring"
-          data-active={active}
-          aria-hidden="true"
-          sx={{
-            width: 132,
-            height: 132,
-            borderRadius: "50%",
-            display: "grid",
-            placeItems: "center",
-          }}
-          style={{ background: `conic-gradient(${ring} ${pct}, var(--lh-track) ${pct})` }}
-        >
           <Box
             sx={{
-              width: 100,
-              height: 100,
-              borderRadius: "50%",
-              bgcolor: "var(--lh-surface-card)",
-              display: "grid",
-              placeItems: "center",
-              fontSize: "2.4rem",
+              display: "flex",
+              gap: 1.5,
+              alignItems: "flex-start",
+              p: 1.5,
+              mb: 1.5,
+              borderRadius: 3,
+              bgcolor: "var(--lh-surface-page)",
+              border: "1px solid var(--lh-border-subtle)",
             }}
           >
-            💓
+            <Box
+              component="img"
+              src="/images/hong-hong-cutout.webp"
+              alt=""
+              sx={{ width: { xs: 48, sm: 64 }, height: "auto", flexShrink: 0 }}
+            />
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                <Typography component="h3" sx={{ fontSize: "1.1rem", fontWeight: 900, flex: 1 }}>
+                  {current.title}
+                </Typography>
+                <ModernButton buttonVariant="secondary" size="small" onClick={() => setHelp(true)}>
+                  ❓ Cách chơi
+                </ModernButton>
+              </Box>
+              <Typography aria-live="polite" color="text.secondary" sx={{ mt: 0.5 }}>
+                {stageDone ? current.done : current.intro}
+              </Typography>
+              <Box
+                component="ol"
+                sx={{ m: 0, mt: 1, p: 0, listStyle: "none", display: "grid", gap: 0.5 }}
+              >
+                {current.steps.map((s, i) => {
+                  const ok = stageDone || i < step;
+                  const now = !stageDone && i === step;
+                  return (
+                    <Box
+                      component="li"
+                      key={s}
+                      aria-current={now ? "step" : undefined}
+                      sx={{
+                        display: "flex",
+                        gap: 1,
+                        fontSize: "0.9rem",
+                        fontWeight: now ? 800 : 500,
+                        color: ok
+                          ? "var(--lh-feedback-success)"
+                          : now
+                            ? "text.primary"
+                            : "text.secondary",
+                        px: 1,
+                        py: 0.5,
+                        borderRadius: 1.5,
+                        bgcolor: now ? "var(--lh-relic-gold-soft)" : "transparent",
+                      }}
+                    >
+                      <span aria-hidden="true">{ok ? "✅" : now ? "👉" : `${i + 1}.`}</span>
+                      <span>{s}</span>
+                    </Box>
+                  );
+                })}
+              </Box>
+            </Box>
           </Box>
+          <Stage
+            key={stage}
+            paused={help || stageDone}
+            compact={compact}
+            onWrong={onWrong}
+            onStep={setStep}
+            onClear={onClear}
+          />
+        </>
+      )}
+
+      <ModernDialog
+        open={help && !finished}
+        onClose={() => setHelp(false)}
+        title={`${current.icon} Cách chơi · ${current.tab}`}
+        footer={
+          <ModernButton onClick={() => setHelp(false)}>Mình hiểu rồi, chơi thôi!</ModernButton>
+        }
+      >
+        <Box component="ol" sx={{ m: 0, pl: 2.5, display: "grid", gap: 1 }}>
+          {current.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
         </Box>
-        <Typography
-          aria-live="off"
-          sx={{
-            fontWeight: 800,
-            color: active ? "var(--lh-feedback-success)" : "var(--lh-feedback-warning)",
-          }}
-        >
-          {active ? "🟢 ĐẾN NHỊP!" : "🟠 Quan sát nhịp…"}
-        </Typography>
-        <ModernButton onClick={press} sx={{ minWidth: 220 }}>
-          💗 CO TIM NGAY!
-        </ModernButton>
-        <Typography sx={{ fontWeight: 700 }}>{`Nhịp đúng: ${pumps}/${PULSE_TARGET}`}</Typography>
-        <Typography color="text.secondary" sx={{ textAlign: "center" }}>
-          Hai tâm thất co, đưa máu vào các động mạch tương ứng.
-        </Typography>
-      </Box>
-    </Box>
+        <Typography sx={{ mt: 1.5, fontWeight: 600 }}>{current.tip}</Typography>
+      </ModernDialog>
+
+      <ModernSnackbar
+        key={toast ?? 0}
+        open={toast !== null}
+        message={WRONG_TEXT}
+        severity="error"
+        autoHideDuration={TOAST_MS}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        showClose
+        onClose={() => setToast(null)}
+      />
+    </LevelShell>
   );
 }

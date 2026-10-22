@@ -1,5 +1,5 @@
 // Data ported verbatim from _baseline/games/game3.html (g3:702-797, 941, 958, 1238); the rescue
-// level (level 3) comes from Charlie's Chương 3 HTML (`gasTasks`, `renderCells`, `renderPulse`).
+// level (level 3) follows Charlie's Chương 3 HTML, redesigned with Charlie on 2026-10-22.
 
 export type ChamberId = "ra" | "rv" | "la" | "lv";
 
@@ -25,77 +25,136 @@ export const ANATOMY: readonly AnatomyItem[] = [
 export const HEART_WRONG_HINT =
   "Chưa đúng rồi! Hãy nhìn lại vị trí nhĩ ở trên, thất ở dưới và nhớ bên phải tim nằm ở phía trái hình.";
 
-export type GasPlace = "lung" | "blood";
+/** Shown for every wrong move in chapter 3 levels 2 and 3; per Charlie the game never spells out the answer. */
+export const WRONG_TEXT = "Chưa đúng, xin chọn lại.";
 
-export interface GasToken {
-  id: string;
-  gas: "O₂" | "CO₂";
-  /** Where the bubble starts. */
-  place: GasPlace;
-  /** Where it has to go. */
-  target: GasPlace;
+export type Gas = "O₂" | "CO₂";
+
+export interface RescueStage {
+  icon: string;
+  tab: string;
+  sub: string;
+  title: string;
+  intro: string;
+  /** "Cách chơi": three steps, also ticked off live while playing. */
+  steps: readonly [string, string, string];
+  tip: string;
+  done: string;
 }
 
-export const GAS_TOKENS: readonly GasToken[] = [
-  { id: "o2-a", gas: "O₂", place: "lung", target: "blood" },
-  { id: "co2-a", gas: "CO₂", place: "blood", target: "lung" },
-  { id: "o2-b", gas: "O₂", place: "lung", target: "blood" },
-  { id: "co2-b", gas: "CO₂", place: "blood", target: "lung" },
-];
-
-export const GAS_PLACE_LABEL: Record<GasPlace, string> = {
-  lung: "trong phế nang",
-  blood: "trong mao mạch máu",
-};
-
-export const GAS_TARGET_LABEL: Record<GasPlace, string> = {
-  blood: "Đưa vào máu",
-  lung: "Đưa ra phế nang",
-};
-
-export const BODY_CELLS = [
-  { id: "muscle", icon: "💪", name: "Tế bào cơ" },
-  { id: "brain", icon: "🧠", name: "Tế bào não" },
-  { id: "skin", icon: "🔬", name: "Tế bào da" },
-] as const;
-
-export const RESCUE_STAGES = [
+// "Đại giải cứu" redesign approved by Charlie on 2026-10-22 (prototype artifact WVtR5p723nfPiaJ7DpquPK).
+export const RESCUE_STAGES: readonly RescueStage[] = [
   {
     icon: "🫁",
-    tab: "Trao đổi khí",
-    title: "Nạp năng lượng tại phổi",
-    sub: "Chạm vào bóng khí rồi chọn nơi khí cần đến. Có thể kéo thả trên máy tính.",
-    done: "✅ Hoàn thành! O₂ đi từ phế nang vào máu, CO₂ đi từ máu ra phế nang. +10 điểm",
+    tab: "Trạm phế nang",
+    sub: "Trao đổi khí ở phổi",
+    title: "Chặng 1 · Trạm phế nang",
+    intro:
+      "Bấm Hít vào để đưa không khí vào phế nang. Máu tới phổi đang chở nhiều CO₂. Chạm vào những bóng khí sẽ khuếch tán qua thành mỏng, rồi Thở ra nhé!",
+    steps: [
+      "Bấm nút 🌬️ Hít vào để không khí tràn vào phế nang.",
+      "Chạm vào bóng khí cần đi qua thành mỏng. Mỗi lần chạm, bóng bay sang phía bên kia.",
+      "Khi hồng cầu đã đỏ tươi, bấm 💨 Thở ra. Làm như vậy với 2 hồng cầu.",
+    ],
+    tip: "💡 Gợi nhớ: khí luôn khuếch tán từ nơi có nhiều sang nơi có ít.",
+    done: "Tuyệt! Hai hồng cầu đã nạp đầy O₂ ở phổi và thải hết CO₂. +10 điểm",
   },
   {
-    icon: "✨",
-    tab: "Tiếp sức tế bào",
-    title: "Tiếp sức tế bào",
-    sub: "Chọn hoặc kéo O₂ từ Hồng Hồng đến từng tế bào đang thiếu khí.",
-    done: "✅ Ba tế bào đã được cung cấp O₂ để duy trì hoạt động sống! +10 điểm",
+    icon: "🩸",
+    tab: "Giao O₂",
+    sub: "Trao đổi khí ở tế bào",
+    title: "Chặng 2 · Giao O₂ cho tế bào",
+    intro:
+      "Các tế bào đang thiếu O₂, thanh O₂ tụt dần! Kéo hoặc chạm O₂ từ hồng cầu vào tế bào, rồi đưa CO₂ mà tế bào thải ra vào máu.",
+    steps: [
+      "Chạm vào một bóng O₂ quanh hồng cầu. Bóng có viền vàng là đang được chọn.",
+      "Chạm vào tế bào đang thiếu O₂ để giao (trên máy tính có thể kéo thả bóng vào tế bào).",
+      "Tế bào nhận O₂ xong sẽ thải CO₂: chạm vào CO₂ rồi chạm vào mạch máu. Làm đủ 3 tế bào.",
+    ],
+    tip: "💡 Thanh dưới mỗi tế bào là lượng O₂. Tế bào cơ đang vận động nên dùng O₂ nhanh nhất.",
+    done: "Ba tế bào đã đủ O₂! Máu giờ đỏ thẫm, chở CO₂ theo tĩnh mạch về tim. +10 điểm",
   },
   {
     icon: "💗",
-    tab: "Nhịp tim chiến thắng",
-    title: "Kích hoạt nhịp tim chiến thắng",
-    sub: "Canh lúc vòng nhịp sáng xanh, bấm CO TIM đủ 3 lần.",
-    done: "Cơ thể đã được tiếp sức! Bạn hoàn thành cả ba chặng giải cứu!",
+    tab: "Nhịp tim",
+    sub: "Chu kì co dãn của tim",
+    title: "Chặng 3 · Nhịp tim chiến thắng",
+    intro:
+      "Tim co dãn theo chu kì. Bấm Nhĩ co hoặc Thất co đúng lúc đầu khối màu chạm vạch nhịp. Cần 3 chu kì trọn vẹn!",
+    steps: [
+      "Bấm ▶ Bắt đầu. Các khối màu sẽ trôi dần về vạch nhịp.",
+      "Khối hồng (Nhĩ) chạm vạch thì bấm Nhĩ co (phím F).",
+      "Khối đỏ (Thất co) chạm vạch thì bấm Thất co (phím J). Khối xám là lúc tim nghỉ, không bấm. Đủ 3 chu kì là thắng!",
+    ],
+    tip: "💡 Chu kì đầu tiên, nút cần bấm sẽ sáng viền vàng để bạn làm quen nhịp.",
+    done: "Tim đập khỏe, máu lại chảy khắp cơ thể! +10 điểm",
   },
-] as const;
+];
 
-export const GAS_WRONG = "Chưa đúng. Hãy nghĩ xem mỗi khí khuếch tán theo hướng nào ở phổi.";
-export const PULSE_WRONG = "Chưa đúng nhịp! Hãy bấm khi vòng nhịp chuyển sang màu xanh.";
+/** Stage 1: two red cells pass the alveolus. */
+export const ALVEOLUS_ROUNDS = 2;
+// Blood reaching the lungs is rich in CO₂ but still carries some O₂, and alveolar air always keeps
+// a little CO₂: those bubbles are the decoys (tapping them, or sending a bubble back, is wrong).
+export const ARRIVING_CELL: readonly Gas[] = ["CO₂", "CO₂", "O₂"];
+export const BREATH_IN: readonly Gas[] = ["O₂", "O₂"];
+/** Left in the alveolus from the previous breath, from the second red cell on. */
+export const ALVEOLAR_LEFTOVER: Gas = "CO₂";
 
-/** One heartbeat cycle; CO TIM counts only while the ring is green (38%–88% of the cycle). */
-export const PULSE_CYCLE_MS = 2600;
-export const PULSE_WINDOW = [0.38, 0.88] as const;
-export const PULSE_TARGET = 3;
+export type TissueId = "muscle" | "brain" | "skin";
+
+export interface Tissue {
+  id: TissueId;
+  name: string;
+  sub?: string;
+  /** O₂ level when the stage starts, 0–1. */
+  start: number;
+  /** O₂ used per second while waiting; the exercising muscle uses it fastest. */
+  rate: number;
+}
+
+export const TISSUES: readonly Tissue[] = [
+  { id: "muscle", name: "Tế bào cơ", sub: "đang vận động", start: 0.5, rate: 0.045 },
+  { id: "brain", name: "Tế bào não", start: 0.68, rate: 0.026 },
+  { id: "skin", name: "Tế bào da", start: 0.82, rate: 0.014 },
+];
+/** The bar never empties completely: the countdown only adds urgency, the stage cannot be lost. */
+export const TISSUE_FLOOR = 0.06;
+
+export type HeartPhaseId = "nhi" | "that" | "dan";
+
+/** One cardiac cycle (SGK Sinh học 8): 0,8 giây = nhĩ co 0,1 + thất co 0,3 + dãn chung 0,4. */
+export const HEART_PHASES: readonly { id: HeartPhaseId; name: string; sec: number }[] = [
+  { id: "nhi", name: "Nhĩ co", sec: 0.1 },
+  { id: "that", name: "Thất co", sec: 0.3 },
+  { id: "dan", name: "Dãn chung", sec: 0.4 },
+];
+/** The rhythm track plays the cycle 4 times slower than real life. */
+export const HEART_SLOWDOWN = 4;
+export const BEATS_TO_WIN = 3;
+/** Seconds of one slowed-down cycle on the track. */
+export const HEART_CYCLE_S = HEART_PHASES.reduce((s, p) => s + p.sec, 0) * HEART_SLOWDOWN;
+/** The first block reaches the line this long after ▶ Bắt đầu. */
+export const HEART_LEAD_S = 2.2;
+/** A press counts when it is this close (seconds) to the start of the block. */
+export const HEART_HIT_WINDOW_S = 0.3;
+/** Where a phase starts within one slowed-down cycle (seconds). */
+export function heartPhaseOffset(id: HeartPhaseId): number {
+  let t = 0;
+  for (const p of HEART_PHASES) {
+    if (p.id === id) break;
+    t += p.sec;
+  }
+  return t * HEART_SLOWDOWN;
+}
 
 export const RESCUE_WIN = {
   title: "GIẢI CỨU THÀNH CÔNG!",
-  text: "Bạn đã giúp Hồng Hồng trao đổi khí, tiếp sức cho 3 tế bào và kích hoạt 3 nhịp tim.",
-  fact: "🫁 O₂ đi từ phổi vào máu rồi đến tế bào. 💗 Hai tâm thất co để đẩy máu vào động mạch phổi và động mạch chủ.",
-};
+  facts: [
+    "🫁 Ở phổi, O₂ khuếch tán từ phế nang vào máu, CO₂ từ máu ra phế nang.",
+    "🩸 Ở các cơ quan, O₂ từ máu vào tế bào, CO₂ từ tế bào vào máu. Máu đỏ tươi thành đỏ thẫm.",
+    "💗 Mỗi chu kì tim khoảng 0,8 giây: nhĩ co 0,1 giây, thất co 0,3 giây, dãn chung 0,4 giây.",
+  ],
+} as const;
 
 // "Hành trình không lạc lối": the ten stations in the order blood visits them, starting and ending
 // at the right atrium. A wrong tap only asks to choose again; per Charlie (2026-10-22) the game
