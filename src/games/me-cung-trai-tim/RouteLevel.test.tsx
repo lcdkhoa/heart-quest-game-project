@@ -44,7 +44,7 @@ describe("RouteLevel", () => {
     const onComplete = setup();
     await tap("Động mạch chủ");
     expect(screen.getByText("Chưa đúng, xin chọn lại.")).toBeInTheDocument();
-    expect(screen.queryByText(new RegExp(STATIONS[0].hint))).not.toBeInTheDocument();
+    expect(screen.queryByText(/van ba lá/)).not.toBeInTheDocument();
     expect(document.querySelectorAll(".hq-edge")).toHaveLength(0);
     for (const n of ORDER) await tap(n);
     await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
