@@ -4,6 +4,7 @@ import { Box, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
+import ModernSnackbar from "@/components/ModernSnackbar";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
@@ -13,6 +14,7 @@ import { LEVEL_NAMES, PULMONARY_DONE, SEGMENTS, STATIONS } from "./content";
 const POINTS = 5;
 const MAX = SEGMENTS * POINTS;
 const WRONG_FLASH_MS = 520;
+const HINT_MS = 6000;
 
 const chip = (on: boolean, color: string) => ({
   display: "inline-block",
@@ -39,6 +41,9 @@ export default function RouteLevel({ onComplete }: LevelProps) {
   const [done, setDone] = useState(0);
   const [wrong, setWrong] = useState<{ i: number; key: number } | null>(null);
   const [feedback, setFeedback] = useState<LevelFeedback | null>(null);
+  // The map is taller than most screens, so the inline feedback under it is often out of view.
+  // A wrong tap shows its hint as a toast pinned to the viewport instead.
+  const [hint, setHint] = useState<{ text: string; key: number } | null>(null);
   const finished = done >= SEGMENTS;
   const at = done % SEGMENTS;
   // The red flash on a wrongly tapped station fades after the shake.
@@ -55,12 +60,14 @@ export default function RouteLevel({ onComplete }: LevelProps) {
       session.addError();
       play("error");
       setWrong((w) => ({ i, key: (w?.key ?? 0) + 1 }));
-      setFeedback({ tone: "error", text: `💡 Chưa đúng! ${STATIONS[at].hint}` });
+      setFeedback(null);
+      setHint((h) => ({ text: `💡 Chưa đúng! ${STATIONS[at].hint}`, key: (h?.key ?? 0) + 1 }));
       return;
     }
     session.award(POINTS);
     play("success");
     setWrong(null);
+    setHint(null);
     const n = done + 1;
     setDone(n);
     setFeedback({
@@ -177,6 +184,16 @@ export default function RouteLevel({ onComplete }: LevelProps) {
           Máu giàu O₂ (đỏ tươi)
         </span>
       </Box>
+      <ModernSnackbar
+        key={hint?.key ?? 0}
+        open={hint !== null}
+        message={hint?.text}
+        severity="error"
+        autoHideDuration={HINT_MS}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        showClose
+        onClose={() => setHint(null)}
+      />
     </LevelShell>
   );
 }
