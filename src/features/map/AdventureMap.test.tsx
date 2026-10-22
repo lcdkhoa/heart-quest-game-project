@@ -62,6 +62,8 @@ describe("AdventureMap", () => {
     // Waypoint 2 = chapter 1, level 2 bead
     expect(hongHong).toHaveAttribute("data-pos", "2");
     expect(hongHong.closest("[data-reveal]")).toHaveAttribute("data-reveal", "idle");
+    // Resting on a bead: the "Vào chơi" callout would sit under Hồng Hồng, so it is dropped
+    expect(document.querySelector(".node .bubble")).toBeNull();
     expect(mockPlay).not.toHaveBeenCalledWith("success");
   });
 
@@ -77,6 +79,7 @@ describe("AdventureMap", () => {
 
     // Welcome greeting
     expect(await screen.findByText(/Xin chào Bảo!/)).toBeInTheDocument();
+    expect(document.querySelector(".node .bubble")).toHaveTextContent("Vào chơi");
 
     // Hong Hong is at resting waypoint 0
     const hongHong = screen.getByTestId("hong-hong-guide");
@@ -211,6 +214,41 @@ describe("AdventureMap", () => {
     // Directly pushes to route
     expect(router.push).toHaveBeenCalledWith("/vuong-quoc-mau");
     expect(screen.queryByRole("button", { name: "Vào chương" })).not.toBeInTheDocument();
+  });
+
+  it("clicking a passed level bead replays that level; a locked bead only nudges", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "0");
+    const base = withPlayer("Lan");
+    const done = { raw: 10, max: 15, errors: 0, hints: 0, completedAt: "2026-10-21T08:00:00Z" };
+    const progress: Progress = {
+      ...base,
+      chapters: {
+        ...base.chapters,
+        "vuong-quoc-mau": {
+          ...base.chapters["vuong-quoc-mau"],
+          videoWatchedAt: "2026-10-21T07:00:00Z",
+          levels: { 1: done },
+        },
+      },
+    };
+    const { router } = await renderShell(<AdventureMap />, { progress });
+
+    const list = await screen.findByRole("list", { name: "Nhiệm vụ trên đường đi" });
+    expect(list.querySelectorAll("button.bead")).toHaveLength(11);
+
+    fireEvent.click(screen.getByRole("button", { name: /nhiệm vụ 1: .*Đã qua, 10\/40 điểm/ }));
+    expect(router.push).toHaveBeenCalledWith("/vuong-quoc-mau/nhiem-vu-1");
+
+    fireEvent.click(screen.getByRole("button", { name: /nhiệm vụ 2: .*Sẵn sàng/ }));
+    expect(router.push).toHaveBeenCalledWith("/vuong-quoc-mau/nhiem-vu-2");
+
+    router.push.mockClear();
+    const locked = screen.getByRole("button", { name: /Vương quốc Máu, nhiệm vụ 3:/ });
+    expect(locked).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(locked);
+    expect(router.push).not.toHaveBeenCalled();
+    expect(mockPlay).toHaveBeenCalledWith("error");
+    expect(screen.getByTestId("map-live-region")).toHaveTextContent("Qua nhiệm vụ 2 trước nhé!");
   });
 
   it("clicking during reveal animation fast-forwards immediately to destination", async () => {

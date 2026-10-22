@@ -1,4 +1,5 @@
 import { CHAPTERS } from "@/content/chapters";
+import type { ChapterSlug } from "@/content/types";
 import type { Progress } from "@/domain/progress";
 import { isChapterUnlocked } from "@/domain/progression";
 import { chapterScore, clearedCount } from "@/domain/scoring";
@@ -276,4 +277,71 @@ export function buildMapModel(p: Progress, revealedMilestone?: number): MapNode[
   });
 
   return nodes;
+}
+
+export type MapBeadState = "passed" | "ready" | "locked";
+
+export interface MapBead {
+  id: string; // `${chapter slug}-${level}`
+  chapter: ChapterSlug;
+  level: number;
+  waypoint: number;
+  state: MapBeadState;
+  href: string | null; // null when locked
+  title: string; // "2. Nối mạch kiến thức"
+  status: string; // "✓ 40/40 điểm" | "Sẵn sàng" | "Xem video để mở" | "Chưa mở"
+  ariaLabel: string;
+  lockedSay: string | null;
+}
+
+/**
+ * One bead per level along the route. Passed levels and the next playable one
+ * link straight to their mission route; the rest stay locked. Before the
+ * chapter video is watched the first bead leads to the video.
+ */
+export function buildBeadModel(p: Progress, revealedMilestone?: number): MapBead[] {
+  return CHAPTERS.flatMap((ch, i) => {
+    const unlocked =
+      isChapterUnlocked(p, ch.slug) && (revealedMilestone === undefined || revealedMilestone >= i);
+    const chapter = p.chapters[ch.slug];
+    const watched = chapter.videoWatchedAt !== null;
+    let nextOpen = true;
+
+    return ch.levels.map((lv) => {
+      const result = chapter.levels[lv.index];
+      let state: MapBeadState = "locked";
+      let href: string | null = null;
+      let status = "Chưa mở";
+      let lockedSay: string | null = null;
+
+      if (!unlocked) {
+        const prev = CHAPTERS[i - 1];
+        lockedSay = prev ? `Mình phải qua ${prev.mapName} trước đã!` : null;
+      } else if (result !== undefined) {
+        state = "passed";
+        href = `/${ch.slug}/nhiem-vu-${lv.index}`;
+        status = `✓ ${result.raw}/${lv.max} điểm`;
+      } else if (nextOpen) {
+        state = "ready";
+        nextOpen = false;
+        href = watched ? `/${ch.slug}/nhiem-vu-${lv.index}` : `/${ch.slug}`;
+        status = watched ? "Sẵn sàng" : "Xem video để mở";
+      } else {
+        lockedSay = `Qua nhiệm vụ ${lv.index - 1} trước nhé!`;
+      }
+
+      return {
+        id: `${ch.slug}-${lv.index}`,
+        chapter: ch.slug,
+        level: lv.index,
+        waypoint: CHAPTER_WAYPOINTS[ch.slug] + lv.index,
+        state,
+        href,
+        title: `${lv.index}. ${lv.title}`,
+        status,
+        ariaLabel: `${ch.mapName}, nhiệm vụ ${lv.index}: ${lv.title}. ${status.replace("✓ ", "Đã qua, ")}`,
+        lockedSay,
+      };
+    });
+  });
 }

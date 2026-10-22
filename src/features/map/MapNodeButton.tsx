@@ -9,6 +9,8 @@ export interface MapNodeButtonProps {
   node: MapNode;
   isPop?: boolean;
   isShake?: boolean;
+  /** Hồng Hồng is resting on a bead next to this node: drop the callout. */
+  hideBubble?: boolean;
   onPointerDown?: (e: React.PointerEvent<HTMLButtonElement>) => void;
   onTouchStart?: () => void;
   onClick?: () => void;
@@ -22,6 +24,7 @@ export default function MapNodeButton({
   node,
   isPop = false,
   isShake = false,
+  hideBubble = false,
   onPointerDown,
   onTouchStart,
   onClick,
@@ -114,7 +117,7 @@ export default function MapNodeButton({
       }}
     >
       {/* ─── Callout bubble for current node ─── */}
-      {isCurrent && (
+      {isCurrent && !hideBubble && (
         <Box
           component="span"
           className="bubble"
