@@ -8,7 +8,7 @@ import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
 import { ANATOMY, HEART_WRONG_HINT, LEVEL_NAMES, type ChamberId } from "./content";
-import HeartSvg, { CHAMBER_HITS, HEART_VIEWBOX, type ChamberState } from "./HeartSvg";
+import HeartImage, { type ChamberState } from "./HeartImage";
 
 const POINTS = 5;
 const MAX = ANATOMY.length * POINTS;
@@ -98,41 +98,7 @@ export default function HeartLevel({ onComplete }: LevelProps) {
             mx: "auto",
           }}
         >
-          <Box sx={{ position: "relative" }}>
-            <HeartSvg states={states} />
-            {ANATOMY.map((a) => {
-              const h = CHAMBER_HITS[a.id];
-              return (
-                <Box
-                  key={a.id}
-                  component="button"
-                  type="button"
-                  aria-label={a.name}
-                  onClick={() => choose(a.id)}
-                  sx={{
-                    position: "absolute",
-                    left: `${(h.x / HEART_VIEWBOX.w) * 100}%`,
-                    top: `${(h.y / HEART_VIEWBOX.h) * 100}%`,
-                    width: `${(h.w / HEART_VIEWBOX.w) * 100}%`,
-                    height: `${(h.h / HEART_VIEWBOX.h) * 100}%`,
-                    minWidth: 44,
-                    minHeight: 44,
-                    p: 0,
-                    m: 0,
-                    border: 0,
-                    background: "transparent",
-                    cursor: "pointer",
-                    borderRadius: 2,
-                    "&:hover": { background: "var(--lh-overlay-soft)" },
-                    "&:focus-visible": {
-                      outline: "3px solid var(--lh-action-primary)",
-                      outlineOffset: -3,
-                    },
-                  }}
-                />
-              );
-            })}
-          </Box>
+          <HeartImage states={states} onSelect={choose} />
         </Box>
         <Box>
           <Typography
@@ -151,7 +117,7 @@ export default function HeartLevel({ onComplete }: LevelProps) {
             {finished ? "Bốn ngăn tim đã được mở khóa!" : current.q}
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-            👆 Chạm vào một trong bốn ngăn tim có màu khác nhau
+            👆 Chạm trực tiếp vào một buồng tim trên hình.
           </Typography>
           <Typography sx={{ mb: 1 }}>
             💖 Vòng 1 chỉ gồm 4 lượt chạm ngắn gọn. Mỗi lựa chọn đúng: <b>5 điểm</b>.

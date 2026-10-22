@@ -705,6 +705,9 @@
     { "id":"D-65", "date":"2026-10-22", "decision":"**Chương 2 nhiệm vụ 5 Lá chắn vaccine: bỏ câu \"Bảo vệ kết luận\".** Chọn đúng bộ nhận định là hoàn thành. Lời chúc gộp lại thành một đoạn: nhận định phù hợp → giải thích của tình huống → \"Vì vậy, đã tiêm vaccine vẫn cần kết hợp các biện pháp phòng bệnh khác như giữ vệ sinh và bảo vệ da.\" (giữ ý của đáp án đúng cũ).",
       "notes":"Charlie yêu cầu ngày 2026-10-22. Xóa `VACCINE_REASON_*`; thêm `VACCINE_RIGHT`; `VACCINE_WIN` viết lại. Điểm vẫn `immuneLevelScore(errors)`.",
       "tags":["Game","Testing"] },
+    { "id":"D-66", "date":"2026-10-22", "decision":"**Chương 3 nhiệm vụ 1 Mở khóa trái tim: thay SVG tự vẽ bằng hình trái tim đánh số 1–4 lấy từ HTML Chương 3 của Charlie; rê chuột/chạm/focus vào một ngăn thì chính vùng hình của ngăn đó phóng to (×1.18) nổi lên trên.** Câu hỏi, thứ tự, điểm (5/lượt, tối đa 20) và lời gợi ý khi sai giữ nguyên (câu hỏi trong HTML trùng với `ANATOMY`). Dòng hướng dẫn đổi thành \"Chạm trực tiếp vào một buồng tim trên hình.\" theo HTML.",
+      "notes":"Charlie yêu cầu ngày 2026-10-22, không dùng lớp phủ màu như HTML. Ảnh PNG 2048×1310 (3,7 MB base64) được cắt theo viewBox `440 90 1220 1150` của HTML, lưu `public/images/heart-chambers.webp` (~61 KB); đường viền 4 ngăn lấy từ `chamberShapes` của HTML, dịch (-440, -90). Đã đối chiếu: 1 tâm nhĩ phải, 2 tâm thất phải, 3 tâm nhĩ trái, 4 tâm thất trái. Vùng phóng to là bản sao ảnh cắt theo `clipPath`, vẽ sau cùng để không bị ngăn bên cạnh che; trên cảm ứng ngăn vừa chạm giữ phóng to tới lần chạm sau. Tên truy cập của nút đổi từ tên ngăn sang \"Ngăn số N\" để không lộ đáp án. Xóa `HeartSvg.tsx`.",
+      "tags":["Game","Design","Testing"] },
   ];
 
   // <</DECISIONS>>
