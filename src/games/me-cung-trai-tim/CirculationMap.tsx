@@ -295,7 +295,8 @@ export default function CirculationMap({
           fill: "var(--lh-relic-gold-soft)",
           animation: `${glow} 1.6s ease-in-out infinite`,
         },
-        "& .hq-station[data-wrong='true']": { animation: `${shake} 0.38s` },
+        // Shake the inner card: a CSS transform on the station itself would replace its translate.
+        "& .hq-station[data-wrong='true'] .hq-card": { animation: `${shake} 0.38s` },
         "& .hq-station[data-wrong='true'] rect": {
           stroke: "var(--lh-feedback-error)",
           fill: "var(--lh-blood-soft)",
@@ -322,7 +323,7 @@ export default function CirculationMap({
           animation: `${spark} 0.6s ease-out forwards`,
         },
         "@media (prefers-reduced-motion: reduce)": {
-          "& .hq-edge-new, & .hq-flow, & .hq-flow-new, & .hq-hero-body, & .hq-station[data-state='current'] rect, & .hq-station[data-wrong='true']":
+          "& .hq-edge-new, & .hq-flow, & .hq-flow-new, & .hq-hero-body, & .hq-station[data-state='current'] rect, & .hq-station[data-wrong='true'] .hq-card":
             { animation: "none" },
           "& .hq-edge-new": { strokeDasharray: "none" },
         },
@@ -403,13 +404,15 @@ export default function CirculationMap({
             onClick={() => onPick(i)}
             onKeyDown={(e) => onKey(e, i)}
           >
-            <rect x={-L.w / 2} y={-CARD_H / 2} width={L.w} height={CARD_H} rx={16} />
-            <text className="hq-name" style={{ fontSize: compact ? 13.5 : 15 }}>
-              {st.name}
-            </text>
-            <text className="hq-sub" y={17} style={{ fontSize: compact ? 10.5 : 11.5 }}>
-              {st.sub}
-            </text>
+            <g className="hq-card">
+              <rect x={-L.w / 2} y={-CARD_H / 2} width={L.w} height={CARD_H} rx={16} />
+              <text className="hq-name" style={{ fontSize: compact ? 13.5 : 15 }}>
+                {st.name}
+              </text>
+              <text className="hq-sub" y={17} style={{ fontSize: compact ? 10.5 : 11.5 }}>
+                {st.sub}
+              </text>
+            </g>
           </g>
         );
       })}
