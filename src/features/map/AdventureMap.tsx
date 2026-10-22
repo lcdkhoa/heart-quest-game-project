@@ -533,6 +533,7 @@ export default function AdventureMap() {
                     node={node}
                     isPop={popKey === node.id}
                     isShake={shakeKey === node.id}
+                    hideBubble={!atNode && !running}
                     onPointerDown={handlePointerDown}
                     onTouchStart={handleTouchStart}
                     onClick={() => handleNodeClick(node)}

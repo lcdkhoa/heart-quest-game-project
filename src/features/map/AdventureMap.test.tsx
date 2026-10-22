@@ -62,6 +62,8 @@ describe("AdventureMap", () => {
     // Waypoint 2 = chapter 1, level 2 bead
     expect(hongHong).toHaveAttribute("data-pos", "2");
     expect(hongHong.closest("[data-reveal]")).toHaveAttribute("data-reveal", "idle");
+    // Resting on a bead: the "Vào chơi" callout would sit under Hồng Hồng, so it is dropped
+    expect(document.querySelector(".node .bubble")).toBeNull();
     expect(mockPlay).not.toHaveBeenCalledWith("success");
   });
 
@@ -77,6 +79,7 @@ describe("AdventureMap", () => {
 
     // Welcome greeting
     expect(await screen.findByText(/Xin chào Bảo!/)).toBeInTheDocument();
+    expect(document.querySelector(".node .bubble")).toHaveTextContent("Vào chơi");
 
     // Hong Hong is at resting waypoint 0
     const hongHong = screen.getByTestId("hong-hong-guide");
