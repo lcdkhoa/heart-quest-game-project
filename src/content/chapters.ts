@@ -78,7 +78,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     levels: [
       { index: 1, title: "Mở khóa trái tim", max: 20 },
       { index: 2, title: "Hành trình không lạc lối", max: 50 },
-      { index: 3, title: "Sửa bản đồ tuần hoàn", max: 30 },
+      { index: 3, title: "Đại giải cứu – Tiếp sức sự sống", max: 30 },
     ],
   },
 ];

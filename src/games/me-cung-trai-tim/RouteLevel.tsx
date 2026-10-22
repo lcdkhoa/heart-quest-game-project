@@ -1,50 +1,77 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
-import { useState } from "react";
+import { Box, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
-import CirculationSvg from "./CirculationSvg";
-import { LEVEL_NAMES, PATH, ROUTE, ROUTE_ADVANCE } from "./content";
+import CirculationMap from "./CirculationMap";
+import { LEVEL_NAMES, PULMONARY_DONE, SEGMENTS, STATIONS } from "./content";
 
-const POINTS = 10;
-const MAX = ROUTE.length * POINTS;
+const POINTS = 5;
+const MAX = SEGMENTS * POINTS;
+const WRONG_FLASH_MS = 520;
+
+const chip = (on: boolean, color: string) => ({
+  display: "inline-block",
+  fontWeight: 700,
+  fontSize: "0.85rem",
+  px: 1.5,
+  py: 0.5,
+  borderRadius: 999,
+  border: "1.5px dashed var(--lh-border-subtle)",
+  color: "text.secondary",
+  transition: "all 0.3s",
+  ...(on && {
+    borderStyle: "solid",
+    borderColor: color,
+    color,
+    bgcolor: `color-mix(in srgb, ${color} 12%, transparent)`,
+  }),
+});
 
 export default function RouteLevel({ onComplete }: LevelProps) {
   const session = useLevelSession(MAX);
   const { play } = useAudio();
-  const [step, setStep] = useState(0);
-  const [reached, setReached] = useState(0);
+  const compact = useMediaQuery(useTheme().breakpoints.down("sm"));
+  const [done, setDone] = useState(0);
+  const [wrong, setWrong] = useState<{ i: number; key: number } | null>(null);
   const [feedback, setFeedback] = useState<LevelFeedback | null>(null);
-  const finished = step >= ROUTE.length;
-  const shown = Math.min(step, ROUTE.length - 1);
-  const q = ROUTE[shown];
+  const finished = done >= SEGMENTS;
+  const at = done % SEGMENTS;
+  // The red flash on a wrongly tapped station fades after the shake.
+  useEffect(() => {
+    if (!wrong) return;
+    const t = setTimeout(() => setWrong(null), WRONG_FLASH_MS);
+    return () => clearTimeout(t);
+  }, [wrong]);
 
-  const choose = (pick: string) => {
-    if (finished) return;
-    if (pick !== q.to) {
+  const pick = (i: number) => {
+    if (finished || i === at) return;
+    const next = (at + 1) % SEGMENTS;
+    if (i !== next) {
       session.addError();
       play("error");
-      setFeedback({ tone: "error", text: `💡 ${q.hint}` });
+      setWrong((w) => ({ i, key: (w?.key ?? 0) + 1 }));
+      setFeedback({ tone: "error", text: `💡 Chưa đúng! ${STATIONS[at].hint}` });
       return;
     }
     session.award(POINTS);
     play("success");
-    const next = step + 1;
-    setStep(next);
-    if (next === ROUTE.length) {
-      setReached(PATH.length - 1);
-      setFeedback({ tone: "success", text: "✨ Hồng Hồng đã hoàn thành cả hai vòng tuần hoàn!" });
-    } else {
-      setReached(reached + ROUTE_ADVANCE[step]);
-      setFeedback({
-        tone: "success",
-        text: `✅ Đúng đường rồi! ${next === 2 ? "Tại phổi, máu nhận O₂ và thải CO₂." : "Đi tiếp nào!"}`,
-      });
-    }
+    setWrong(null);
+    const n = done + 1;
+    setDone(n);
+    setFeedback({
+      tone: "success",
+      text:
+        n === SEGMENTS
+          ? "✨ Hồng Hồng đã hoàn thành cả hai vòng tuần hoàn!"
+          : n === PULMONARY_DONE
+            ? "✅ Máu đã đi hết vòng tuần hoàn nhỏ: nhận O₂ ở phổi rồi về tâm nhĩ trái."
+            : `✅ Đúng đường! Tới ${STATIONS[next].name}.`,
+    });
   };
 
   const finish = () => {
@@ -68,60 +95,87 @@ export default function RouteLevel({ onComplete }: LevelProps) {
         ) : null
       }
     >
-      <Typography
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 1.5 }}>
+        <Typography component="span" sx={chip(true, "var(--lh-quest-done)")}>
+          {`🧭 Đã nối ${done}/${SEGMENTS} đoạn`}
+        </Typography>
+        <Typography component="span" sx={chip(done >= PULMONARY_DONE, "var(--lh-feedback-info)")}>
+          🫁 Vòng tuần hoàn nhỏ
+        </Typography>
+        <Typography component="span" sx={chip(finished, "var(--lh-blood-red)")}>
+          🌿 Vòng tuần hoàn lớn
+        </Typography>
+      </Box>
+      <Typography sx={{ fontWeight: 700, fontSize: "1.1rem", mb: 1.5 }}>
+        {finished ? (
+          "🏆 Bạn đã tự nối đúng cả hai vòng tuần hoàn!"
+        ) : (
+          <>
+            Hồng Hồng đang ở{" "}
+            <Box component="b" sx={{ color: "var(--lh-relic-gold-text)" }}>
+              {STATIONS[at].name}
+            </Box>
+            . Máu đi đến đâu tiếp theo?
+          </>
+        )}
+      </Typography>
+      <Box
         sx={{
-          display: "inline-block",
-          fontWeight: 700,
-          px: 1.5,
-          py: 0.5,
-          mb: 1.5,
-          borderRadius: 2,
-          bgcolor: "var(--lh-selection-bg)",
+          border: "1.5px solid var(--lh-border-subtle)",
+          borderRadius: 3,
+          bgcolor: "var(--lh-surface-page)",
+          p: { xs: 0.5, sm: 1 },
         }}
       >
-        {`🧭 NGÃ RẼ ${shown + 1} / ${ROUTE.length}`}
-      </Typography>
-      <CirculationSvg step={shown} reached={reached} complete={finished} />
-      {finished ? (
-        <Typography sx={{ fontWeight: 700, mt: 1.5 }}>
-          Máu đã đi trọn hai vòng tuần hoàn!
-        </Typography>
-      ) : (
-        <>
-          <Typography sx={{ fontWeight: 600, mt: 1.5, mb: 1.5 }}>
-            Từ <strong>{q.node}</strong>, máu đi đến đâu tiếp theo?
-          </Typography>
+        <CirculationMap
+          done={done}
+          wrong={wrong?.i ?? null}
+          wrongKey={wrong?.key ?? 0}
+          compact={compact}
+          onPick={pick}
+        />
+      </Box>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 2,
+          mt: 1.25,
+          color: "text.secondary",
+          fontSize: "0.875rem",
+          fontWeight: 600,
+        }}
+      >
+        <span>
           <Box
+            component="i"
             sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" },
-              gap: 1.25,
+              display: "inline-block",
+              width: 22,
+              height: 5,
+              borderRadius: 1,
+              mr: 0.75,
+              verticalAlign: "middle",
+              bgcolor: "var(--lh-feedback-info)",
             }}
-          >
-            {q.opts.map((o) => (
-              <ModernButton key={o} onClick={() => choose(o)}>
-                {o}
-              </ModernButton>
-            ))}
-          </Box>
-        </>
-      )}
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5 }}>
-        {["🫁 Nhận O₂ tại phổi", "🌿 Cung cấp O₂ ở cơ quan"].map((t) => (
-          <Typography
-            key={t}
-            component="span"
+          />
+          Máu nhiều CO₂ (đỏ thẫm)
+        </span>
+        <span>
+          <Box
+            component="i"
             sx={{
-              px: 1.25,
-              py: 0.5,
-              borderRadius: 2,
-              bgcolor: "var(--lh-selection-bg)",
-              fontSize: "0.9rem",
+              display: "inline-block",
+              width: 22,
+              height: 5,
+              borderRadius: 1,
+              mr: 0.75,
+              verticalAlign: "middle",
+              bgcolor: "var(--lh-blood-red)",
             }}
-          >
-            {t}
-          </Typography>
-        ))}
+          />
+          Máu giàu O₂ (đỏ tươi)
+        </span>
       </Box>
     </LevelShell>
   );
