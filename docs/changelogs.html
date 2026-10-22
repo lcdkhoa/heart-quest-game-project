@@ -681,6 +681,9 @@
     { "id":"D-57", "date":"2026-10-22", "decision":"**Bản đồ dọc (điện thoại) cũng dùng tranh minh họa; thay ảnh ngang bản sạch nhân vật.** Ảnh dọc `public/images/map/ban-do-doc.webp` (941×1672), khung dọc đổi sang viewBox **360×640** (9:16), toạ độ nút và đường cong trong `layout.ts` chỉnh theo tranh. Ảnh ngang được thay bằng bản user tạo lại, không còn nhân vật vẽ sẵn. `WorldArt` gộp hai bố cục vào một `ArtLayer` (ảnh + la bàn + mây che + mạch máu), bỏ toàn bộ đảo SVG cũ và bộ lọc làm xám.",
       "notes":"Nhãn “Biển huyết tương” ẩn trên điện thoại vì tranh dọc không có khoảng biển trống. Mỗi bố cục có gradient mây riêng (`cloud-puff-l` / `cloud-puff-p`), tránh trường hợp `url(#id)` trỏ vào một svg đang `display:none`. Ảnh lazy-load nên mỗi thiết bị chỉ tải ảnh của bố cục mình. e2e: `race-clock` AC-A8 vẫn đỏ sẵn trên `main`; test focus bottom sheet trong `map.spec` chập chờn từ trước (2/5 lần trên commit cũ).",
       "tags":["Design","Game"] },
+    { "id":"D-58", "date":"2026-10-22", "decision":"**Hạt nhiệm vụ trên đường mạch máu bấm được.** Hạt của nhiệm vụ đã qua mở thẳng `/<chuong>/nhiem-vu-<n>` để chơi lại; hạt kế tiếp (nhịp nhấp nháy) mở nhiệm vụ đó, hoặc trang video nếu chưa xem video. Hạt bị khóa chỉ rung và Hồng Hồng nói lý do, giống nút chương. Di chuột / focus bàn phím hiện tooltip nhỏ: tên nhiệm vụ + trạng thái (`✓ điểm`, `Sẵn sàng`, `Chưa mở`). User chọn phương án tooltip thay vì thẻ xem trước như nút chương.",
+      "notes":"Model ở `buildBeadModel` (`mapModel.ts`), href luôn khớp `canAccess` (có test). Chạm trên điện thoại vào thẳng nhiệm vụ, không mở bottom sheet. Vùng bấm 44px quanh hạt 18–20px; hạt nằm dưới nút chương (zIndex 2 < 3). Hạt của chương còn mây che trong lúc reveal vẫn khóa. Chưa xử lý: khi Hồng Hồng đứng ở hạt đầu của chương 2 (bản ngang) thì che bong bóng “Vào chơi”.",
+      "tags":["Design","Game"] },
   ];
 
   // <</DECISIONS>>

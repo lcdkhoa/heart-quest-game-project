@@ -4,6 +4,7 @@ import type { Progress } from "@/domain/progress";
 import { emptyProgress } from "@/domain/progress";
 import { canAccess } from "@/domain/progression";
 import {
+  buildBeadModel,
   buildMapModel,
   lastBeadWaypoint,
   milestone,
@@ -113,6 +114,72 @@ describe("mapModel", () => {
 
     // Past the chapters the node rules (gate, treasure)
     expect(restingWaypointFor(p0, 3)).toBe(restingWaypoint(3));
+  });
+
+  it("opens passed beads and the next level bead, keeps the rest locked", () => {
+    const level = { raw: 30, max: 40, errors: 0, hints: 0, completedAt: "2026-10-21T08:00:00Z" };
+    const p0 = makePlayerProgress();
+    const fresh = buildBeadModel(p0);
+    expect(fresh).toHaveLength(11);
+    expect(fresh.map((b) => b.waypoint)).toEqual([1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13]);
+    // Video not watched yet: the first bead sends the player to the video
+    expect(fresh[0]).toMatchObject({
+      state: "ready",
+      href: "/vuong-quoc-mau",
+      status: "Xem video để mở",
+    });
+    expect(fresh[1]).toMatchObject({
+      state: "locked",
+      href: null,
+      lockedSay: "Qua nhiệm vụ 1 trước nhé!",
+    });
+    expect(fresh[3]).toMatchObject({
+      state: "locked",
+      lockedSay: "Mình phải qua Vương quốc Máu trước đã!",
+    });
+
+    const watchedOne = makePlayerProgress({
+      chapters: {
+        ...p0.chapters,
+        "vuong-quoc-mau": {
+          ...p0.chapters["vuong-quoc-mau"],
+          videoWatchedAt: "2026-10-21T08:00:00Z",
+          levels: { 1: level },
+        },
+      },
+    });
+    const beads = buildBeadModel(watchedOne);
+    expect(beads[0]).toMatchObject({
+      state: "passed",
+      href: "/vuong-quoc-mau/nhiem-vu-1",
+      status: "✓ 30/40 điểm",
+    });
+    expect(beads[1]).toMatchObject({ state: "ready", href: "/vuong-quoc-mau/nhiem-vu-2" });
+    expect(beads[2].state).toBe("locked");
+    expect(beads[0].ariaLabel).toContain("Đã qua, 30/40 điểm");
+
+    // Every bead href to a level route passes the route guard
+    for (const b of beads) {
+      if (b.href?.includes("/nhiem-vu-")) {
+        expect(
+          canAccess(watchedOne, { kind: "level", chapter: b.chapter, level: b.level }).ok,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("keeps beads of a chapter still under fog locked during the reveal", () => {
+    const p = makePlayerProgress({
+      chapters: {
+        ...emptyProgress().chapters,
+        "vuong-quoc-mau": {
+          ...emptyProgress().chapters["vuong-quoc-mau"],
+          clearedAt: "2026-10-21T08:00:00Z",
+        },
+      },
+    });
+    expect(buildBeadModel(p)[3].state).toBe("ready");
+    expect(buildBeadModel(p, 0)[3].state).toBe("locked");
   });
 
   it("maps a chapter milestone to its last level bead", () => {
