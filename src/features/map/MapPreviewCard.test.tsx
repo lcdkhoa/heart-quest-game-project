@@ -144,26 +144,22 @@ describe("MapPreviewCard", () => {
     expect(imgLocked).toHaveStyle({ filter: "grayscale(1) contrast(.92)" });
   });
 
-  it("renders card-art with arch icon for gate node and down class", () => {
+  it("renders the gate illustration for gate node and down class", () => {
     const { container } = render(<MapPreviewCard node={mockGate} visible={true} />);
     const card = container.querySelector(".card");
     expect(card).toHaveClass("down");
     expect(card).not.toHaveClass("right");
 
-    const cardArt = container.querySelector(".card-art");
-    expect(cardArt).toBeInTheDocument();
-    expect(cardArt?.querySelector("svg")).toBeInTheDocument();
+    expect(container.querySelector("img")).toHaveAttribute("src", "/images/cua-ai.webp");
   });
 
-  it("renders card-art with chest icon for treasure node and both down and right classes", () => {
+  it("renders the treasure illustration for treasure node and both down and right classes", () => {
     const { container } = render(<MapPreviewCard node={mockTreasure} visible={true} />);
     const card = container.querySelector(".card");
     expect(card).toHaveClass("down");
     expect(card).toHaveClass("right");
 
-    const cardArt = container.querySelector(".card-art");
-    expect(cardArt).toBeInTheDocument();
-    expect(cardArt?.querySelector("svg")).toBeInTheDocument();
+    expect(container.querySelector("img")).toHaveAttribute("src", "/images/kho-bau.webp");
   });
 
   it("assigns down class to Chapter 3 (Mê cung Trái tim) per PT", () => {
