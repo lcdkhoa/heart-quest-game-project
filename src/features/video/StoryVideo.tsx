@@ -13,6 +13,7 @@ import Rewind10Icon from "@/components/icons/Rewind10Icon";
 import ModernButton from "@/components/ModernButton";
 import type { ChapterDef } from "@/content/types";
 import QuestCtaButton from "@/features/shell/QuestCtaButton";
+import { visuallyHiddenSx } from "@/styles/visuallyHidden";
 import { chooseSource } from "./chooseSource";
 import { Mp4Adapter } from "./Mp4Adapter";
 import type { PlayerAdapter, PlayerAdapterFactory, YouTubeAdapterFactory } from "./PlayerAdapter";
@@ -553,20 +554,7 @@ export default function StoryVideo({
       )}
 
       {/* Screen reader status for unlock */}
-      <Box
-        role="status"
-        sx={{
-          position: "absolute",
-          width: 1,
-          height: 1,
-          padding: 0,
-          margin: -1,
-          overflow: "hidden",
-          clip: "rect(0, 0, 0, 0)",
-          whiteSpace: "nowrap",
-          border: 0,
-        }}
-      >
+      <Box role="status" sx={visuallyHiddenSx}>
         {ended ? "Đã mở khóa nhiệm vụ!" : ""}
       </Box>
     </Box>

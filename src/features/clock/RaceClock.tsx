@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import ClockIcon from "@/components/icons/ClockIcon";
 import { formatClock, totalElapsedMs } from "@/domain/stageClock";
 import { useProgress } from "@/storage/ProgressProvider";
+import { visuallyHiddenSx } from "@/styles/visuallyHidden";
 import { useStageClock } from "./StageClockProvider";
 
 const blink = keyframes`
@@ -107,20 +108,7 @@ export default function RaceClock() {
             },
           }}
         />
-        <Box
-          component="span"
-          sx={{
-            position: "absolute",
-            width: 1,
-            height: 1,
-            padding: 0,
-            margin: -1,
-            overflow: "hidden",
-            clip: "rect(0, 0, 0, 0)",
-            whiteSpace: "nowrap",
-            border: 0,
-          }}
-        >
+        <Box component="span" sx={visuallyHiddenSx}>
           {isRunning ? "Đang chạy" : "Tạm dừng"}
         </Box>
       </Box>
