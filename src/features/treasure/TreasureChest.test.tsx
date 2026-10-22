@@ -9,21 +9,21 @@ const solved = () => ({
 });
 
 describe("TreasureChest", () => {
-  it("opening dispatches issueCertificate and navigates to /giay-chung-nhan", async () => {
+  it("opening dispatches issueCertificate and returns to the map", async () => {
     const { repo, router } = await renderShell(<TreasureChest />, { progress: solved() });
     await userEvent.click(await screen.findByRole("button", { name: "Mở rương kho báu" }));
     await waitFor(async () => expect((await repo.load())?.certificateIssuedAt).toBeTruthy());
-    expect(router.push).toHaveBeenCalledWith("/giay-chung-nhan");
+    expect(router.push).toHaveBeenCalledWith("/ban-do");
   });
 
   it("the '✨ MỞ KHO BÁU' button does the same, with confetti", async () => {
     const { router, container } = await renderShell(<TreasureChest />, { progress: solved() });
     await userEvent.click(await screen.findByRole("button", { name: "✨ MỞ KHO BÁU" }));
-    expect(router.push).toHaveBeenCalledWith("/giay-chung-nhan");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/ban-do"));
     expect(container.ownerDocument.querySelectorAll("[data-confetti]")).toHaveLength(75);
   });
 
-  it("when the certificate already exists, opening only navigates", async () => {
+  it("when the certificate already exists, opening goes straight to /giay-chung-nhan", async () => {
     const issued = "2026-10-19T08:00:00.000Z";
     const { repo, router } = await renderShell(<TreasureChest />, {
       progress: { ...solved(), certificateIssuedAt: issued },
