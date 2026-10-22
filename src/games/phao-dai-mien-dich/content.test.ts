@@ -10,6 +10,7 @@ import {
   DISPATCH_EAT,
   DISPATCH_WIN,
   LESSONS,
+  MEMORY_QUESTIONS,
   TEXTS,
 } from "./content";
 
@@ -59,5 +60,18 @@ describe("phao-dai-mien-dich content (Level 3 lock-and-key complementary fit)", 
     );
     expect(ANTIGEN_WRONG_PICK.startsWith("❌")).toBe(false);
     expect(ANTIGEN_WIN).toBe("Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.");
+  });
+});
+
+describe("phao-dai-mien-dich content (Level 4 chart questions)", () => {
+  it("has the 2 A/B/C questions Charlie specified with their correct answers", () => {
+    expect(MEMORY_QUESTIONS).toHaveLength(2);
+    const [q1, q2] = MEMORY_QUESTIONS;
+    expect(q1.options[q1.answer]).toBe("Nhanh hơn và mạnh hơn.");
+    expect(q2.options[q2.answer]).toBe("Vì có tế bào nhớ đặc hiệu đã được hình thành.");
+    for (const q of MEMORY_QUESTIONS) {
+      expect(q.options).toHaveLength(3);
+      expect(new Set(q.options).size).toBe(3);
+    }
   });
 });

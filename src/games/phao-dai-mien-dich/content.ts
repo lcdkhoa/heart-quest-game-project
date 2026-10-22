@@ -36,9 +36,9 @@ export const TEXTS: readonly LevelTexts[] = [
     hint: "Phần nhô của kháng nguyên phải lọt vừa vùng gắn lõm ở đầu kháng thể, giống chìa khóa vừa ổ khóa.",
   },
   {
-    instruction: "Sắp xếp sự kiện và đọc đồ thị.",
-    guide: "Chạm các thẻ theo trình tự.",
-    hint: "Thứ tự logic: gặp kháng nguyên → hoạt hóa tế bào miễn dịch → tạo tế bào nhớ → gặp lại cùng kháng nguyên.",
+    instruction: "Đọc đồ thị và trả lời 2 câu hỏi.",
+    guide: "Quan sát hai đường cong rồi chọn đáp án phù hợp.",
+    hint: "So sánh độ dốc và độ cao của hai đường cong. Lần gặp lại, cơ thể đã có sẵn tế bào nhớ đặc hiệu.",
   },
   {
     instruction: "Chọn mọi nhận định đúng về vaccine.",
@@ -178,62 +178,57 @@ export const ANTIGEN_TIMEOUT = "Hết giờ! Bạn có thể làm lại vòng t�
 export const ANTIGEN_WIN = "Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.";
 
 // ---- Level 4 (g2:68) ----
+// Updated 2026-10-22: the event-ordering step and its MCQ became 2 A/B/C questions on the chart.
 
-export interface MemoryEvent {
-  id: number;
-  text: string;
-}
-
-/** Display order is deliberately scrambled; the correct order is by `id` 0..3. */
-export const MEMORY_EVENTS: readonly MemoryEvent[] = [
-  { id: 2, text: "Hình thành quần thể tế bào nhớ" },
-  { id: 0, text: "Kháng nguyên lần đầu xâm nhập" },
-  { id: 3, text: "Cùng kháng nguyên xâm nhập lần hai" },
-  { id: 1, text: "Tế bào miễn dịch đặc hiệu được hoạt hóa" },
-];
-export const MEMORY_ORDER = [0, 1, 2, 3] as const;
 export const MEMORY_CHART_LABEL =
   "Biểu đồ mô phỏng đáp ứng miễn dịch lần đầu chậm và thấp, lần hai nhanh và mạnh";
 export const MEMORY_CHART_NOTE = "Đây là đồ thị định tính, không thể hiện trị số đo thực tế.";
-export const MEMORY_STEP_TITLE = "1. Sắp xếp chuỗi sự kiện";
-export const MEMORY_EMPTY = "Chạm từng sự kiện theo thứ tự...";
-export const MEMORY_UNDO = "↶ Bỏ bước cuối";
-export const MEMORY_RESET = "↻ Làm lại";
-export const MEMORY_WRONG_ORDER =
-  "Thứ tự chưa hợp lý. Hãy bắt đầu từ lần đầu gặp kháng nguyên và chỉ sau đó mới có tế bào nhớ.";
-export const MEMORY_Q_TITLE = "2. Giải thích đồ thị";
-export const MEMORY_Q = "Yếu tố chính làm đáp ứng lần hai thường nhanh và mạnh hơn là gì?";
-export const MEMORY_OPTIONS: readonly string[] = [
-  "Cơ thể đã có tế bào nhớ đặc hiệu với kháng nguyên đó.",
-  "Hồng cầu sản xuất kháng thể nhiều gấp đôi.",
-  "Mọi vi khuẩn trong lần thứ hai đều yếu đi.",
+export const MEMORY_TITLE = "🔎 Thử thách: Giải mã đồ thị";
+
+export interface MemoryQuestion {
+  question: string;
+  options: readonly string[];
+  answer: number;
+  /** Shown after a wrong pick (without the leading ❌). */
+  wrong: string;
+}
+
+export const MEMORY_QUESTIONS: readonly MemoryQuestion[] = [
+  {
+    question:
+      "So với lần đầu, khi gặp lại cùng kháng nguyên, đáp ứng miễn dịch thường như thế nào?",
+    options: ["Nhanh hơn và mạnh hơn.", "Chậm hơn và yếu hơn.", "Hoàn toàn không có đáp ứng."],
+    answer: 0,
+    wrong:
+      'Chưa đúng. Hãy so sánh hai đường cong: đường "Gặp lại" đi lên sớm hơn và lên cao hơn đường "Lần đầu".',
+  },
+  {
+    question: "Vì sao cơ thể có thể phản ứng như vậy?",
+    options: [
+      "Vì có tế bào nhớ đặc hiệu đã được hình thành.",
+      "Vì hồng cầu có thể tự tạo kháng thể.",
+      "Vì lần gặp lại, kháng nguyên chắc chắn yếu hơn.",
+    ],
+    answer: 0,
+    wrong:
+      "Chưa đúng. Hồng cầu không tạo kháng thể, và kháng nguyên lần sau không chắc yếu hơn. Hãy nghĩ tới trí nhớ miễn dịch.",
+  },
 ];
-export const MEMORY_ANSWER = 0;
+export const MEMORY_Q1_RIGHT = '✅ Chính xác! Đường "Gặp lại" đi lên sớm hơn và cao hơn hẳn.';
 export const MEMORY_WIN =
   "Tế bào nhớ đặc hiệu giúp đáp ứng miễn dịch thứ cấp thường nhanh và hiệu quả hơn.";
-export const MEMORY_WRONG =
-  "Hồng cầu không sản xuất kháng thể. Sự khác biệt gắn với trí nhớ miễn dịch đặc hiệu.";
 
 // ---- Level 5 texts (g2:70) ----
+// Updated 2026-10-22: the follow-up "Bảo vệ kết luận" MCQ was removed; its lesson moved into VACCINE_WIN.
 
 export const VACCINE_KICKER = "HỘI ĐỒNG CHUYÊN GIA NHÍ • PHIÊN 1/1";
 export const VACCINE_SIDE =
   "Hãy cân nhắc từng phương án. Chọn sai, Hồng Hồng sẽ giải thích để bạn sửa.";
 export const VACCINE_VERIFY = "🔍 Trình bày kết luận hội đồng";
 export const VACCINE_EMPTY = "Hội đồng cần lựa chọn các nhận định trước khi kết luận.";
-export const VACCINE_REASON_TITLE = "🎤 Bảo vệ kết luận";
-export const VACCINE_REASON_Q =
-  "Một bạn hỏi: “Tiêm vaccine rồi có cần phòng bệnh nữa không?”. Đâu là cách lý giải thuyết phục?";
-export const VACCINE_REASON_OPTIONS: readonly string[] = [
-  "Vẫn cần, vì vaccine không bảo vệ tuyệt đối trong mọi trường hợp và cần kết hợp biện pháp phòng bệnh khác.",
-  "Không cần, vaccine thay thế hoàn toàn hàng rào da và vệ sinh.",
-  "Không cần, vì vaccine loại bỏ mọi tác nhân gây bệnh trong môi trường.",
-];
-export const VACCINE_REASON_ANSWER = 0;
-export const VACCINE_REASON_WRONG =
-  "Lý giải chưa chính xác. Hãy liên hệ đến mức bảo vệ và trí nhớ miễn dịch.";
+export const VACCINE_RIGHT = "Các nhận định hội đồng chọn đều phù hợp.";
 export const VACCINE_WIN =
-  "Vaccine kích thích miễn dịch nhưng không thay thế mọi biện pháp phòng bệnh.";
+  "Vì vậy, đã tiêm vaccine vẫn cần kết hợp các biện pháp phòng bệnh khác như giữ vệ sinh và bảo vệ da.";
 export const vaccineSelectionWrong = (missed: number, wrong: number) =>
   `Chưa chính xác: có ${missed} nhận định đúng chưa được chọn và ${wrong} nhận định chưa đúng đang được chọn. Hãy đọc lại, không chọn bằng cách đoán mò.`;
 

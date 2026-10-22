@@ -6,7 +6,6 @@ import { useAudio } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
-import Choices from "./Choices";
 import {
   LEVEL_NAMES,
   START_FEEDBACK,
@@ -14,11 +13,7 @@ import {
   VACCINE_CASE,
   VACCINE_EMPTY,
   VACCINE_KICKER,
-  VACCINE_REASON_ANSWER,
-  VACCINE_REASON_OPTIONS,
-  VACCINE_REASON_Q,
-  VACCINE_REASON_TITLE,
-  VACCINE_REASON_WRONG,
+  VACCINE_RIGHT,
   VACCINE_SIDE,
   VACCINE_VERIFY,
   VACCINE_WIN,
@@ -32,7 +27,6 @@ export default function VaccineLevel({ onComplete }: LevelProps) {
   const level = useImmuneLevel();
   const { play } = useAudio();
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
-  const [verified, setVerified] = useState(false);
   const [won, setWon] = useState(false);
   const [feedback, setFeedback] = useState<LevelFeedback | null>({
     tone: "info",
@@ -58,23 +52,13 @@ export default function VaccineLevel({ onComplete }: LevelProps) {
     const missed = right.filter((x) => !selected.has(x)).length;
     const wrong = [...selected].filter((x) => !right.includes(x)).length;
     if (missed || wrong) return fail(vaccineSelectionWrong(missed, wrong));
+    // A correct selection completes the level.
     play("success");
-    setVerified(true);
+    setWon(true);
     setFeedback({
       tone: "success",
-      text: `✅ Các nhận định được lựa chọn đều phù hợp. ${VACCINE_CASE.explain}`,
+      text: `✅ HOÀN THÀNH! ${VACCINE_RIGHT} ${VACCINE_CASE.explain} ${VACCINE_WIN}`,
     });
-  };
-
-  const reason = (i: number) => {
-    if (won) return;
-    if (i === VACCINE_REASON_ANSWER) {
-      play("success");
-      setWon(true);
-      setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${VACCINE_WIN}` });
-    } else {
-      fail(VACCINE_REASON_WRONG);
-    }
   };
 
   const takeHint = () => {
@@ -127,24 +111,15 @@ export default function VaccineLevel({ onComplete }: LevelProps) {
             key={text}
             sx={{ alignItems: "flex-start", m: 0, minHeight: 44 }}
             control={
-              <Checkbox checked={selected.has(i)} disabled={verified} onChange={() => toggle(i)} />
+              <Checkbox checked={selected.has(i)} disabled={won} onChange={() => toggle(i)} />
             }
             label={text}
           />
         ))}
       </Box>
-      <ModernButton onClick={verify} disabled={verified} sx={{ mt: 1.5 }}>
+      <ModernButton onClick={verify} disabled={won} sx={{ mt: 1.5 }}>
         {VACCINE_VERIFY}
       </ModernButton>
-      {verified && (
-        <Choices
-          title={VACCINE_REASON_TITLE}
-          question={VACCINE_REASON_Q}
-          options={VACCINE_REASON_OPTIONS}
-          disabled={won}
-          onPick={reason}
-        />
-      )}
     </LevelShell>
   );
 }

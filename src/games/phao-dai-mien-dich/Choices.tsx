@@ -1,18 +1,28 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
+import type { ReactNode } from "react";
 import ModernButton from "@/components/ModernButton";
 
 interface ChoicesProps {
   title: string;
-  question?: string;
+  question?: ReactNode;
   options: readonly string[];
   disabled?: boolean;
+  /** Prefix each option with A., B., C. (decorative: the accessible name stays the option text). */
+  lettered?: boolean;
   onPick(index: number): void;
 }
 
 /** Multiple-choice block shown after the interactive part of a level. */
-export default function Choices({ title, question, options, disabled, onPick }: ChoicesProps) {
+export default function Choices({
+  title,
+  question,
+  options,
+  disabled,
+  lettered,
+  onPick,
+}: ChoicesProps) {
   return (
     <Box sx={{ mt: 2 }}>
       <Typography component="h2" sx={{ fontSize: "1.16rem", fontWeight: 900, mb: 0.5 }}>
@@ -28,6 +38,11 @@ export default function Choices({ title, question, options, disabled, onPick }: 
             onClick={() => onPick(i)}
             sx={{ justifyContent: "flex-start", textAlign: "left", whiteSpace: "normal" }}
           >
+            {lettered && (
+              <Box component="span" aria-hidden="true" sx={{ mr: 1, fontWeight: 900 }}>
+                {`${String.fromCharCode(65 + i)}.`}
+              </Box>
+            )}
             {text}
           </ModernButton>
         ))}
