@@ -389,6 +389,11 @@ describe("mapModel", () => {
       expect(nodes[4].status).toBe("Đã nhận giấy chứng nhận");
       expect(nodes[4].hint).toBe("Bấm để xem giấy chứng nhận");
       expect(nodes[4].actionLabel).toBe("Xem giấy chứng nhận");
+
+      // While the map is still revealing up to milestone 3 or 4, the chest is not shown as opened yet
+      expect(buildMapModel(p, 3)[4].state).toBe("locked");
+      expect(buildMapModel(p, 4)[4].state).toBe("current");
+      expect(buildMapModel(p, 5)[4].state).toBe("cleared");
     });
 
     it("distinguishes current chapter hint by video watched and levels passed", () => {

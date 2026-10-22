@@ -18,6 +18,7 @@ const ARRIVAL_LINES: Record<number, string> = {
   2: `Đã mở khóa ${CHAPTERS[2]?.mapName ?? "Mê cung Trái tim"}!`,
   3: "Đủ ba bảo vật rồi! Vào Cửa ải cuối thôi!",
   4: "Rương kho báu đã mở!",
+  5: "Kho báu đã mở!",
 };
 
 export interface UseRevealAnimationOptions {
@@ -240,7 +241,7 @@ export function useRevealAnimation({
           ? "me-cung-trai-tim"
           : currentMilestone === 3
             ? "gate"
-            : currentMilestone === 4
+            : currentMilestone >= 4
               ? "treasure"
               : null;
 

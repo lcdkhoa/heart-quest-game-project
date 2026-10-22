@@ -337,6 +337,47 @@ describe("AdventureMap", () => {
     expect(mockPlay).not.toHaveBeenCalledWith("success");
   });
 
+  it("milestone 3 -> 5 (chest opened before seeing the map): hops from the gate to the treasure and announces it", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "3");
+    const m5Progress: Progress = {
+      ...withAllCleared(withPlayer("Lan")),
+      gateSolvedAt: "2026-10-20T08:00:00.000Z",
+      certificateIssuedAt: "2026-10-20T08:00:00.000Z",
+    };
+
+    const view = await renderShell(
+      <StrictMode>
+        <AdventureMap />
+      </StrictMode>,
+      { progress: m5Progress },
+    );
+
+    vi.useFakeTimers();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const hongHong = screen.getByTestId("hong-hong-guide");
+    const board = hongHong.closest("[data-reveal]");
+    expect(board).toHaveAttribute("data-reveal", "running");
+    // The chest stays locked until Hồng Hồng arrives
+    const treasure = () => document.querySelector('[data-node-id="treasure"]');
+    expect(treasure()).toHaveAttribute("aria-disabled", "true");
+
+    act(() => {
+      vi.advanceTimersByTime(6500);
+    });
+
+    expect(hongHong).toHaveAttribute("data-pos", "17");
+    expect(treasure()).toHaveAttribute("aria-disabled", "false");
+    expect(board).toHaveAttribute("data-reveal", "idle");
+    expect(localStorage.getItem(MAP_SEEN_KEY)).toBe("5");
+    expect(screen.getByTestId("map-live-region")).toHaveTextContent("Kho báu đã mở!");
+
+    view.unmount();
+  });
+
   it("seen > now (reset or switched player): snaps directly to current milestone without animating, persists new seen", async () => {
     localStorage.setItem(MAP_SEEN_KEY, "3");
 

@@ -28,8 +28,13 @@ export default function TreasureChest() {
     busy.current = true;
     setOpened(true);
     play("success");
-    if (!hasCertificate) await dispatch({ type: "issueCertificate" });
-    router.push("/giay-chung-nhan");
+    if (hasCertificate) {
+      router.push("/giay-chung-nhan");
+      return;
+    }
+    await dispatch({ type: "issueCertificate" });
+    // The map plays Hồng Hồng's hop to the treasure island; the certificate is one tap away there.
+    router.push("/ban-do");
   };
 
   return (

@@ -186,7 +186,7 @@ export async function playChapter3(page: Page) {
   await collectReward(page, ch.relicName);
 }
 
-/** Map -> gate (match relics to roles) -> treasure chest -> certificate. */
+/** Map -> gate (match relics to roles) -> treasure chest -> map -> certificate. */
 export async function openTreasure(page: Page) {
   await press(page, /^Cửa ải cuối/);
   await expect(page).toHaveURL(/\/cua-ai-cuoi$/);
@@ -197,5 +197,11 @@ export async function openTreasure(page: Page) {
   await press(page, "✨ MỞ CỔNG KHO BÁU");
   await expect(page).toHaveURL(/\/kho-bau$/);
   await press(page, "✨ MỞ KHO BÁU");
+  // Back on the map Hồng Hồng hops to the treasure island, then the chest leads to the certificate.
+  await expect(page).toHaveURL(/\/ban-do$/);
+  await expect(page.locator("[data-reveal]")).toHaveAttribute("data-reveal", "idle", {
+    timeout: 10000,
+  });
+  await press(page, /^Kho báu Sự sống/);
   await expect(page).toHaveURL(/\/giay-chung-nhan$/);
 }

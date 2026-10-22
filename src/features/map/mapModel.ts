@@ -218,7 +218,8 @@ export function buildMapModel(p: Progress, revealedMilestone?: number): MapNode[
   });
 
   // 3. Treasure node
-  const hasCertificate = p.certificateIssuedAt !== null;
+  const hasCertificate =
+    p.certificateIssuedAt !== null && (revealedMilestone === undefined || revealedMilestone >= 5);
 
   let trState: MapNodeState;
   let trHref: string | null = null;
