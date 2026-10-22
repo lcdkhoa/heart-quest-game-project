@@ -8,7 +8,7 @@ import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
 import { ANATOMY, HEART_WRONG_HINT, LEVEL_NAMES, type ChamberId } from "./content";
-import HeartImage, { type ChamberState } from "./HeartImage";
+import HeartImage, { HEART_BG, type ChamberState } from "./HeartImage";
 
 const POINTS = 5;
 const MAX = ANATOMY.length * POINTS;
@@ -93,7 +93,8 @@ export default function HeartLevel({ onComplete }: LevelProps) {
             border: "2px solid var(--lh-border-subtle)",
             borderRadius: 3,
             p: 1.5,
-            maxWidth: 560,
+            bgcolor: HEART_BG,
+            maxWidth: 480,
             width: "100%",
             mx: "auto",
           }}
