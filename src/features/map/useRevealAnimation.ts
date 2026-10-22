@@ -22,6 +22,8 @@ const ARRIVAL_LINES: Record<number, string> = {
 
 export interface UseRevealAnimationOptions {
   milestone: 0 | 1 | 2 | 3 | 4 | 5;
+  /** Where Hồng Hồng rests (see `restingWaypointFor`); defaults to the milestone's node. */
+  restWaypoint?: number;
   ready: boolean;
   hasPlayer: boolean;
   onArrival?: (milestone: number) => void;
@@ -30,6 +32,7 @@ export interface UseRevealAnimationOptions {
 
 export function useRevealAnimation({
   milestone: currentMilestone,
+  restWaypoint,
   ready,
   hasPlayer,
   onArrival,
@@ -78,8 +81,8 @@ export function useRevealAnimation({
     };
   }, []);
 
-  const targetWp = restingWaypoint(currentMilestone);
-  const plan = planReveal(seen, currentMilestone);
+  const targetWp = restWaypoint ?? restingWaypoint(currentMilestone);
+  const plan = planReveal(seen, currentMilestone, targetWp);
 
   const [pos, setPos] = useState<number>(() => {
     if (reducedMotion || !plan.animate || !isDocVisible) return targetWp;
@@ -104,11 +107,17 @@ export function useRevealAnimation({
 
   const [prevMilestone, setPrevMilestone] = useState(currentMilestone);
   const [prevVisible, setPrevVisible] = useState(isDocVisible);
+  const [prevTarget, setPrevTarget] = useState(targetWp);
 
-  if (prevMilestone !== currentMilestone || prevVisible !== isDocVisible) {
+  if (
+    prevMilestone !== currentMilestone ||
+    prevVisible !== isDocVisible ||
+    prevTarget !== targetWp
+  ) {
     setPrevMilestone(currentMilestone);
     setPrevVisible(isDocVisible);
-    const p = planReveal(seen, currentMilestone);
+    setPrevTarget(targetWp);
+    const p = planReveal(seen, currentMilestone, targetWp);
     if (!p.animate || reducedMotion || !isDocVisible) {
       setPos(targetWp);
       setRunning(false);
@@ -197,7 +206,7 @@ export function useRevealAnimation({
       return;
     }
 
-    const p = planReveal(currentSeen, currentMilestone);
+    const p = planReveal(currentSeen, currentMilestone, targetWp);
 
     // Already seen or no animation planned (e.g. 4 -> 5)
     if (!p.animate) {

@@ -43,6 +43,28 @@ describe("AdventureMap", () => {
     vi.useRealTimers();
   });
 
+  it("returning mid-chapter: Hong Hong waits on the bead of the last level passed", async () => {
+    localStorage.setItem(MAP_SEEN_KEY, "0");
+    const base = withPlayer("Lan");
+    const done = { raw: 10, max: 10, errors: 0, hints: 0, completedAt: "2026-10-21T08:00:00Z" };
+    const progress: Progress = {
+      ...base,
+      chapters: {
+        ...base.chapters,
+        "vuong-quoc-mau": { ...base.chapters["vuong-quoc-mau"], levels: { 1: done, 2: done } },
+      },
+    };
+
+    await renderShell(<AdventureMap />, { progress });
+
+    expect(await screen.findByText(/Xin chào Lan!/)).toBeInTheDocument();
+    const hongHong = screen.getByTestId("hong-hong-guide");
+    // Waypoint 2 = chapter 1, level 2 bead
+    expect(hongHong).toHaveAttribute("data-pos", "2");
+    expect(hongHong.closest("[data-reveal]")).toHaveAttribute("data-reveal", "idle");
+    expect(mockPlay).not.toHaveBeenCalledWith("success");
+  });
+
   it("first visit (seen === null): no animation, sets seen = 0, Hong Hong stays at waypoint 0", async () => {
     expect(localStorage.getItem(MAP_SEEN_KEY)).toBeNull();
 

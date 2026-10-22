@@ -11,7 +11,7 @@ import { tokens } from "@/styles/color";
 import { mapPalette } from "@/styles/mapPalette";
 import HongHongSprite from "./HongHongSprite";
 import { LANDSCAPE_VIEWBOX, PORTRAIT_VIEWBOX, buildWaypoints } from "./layout";
-import { buildMapModel, milestone } from "./mapModel";
+import { buildMapModel, milestone, restingWaypointFor } from "./mapModel";
 import MapBottomSheet from "./MapBottomSheet";
 import MapNodeButton from "./MapNodeButton";
 import MapPreviewCard from "./MapPreviewCard";
@@ -40,6 +40,10 @@ export default function AdventureMap() {
   const hasPlayer = Boolean(progress?.player);
 
   const currentMilestone = useMemo(() => (progress ? milestone(progress) : 0), [progress]);
+  const restWaypoint = useMemo(
+    () => (progress ? restingWaypointFor(progress, currentMilestone) : undefined),
+    [progress, currentMilestone],
+  );
 
   const playSfx = useCallback(
     (sfx: "success" | "error") => {
@@ -64,6 +68,7 @@ export default function AdventureMap() {
     fastForward,
   } = useRevealAnimation({
     milestone: currentMilestone,
+    restWaypoint,
     ready: isReady,
     hasPlayer,
     playSfx,

@@ -3,7 +3,13 @@ import { CHAPTERS } from "@/content/chapters";
 import type { Progress } from "@/domain/progress";
 import { emptyProgress } from "@/domain/progress";
 import { canAccess } from "@/domain/progression";
-import { buildMapModel, milestone, restingWaypoint } from "./mapModel";
+import {
+  buildMapModel,
+  lastBeadWaypoint,
+  milestone,
+  restingWaypoint,
+  restingWaypointFor,
+} from "./mapModel";
 
 function makePlayerProgress(overrides?: Partial<Progress>): Progress {
   const base = emptyProgress();
@@ -81,6 +87,39 @@ describe("mapModel", () => {
     expect(restingWaypoint(3)).toBe(14);
     expect(restingWaypoint(4)).toBe(17);
     expect(restingWaypoint(5)).toBe(17);
+  });
+
+  it("rests Hồng Hồng on the furthest passed level bead of the current chapter", () => {
+    const level = { raw: 10, max: 10, errors: 0, hints: 0, completedAt: "2026-10-21T08:00:00Z" };
+    const p0 = makePlayerProgress();
+    expect(restingWaypointFor(p0, 0)).toBe(0);
+
+    const ch1Two = makePlayerProgress({
+      chapters: {
+        ...p0.chapters,
+        "vuong-quoc-mau": { ...p0.chapters["vuong-quoc-mau"], levels: { 1: level, 2: level } },
+      },
+    });
+    expect(restingWaypointFor(ch1Two, 0)).toBe(2);
+
+    const ch2Four = makePlayerProgress({
+      chapters: {
+        ...p0.chapters,
+        "vuong-quoc-mau": { ...p0.chapters["vuong-quoc-mau"], clearedAt: "2026-10-21T08:00:00Z" },
+        "phao-dai-mien-dich": { ...p0.chapters["phao-dai-mien-dich"], levels: { 4: level } },
+      },
+    });
+    expect(restingWaypointFor(ch2Four, 1)).toBe(8);
+
+    // Past the chapters the node rules (gate, treasure)
+    expect(restingWaypointFor(p0, 3)).toBe(restingWaypoint(3));
+  });
+
+  it("maps a chapter milestone to its last level bead", () => {
+    expect(lastBeadWaypoint(0)).toBe(3);
+    expect(lastBeadWaypoint(1)).toBe(9);
+    expect(lastBeadWaypoint(2)).toBe(13);
+    expect(lastBeadWaypoint(3)).toBeNull();
   });
 
   describe("6 baseline fixtures", () => {

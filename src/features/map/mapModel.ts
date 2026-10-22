@@ -52,6 +52,25 @@ export function restingWaypoint(m: number): number {
   return RESTING_WAYPOINTS[idx];
 }
 
+/** Waypoint of the last level bead of chapter `m` (0-based), or null past the chapters. */
+export function lastBeadWaypoint(m: number): number | null {
+  const ch = CHAPTERS[m];
+  return ch ? CHAPTER_WAYPOINTS[ch.slug] + ch.levels.length : null;
+}
+
+/**
+ * Where Hồng Hồng rests for progress `p` at milestone `m`: on the bead of the
+ * furthest level passed in the current chapter, otherwise on the milestone's node.
+ */
+export function restingWaypointFor(p: Progress, m: number): number {
+  const base = restingWaypoint(m);
+  const ch = CHAPTERS[m];
+  if (!ch) return base;
+  const levels = p.chapters[ch.slug].levels;
+  const passed = ch.levels.reduce((best, _, i) => (levels[i + 1] !== undefined ? i + 1 : best), 0);
+  return passed > 0 ? CHAPTER_WAYPOINTS[ch.slug] + passed : base;
+}
+
 export function buildMapModel(p: Progress, revealedMilestone?: number): MapNode[] {
   const nodes: MapNode[] = [];
 
