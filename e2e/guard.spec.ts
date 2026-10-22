@@ -3,7 +3,12 @@ import { seedProgress, completedProgress, playerOnly } from "./helpers/progress"
 
 async function noHorizontalScroll(page: Page, path: string, maxWidth = 360) {
   await page.goto(path);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const heading = page.getByRole("heading", { level: 1 });
+  // Đại giải cứu opens its "Cách chơi" dialog on entry; close it to measure the stage itself.
+  const letsPlay = page.getByRole("button", { name: "Mình hiểu rồi, chơi thôi!" });
+  await expect(heading.or(letsPlay)).toBeVisible();
+  if (await letsPlay.isVisible()) await letsPlay.click();
+  await expect(heading).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(maxWidth);
 }

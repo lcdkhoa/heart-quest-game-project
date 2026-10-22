@@ -2,7 +2,12 @@ import { expect, type Page } from "@playwright/test";
 import { CHAPTERS } from "../../src/content/chapters";
 import { clot, clues, parts, answers } from "../../src/games/vuong-quoc-mau/content";
 import { MEMORY_QUESTIONS, VACCINE_CASE } from "../../src/games/phao-dai-mien-dich/content";
-import { STATIONS } from "../../src/games/me-cung-trai-tim/content";
+import {
+  HEART_CYCLE_S,
+  HEART_LEAD_S,
+  STATIONS,
+  heartPhaseOffset,
+} from "../../src/games/me-cung-trai-tim/content";
 
 const NEXT = "Tiếp tục ➜";
 
@@ -128,20 +133,54 @@ export async function playChapter3(page: Page) {
   for (const s of [...STATIONS.slice(1), STATIONS[0]]) await press(page, s.name);
   await levelDone(page, /nhiem-vu-3$/);
 
-  // 3. Đại giải cứu: gas exchange, oxygen to cells, three heartbeats on the green window
-  const tap = async (item: RegExp, target: RegExp) => {
-    await page.getByRole("button", { name: item }).first().click();
-    await page.getByRole("button", { name: target }).click();
-  };
-  for (let i = 0; i < 2; i++) {
-    await tap(/^O₂ trong phế nang/, /Đưa vào máu/);
-    await tap(/^CO₂ trong mao mạch máu/, /Đưa ra phế nang/);
+  // 3. Đại giải cứu. Reduced motion keeps the floating gas bubbles still so they can be clicked.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const letsPlay = () => press(page, "Mình hiểu rồi, chơi thôi!");
+  const first = (name: string) => page.getByRole("button", { name, exact: true }).first();
+  // Chặng 1: two red cells, each breathe in → CO₂ out, O₂ in → breathe out.
+  await letsPlay();
+  for (let round = 0; round < 2; round++) {
+    await press(page, /Hít vào/);
+    for (let i = 0; i < 4; i++) {
+      const co2 = first("CO₂ trong hồng cầu");
+      await ((await co2.count()) ? co2 : first("O₂ trong phế nang")).click();
+    }
+    await press(page, /Thở ra/);
   }
-  for (const cell of [/Tế bào cơ/, /Tế bào não/, /Tế bào da/]) await tap(/^O₂$/, cell);
-  for (let i = 0; i < 3; i++) {
-    await expect(page.getByText("🟢 ĐẾN NHỊP!")).toBeVisible({ timeout: 5000 });
-    await press(page, "💗 CO TIM NGAY!");
+  // Chặng 2: O₂ into each tissue, then the CO₂ it gives off into the blood.
+  await letsPlay();
+  for (const cell of [/^Tế bào cơ/, /^Tế bào não/, /^Tế bào da/]) {
+    await first("O₂ trong hồng cầu").click();
+    await press(page, cell);
+    await first("CO₂ tế bào thải ra").click();
+    // The red cell sits in the middle of the vessel; drop near its left end.
+    await page
+      .getByRole("button", { name: "Mạch máu", exact: true })
+      .click({ position: { x: 24, y: 24 } });
   }
+  // Chặng 3: start the track and press F / J as each block reaches the line (3 cycles).
+  await letsPlay();
+  await press(page, "▶ Bắt đầu");
+  await page.evaluate(
+    ({ lead, cycle, offs }) => {
+      for (let k = 0; k < 3; k++)
+        for (const [key, off] of [
+          ["f", offs.nhi],
+          ["j", offs.that],
+        ] as const)
+          setTimeout(
+            () => document.dispatchEvent(new KeyboardEvent("keydown", { key })),
+            (lead + k * cycle + off) * 1000,
+          );
+    },
+    {
+      lead: HEART_LEAD_S,
+      cycle: HEART_CYCLE_S,
+      offs: { nhi: heartPhaseOffset("nhi"), that: heartPhaseOffset("that") },
+    },
+  );
+  await expect(page.getByRole("button", { name: "Tiếp tục ➜" })).toBeVisible({ timeout: 20000 });
+  await page.emulateMedia({ reducedMotion: null });
   await levelDone(page, /phan-thuong$/);
 
   await collectReward(page, ch.relicName);
