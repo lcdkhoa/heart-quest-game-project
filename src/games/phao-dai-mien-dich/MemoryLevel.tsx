@@ -27,7 +27,7 @@ const panel = {
   display: "flex",
   flexDirection: "column",
   p: { xs: 1.5, sm: 2 },
-  borderRadius: 3,
+  borderRadius: "10px",
   border: "1px solid var(--lh-border-subtle)",
   bgcolor: "var(--lh-surface-card)",
   minWidth: 0,
