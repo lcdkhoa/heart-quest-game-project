@@ -11,10 +11,12 @@ export interface MapPreviewCardProps {
   onMouseLeave?: () => void;
 }
 
-const CHAPTER_IMAGES: Record<string, string> = {
+const NODE_IMAGES: Record<string, string> = {
   "vuong-quoc-mau": "/images/chapter1.jpg",
   "phao-dai-mien-dich": "/images/chapter2.jpg",
   "me-cung-trai-tim": "/images/chapter3.jpg",
+  gate: "/images/cua-ai.webp",
+  treasure: "/images/kho-bau.webp",
 };
 
 export default function MapPreviewCard({
@@ -26,7 +28,7 @@ export default function MapPreviewCard({
   const isDown = node.id === "me-cung-trai-tim" || node.kind === "gate" || node.kind === "treasure";
   const isRight = node.kind === "treasure";
 
-  const imgSrc = CHAPTER_IMAGES[node.id];
+  const imgSrc = NODE_IMAGES[node.id];
   const isLocked = node.state === "locked";
   const isCleared = node.state === "cleared";
   const isCurrent = node.state === "current";
@@ -85,7 +87,7 @@ export default function MapPreviewCard({
         },
       }}
     >
-      {/* ─── Chapter 16:9 Image or Gate/Treasure Card-Art ─── */}
+      {/* ─── 16:9 Node Image ─── */}
       {imgSrc ? (
         <Box
           component="img"
@@ -99,61 +101,7 @@ export default function MapPreviewCard({
             filter: isLocked ? "grayscale(1) contrast(.92)" : "none",
           }}
         />
-      ) : node.kind === "gate" ? (
-        <Box
-          className="card-art"
-          sx={{
-            display: "grid",
-            placeItems: "center",
-            height: 110,
-            bgcolor: tokens.primary[600],
-            color: tokens.premium[300],
-          }}
-        >
-          <svg
-            className="ic"
-            viewBox="0 0 24 24"
-            width={46}
-            height={46}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 21V11a7 7 0 0 1 14 0v10M3 21h18M9 21v-7a3 3 0 0 1 6 0v7" />
-          </svg>
-        </Box>
-      ) : (
-        <Box
-          className="card-art"
-          sx={{
-            display: "grid",
-            placeItems: "center",
-            height: 110,
-            bgcolor: tokens.primary[600],
-            color: tokens.premium[300],
-          }}
-        >
-          <svg
-            className="ic"
-            viewBox="0 0 24 24"
-            width={46}
-            height={46}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 10h18v10H3z" />
-            <path d="M3 10c0-4 3-6 9-6s9 2 9 6" />
-            <path d="M10 13h4v3h-4z" />
-          </svg>
-        </Box>
-      )}
+      ) : null}
 
       {/* ─── Card Body (.card-body) ─── */}
       <Box className="card-body" sx={{ display: "block", p: "12px 16px 14px" }}>
