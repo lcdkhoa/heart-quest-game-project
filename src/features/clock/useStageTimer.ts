@@ -14,26 +14,19 @@ export function useStageTimer(stage: StageKey, running: boolean) {
   const runningRef = useRef(running);
   const stageRef = useRef(stage);
   const clockContextRef = useRef(clockContext);
-  const prevNormalizedNameRef = useRef<string | null>(null);
-
-  const playerName =
-    progressState.status === "ready" ? (progressState.progress?.player?.name ?? "") : "";
-  const normalizedName = normalizeName(playerName);
+  const progressStateRef = useRef(progressState);
+  const ownerPlayerRef = useRef<string>("");
+  const hasCapturedRef = useRef<boolean>(false);
 
   useEffect(() => {
     runningRef.current = running;
     stageRef.current = stage;
     clockContextRef.current = clockContext;
+    progressStateRef.current = progressState;
 
-    if (progressState.status === "ready") {
-      if (
-        prevNormalizedNameRef.current !== null &&
-        prevNormalizedNameRef.current !== normalizedName
-      ) {
-        // AC-A13: When normalized player name changes, reset sliceFromRef to now and do NOT flush previous slice.
-        sliceFromRef.current = Date.now();
-      }
-      prevNormalizedNameRef.current = normalizedName;
+    if (running && !hasCapturedRef.current && progressState.status === "ready") {
+      ownerPlayerRef.current = normalizeName(progressState.progress?.player?.name ?? "");
+      hasCapturedRef.current = true;
     }
   });
 
@@ -43,6 +36,8 @@ export function useStageTimer(stage: StageKey, running: boolean) {
 
   useEffect(() => {
     if (!running) {
+      hasCapturedRef.current = false;
+      ownerPlayerRef.current = "";
       if (clockContextRef.current?.live) {
         clockContextRef.current.setLive(null);
       }
@@ -53,8 +48,23 @@ export function useStageTimer(stage: StageKey, running: boolean) {
     sliceFromRef.current = now;
     clockContextRef.current?.setLive({ stage: stageRef.current, sliceFrom: now });
 
+    const ps = progressStateRef.current;
+    if (ps.status === "ready") {
+      ownerPlayerRef.current = normalizeName(ps.progress?.player?.name ?? "");
+      hasCapturedRef.current = true;
+    } else {
+      hasCapturedRef.current = false;
+      ownerPlayerRef.current = "";
+    }
+
     const flush = () => {
       if (!runningRef.current) return;
+      if (!hasCapturedRef.current && progressStateRef.current.status === "ready") {
+        ownerPlayerRef.current = normalizeName(
+          progressStateRef.current.progress?.player?.name ?? "",
+        );
+        hasCapturedRef.current = true;
+      }
       const currentFrom = sliceFromRef.current;
       const nextFrom = Date.now();
       sliceFromRef.current = nextFrom;
@@ -63,6 +73,7 @@ export function useStageTimer(stage: StageKey, running: boolean) {
         type: "accrueStageTime",
         stage: stageRef.current,
         fromMs: currentFrom,
+        player: ownerPlayerRef.current,
       });
     };
 

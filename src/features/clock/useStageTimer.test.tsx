@@ -4,7 +4,7 @@ import { act, renderWithProviders } from "../../../test/render";
 import { emptyProgress, type Progress } from "@/domain/progress";
 import { totalElapsedMs } from "@/domain/stageClock";
 import { MemoryProgressRepository } from "@/storage/MemoryProgressRepository";
-import { ProgressProvider, useProgressDispatch } from "@/storage/ProgressProvider";
+import { ProgressProvider, useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
 import { StageClockProvider, useStageClock } from "./StageClockProvider";
 import { useStageTimer } from "./useStageTimer";
 
@@ -55,7 +55,7 @@ describe("useStageTimer & StageClockProvider", () => {
 
     // Advance 5.5s
     await act(async () => {
-      vi.advanceTimersByTime(5500);
+      await vi.advanceTimersByTimeAsync(5500);
     });
 
     const saved = await repo.load();
@@ -79,7 +79,7 @@ describe("useStageTimer & StageClockProvider", () => {
     );
 
     await act(async () => {
-      vi.advanceTimersByTime(3000);
+      await vi.advanceTimersByTimeAsync(3000);
       document.dispatchEvent(new Event("visibilitychange"));
     });
 
@@ -104,7 +104,7 @@ describe("useStageTimer & StageClockProvider", () => {
     );
 
     await act(async () => {
-      vi.advanceTimersByTime(2000);
+      await vi.advanceTimersByTimeAsync(2000);
       window.dispatchEvent(new Event("pagehide"));
     });
 
@@ -217,5 +217,54 @@ describe("useStageTimer & StageClockProvider", () => {
     const pending = saved?.chapters["vuong-quoc-mau"].pendingMs?.[1] ?? 0;
     expect(pending).toBe(0);
     expect(totalElapsedMs(saved ?? emptyProgress())).toBe(0);
+  });
+
+  it("AC-A13: guard unmounts timer on rename without leaking elapsed time to new player", async () => {
+    const baseTime = 1700000000000;
+    vi.setSystemTime(baseTime);
+
+    const repo = new MemoryProgressRepository();
+    await repo.save(withPlayer("Lan"));
+
+    function Timer() {
+      useStageTimer({ kind: "level", chapter: "vuong-quoc-mau", level: 1 }, true);
+      return null;
+    }
+
+    // Mimics RouteGuard: only renders the level while the original player owns the progress.
+    function Guard() {
+      const s = useProgress();
+      if (s.status !== "ready" || s.progress.player?.name !== "Lan") return null;
+      return <Timer />;
+    }
+
+    function Rename() {
+      const dispatch = useProgressDispatch();
+      return (
+        <button
+          onClick={() => {
+            void dispatch({ type: "setPlayer", player: { name: "Hùng", className: "8A1" } });
+          }}
+        >
+          Rename
+        </button>
+      );
+    }
+
+    const { getByRole } = renderWithProviders(
+      <ProgressProvider repo={repo}>
+        <StageClockProvider>
+          <Guard />
+          <Rename />
+        </StageClockProvider>
+      </ProgressProvider>,
+    );
+
+    await vi.advanceTimersByTimeAsync(3000);
+    getByRole("button", { name: "Rename" }).click();
+    await vi.advanceTimersByTimeAsync(10);
+
+    const loaded = await repo.load();
+    expect(totalElapsedMs(loaded!)).toBe(0);
   });
 });

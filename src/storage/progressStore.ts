@@ -1,4 +1,5 @@
 import type { ChapterSlug } from "@/content/types";
+import { normalizeName } from "@/domain/player";
 import { emptyProgress, type LevelResult, type Player, type Progress } from "@/domain/progress";
 import {
   issueCertificate,
@@ -26,7 +27,7 @@ export type ProgressAction =
   | { type: "solveGate"; fromMs?: number }
   | { type: "issueCertificate" }
   | { type: "reset" }
-  | { type: "accrueStageTime"; stage: StageKey; fromMs: number };
+  | { type: "accrueStageTime"; stage: StageKey; fromMs: number; player: string };
 
 /** Shared constant so the server snapshot keeps one reference. */
 export const LOADING: StoreState = { status: "loading" };
@@ -46,6 +47,9 @@ function reduce(p: Progress, a: ProgressAction, now: string): Progress {
     case "reset":
       return emptyProgress();
     case "accrueStageTime":
+      if (normalizeName(p.player?.name ?? "") !== a.player) {
+        return p;
+      }
       return accrueStageTime(p, a.stage, a.fromMs, now);
   }
 }
