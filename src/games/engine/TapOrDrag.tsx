@@ -11,8 +11,16 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Box, Typography } from "@mui/material";
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Box, Typography, type SxProps, type Theme } from "@mui/material";
+import {
+  memo,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
 export interface TapOrDragItem {
   id: string;
@@ -44,6 +52,16 @@ interface TapOrDragProps {
   onTargetWithoutPick?(targetId: string): void;
   itemsTitle?: string;
   targetsTitle?: string;
+  /**
+   * When true (default: true if items.length === targets.length > 0), pairs row i of items
+   * with row i of targets in CSS grid so each item matches the height of its counterpart.
+   */
+  equalRowHeights?: boolean;
+  /**
+   * When true (default: true if isPaired), renders items frameless and centered in the cell
+   * with tactile drag-and-drop styling.
+   */
+  framelessItems?: boolean;
 }
 
 const ITEM_PREFIX = "item:";
@@ -55,7 +73,7 @@ const INSTRUCTIONS =
 const baseButtonSx = {
   display: "block",
   width: "100%",
-  minHeight: 44,
+  minHeight: 48,
   textAlign: "left",
   font: "inherit",
   color: "text.primary",
@@ -63,83 +81,202 @@ const baseButtonSx = {
   border: "2px solid var(--lh-border-subtle)",
   borderRadius: 2,
   px: 1.5,
-  py: 1,
+  py: 1.25,
   cursor: "pointer",
   "&:focus-visible": { outline: "3px solid var(--lh-action-primary)", outlineOffset: 2 },
-  "&:disabled": { cursor: "default", opacity: 0.7 },
+  "&:disabled": { cursor: "default", opacity: 0.8 },
 } as const;
 
-function DraggableItem({
-  item,
-  picked,
-  disabled,
-  onPick,
-}: {
+interface DraggableItemProps {
   item: TapOrDragItem;
   picked: boolean;
   disabled: boolean;
   onPick(): void;
-}) {
+  sx?: SxProps<Theme>;
+  frameless?: boolean;
+  "data-row"?: number;
+  "data-col"?: number;
+}
+
+const DraggableItem = memo(function DraggableItem({
+  item,
+  picked,
+  disabled,
+  onPick,
+  sx,
+  frameless = false,
+  "data-row": dataRow,
+  "data-col": dataCol,
+}: DraggableItemProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: ITEM_PREFIX + item.id,
     disabled,
   });
+
+  const isMatched = Boolean(item.note);
+
+  // CRITICAL PERFORMANCE (SA & Tech Lead):
+  // 1. Apply transform directly via inline style instead of Emotion `sx` to bypass Emotion CSS class re-generation.
+  // 2. Disable CSS transitions during dragging to eliminate 60fps coordinate lag and jitter.
+  // 3. Promote dragging element to GPU compositor layer with willChange: transform.
+  const transformStyle: CSSProperties = {
+    transform: CSS.Translate.toString(transform),
+    touchAction: "none",
+    willChange: isDragging ? "transform" : "auto",
+  };
+
   return (
     <Box
       component="button"
       type="button"
       ref={setNodeRef}
+      style={transformStyle}
       {...attributes}
       {...listeners}
       aria-pressed={picked}
       aria-disabled={undefined}
       disabled={disabled}
       onClick={onPick}
+      data-row={dataRow}
+      data-col={dataCol}
       sx={{
         ...baseButtonSx,
-        touchAction: "none",
-        transform: CSS.Translate.toString(transform),
         position: "relative",
-        zIndex: isDragging ? 2 : undefined,
-        borderColor: picked ? "var(--lh-action-primary)" : "var(--lh-border-subtle)",
-        bgcolor: picked ? "var(--lh-selection-bg)" : "background.paper",
+        zIndex: isDragging ? 1000 : undefined,
+        width: "100%",
+        height: "100%",
+        boxSizing: "border-box",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: frameless ? "center" : "space-between",
+        gap: 1.5,
+        cursor: disabled ? "default" : isDragging ? "grabbing" : "grab",
+        userSelect: "none",
+        borderColor: picked
+          ? "var(--lh-action-primary)"
+          : isMatched
+            ? "var(--lh-quest-done-ring)"
+            : frameless
+              ? "transparent"
+              : "var(--lh-border-subtle)",
+        bgcolor: picked
+          ? "var(--lh-selection-bg)"
+          : isMatched
+            ? "var(--lh-quest-done-soft)"
+            : frameless
+              ? "transparent"
+              : "background.paper",
+        boxShadow: isDragging
+          ? "0 12px 28px rgba(0,0,0,0.22)"
+          : isMatched
+            ? "0 1px 3px rgba(35, 129, 75, 0.15)"
+            : "none",
+        transition: isDragging
+          ? "none"
+          : "border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease",
+        "&:hover": {
+          borderColor: picked
+            ? "var(--lh-action-primary)"
+            : isMatched
+              ? "var(--lh-quest-done)"
+              : "var(--lh-action-soft-border)",
+          bgcolor: picked
+            ? "var(--lh-selection-bg)"
+            : isMatched
+              ? "var(--lh-quest-done-soft)"
+              : frameless
+                ? "var(--lh-action-soft)"
+                : "background.paper",
+        },
+        "&:active": {
+          cursor: disabled ? "default" : "grabbing",
+        },
+        ...sx,
       }}
     >
-      {item.icon ? (
-        <span
-          aria-hidden="true"
-          style={{
-            display: "inline-flex",
-            flexShrink: 0,
-            marginRight: 8,
-            verticalAlign: "middle",
+      <Box
+        component="span"
+        sx={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: frameless ? "center" : "flex-start",
+          minWidth: 0,
+          gap: 1.25,
+        }}
+      >
+        {item.icon ? (
+          <span
+            aria-hidden="true"
+            style={{
+              display: "inline-flex",
+              flexShrink: 0,
+              verticalAlign: "middle",
+            }}
+          >
+            {item.icon}
+          </span>
+        ) : null}
+        <Typography
+          component="span"
+          sx={{
+            fontWeight: 700,
+            fontSize: frameless ? "1.0625rem" : "0.9375rem",
+            color: "text.primary",
+            letterSpacing: "0.01em",
           }}
         >
-          {item.icon}
-        </span>
-      ) : null}
-      {item.label}
-      {item.note ? (
-        <Typography component="span" variant="caption" sx={{ ml: 1 }}>
-          {item.note}
+          {item.label}
         </Typography>
+      </Box>
+
+      {item.note ? (
+        <Box
+          component="span"
+          sx={{
+            ml: frameless ? 0.5 : "auto",
+            flexShrink: 0,
+            display: "inline-flex",
+            alignItems: "center",
+            px: 1.25,
+            py: 0.35,
+            borderRadius: "999px",
+            fontSize: "0.8125rem",
+            fontWeight: 700,
+            bgcolor: "var(--lh-quest-done)",
+            color: "#FFFFFF",
+            boxShadow: "0 1px 3px rgba(35, 129, 75, 0.35)",
+            lineHeight: 1.2,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {item.note}
+        </Box>
       ) : null}
     </Box>
   );
-}
+});
 
-function DropTarget({
-  target,
-  disabled,
-  buttonRef,
-  onTap,
-}: {
+interface DropTargetProps {
   target: TapOrDragTarget;
   disabled: boolean;
   buttonRef(el: HTMLButtonElement | null): void;
   onTap(): void;
-}) {
+  sx?: SxProps<Theme>;
+  "data-row"?: number;
+  "data-col"?: number;
+}
+
+const DropTarget = memo(function DropTarget({
+  target,
+  disabled,
+  buttonRef,
+  onTap,
+  sx,
+  "data-row": dataRow,
+  "data-col": dataCol,
+}: DropTargetProps) {
   const { setNodeRef, isOver } = useDroppable({ id: TARGET_PREFIX + target.id, disabled });
+  const isFilled = Boolean(target.filled && target.filled !== "Chưa ghép");
   const accent =
     target.state === "bad"
       ? "var(--lh-blood-red)"
@@ -147,7 +284,21 @@ function DropTarget({
         ? "var(--lh-action-primary)"
         : isOver
           ? "var(--lh-action-primary)"
-          : "var(--lh-border-subtle)";
+          : isFilled
+            ? "var(--lh-quest-done-ring)"
+            : "var(--lh-border-subtle)";
+
+  const bg =
+    target.state === "bad"
+      ? "var(--lh-blood-soft)"
+      : target.state === "ok"
+        ? "var(--lh-quest-done-soft)"
+        : isOver
+          ? "var(--lh-selection-bg)"
+          : isFilled
+            ? "var(--lh-quest-done-soft)"
+            : "background.paper";
+
   return (
     <Box
       component="button"
@@ -157,24 +308,61 @@ function DropTarget({
         buttonRef(el);
       }}
       data-state={target.state}
+      data-row={dataRow}
+      data-col={dataCol}
       disabled={disabled}
       onClick={onTap}
       sx={{
         ...baseButtonSx,
+        width: "100%",
+        height: "100%",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
         borderColor: accent,
-        bgcolor: isOver ? "var(--lh-selection-bg)" : "background.paper",
+        bgcolor: bg,
+        boxShadow: isFilled ? "0 1px 3px rgba(35, 129, 75, 0.12)" : "none",
+        transition:
+          "border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease",
+        "&:hover": {
+          borderColor:
+            accent !== "var(--lh-border-subtle)" ? accent : "var(--lh-action-soft-border)",
+        },
+        ...sx,
       }}
     >
-      <strong>{target.label}</strong>
+      <Box
+        component="strong"
+        sx={{
+          display: "block",
+          fontSize: "0.9375rem",
+          fontWeight: 700,
+          lineHeight: 1.35,
+          color: "text.primary",
+        }}
+      >
+        {target.label}
+      </Box>
       {target.filled ? (
-        <Typography component="span" sx={{ display: "block", fontWeight: 700 }}>
+        <Typography
+          component="span"
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            fontWeight: isFilled ? 700 : 500,
+            fontSize: "0.875rem",
+            mt: 0.5,
+            color: isFilled ? "var(--lh-quest-done)" : "text.secondary",
+          }}
+        >
           {target.filledIcon ? (
             <span
               aria-hidden="true"
               style={{
                 display: "inline-flex",
                 flexShrink: 0,
-                marginRight: 8,
+                marginRight: 6,
                 verticalAlign: "middle",
               }}
             >
@@ -186,7 +374,7 @@ function DropTarget({
       ) : null}
     </Box>
   );
-}
+});
 
 /**
  * Place items onto targets by dragging (@dnd-kit pointer/touch), by tapping an
@@ -202,6 +390,8 @@ export default function TapOrDrag({
   onTargetWithoutPick,
   itemsTitle,
   targetsTitle,
+  equalRowHeights,
+  framelessItems,
 }: TapOrDragProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const targetEls = useRef<(HTMLButtonElement | null)[]>([]);
@@ -250,6 +440,12 @@ export default function TapOrDrag({
     els[next].focus();
   };
 
+  const isPaired =
+    equalRowHeights ?? (items.length > 0 && items.length === targets.length);
+  const isFrameless = framelessItems ?? isPaired;
+  const hasHeader = Boolean(itemsTitle || targetsTitle);
+  const rowOffset = hasHeader ? 2 : 1;
+
   return (
     <DndContext
       id={dndId}
@@ -266,41 +462,70 @@ export default function TapOrDrag({
         },
       }}
     >
-      <Box
-        onKeyDown={onKeyDown}
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-          gap: 2,
-        }}
-      >
-        <Box sx={{ display: "grid", gap: 1, alignContent: "start" }}>
+      {isPaired ? (
+        <Box
+          onKeyDown={onKeyDown}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            columnGap: 2,
+            rowGap: 1.5,
+            alignItems: "stretch",
+          }}
+        >
           {itemsTitle ? (
-            <Typography component="h3" sx={{ fontWeight: 800 }}>
+            <Typography
+              component="h3"
+              sx={{
+                fontWeight: 800,
+                gridColumn: { xs: 1, sm: 1 },
+                gridRow: { xs: "auto", sm: 1 },
+                mb: { xs: 0, sm: 0.5 },
+              }}
+            >
               {itemsTitle}
             </Typography>
           ) : null}
-          {items.map((item) => (
+
+          {items.map((item, i) => (
             <DraggableItem
               key={item.id}
               item={item}
               picked={picked === item.id}
               disabled={disabled}
+              frameless={isFrameless}
+              data-row={i + rowOffset}
+              data-col={1}
               onPick={() => setPicked((p) => (p === item.id ? null : item.id))}
+              sx={{
+                gridColumn: { xs: 1, sm: 1 },
+                gridRow: { xs: "auto", sm: i + rowOffset },
+              }}
             />
           ))}
-        </Box>
-        <Box sx={{ display: "grid", gap: 1, alignContent: "start" }}>
+
           {targetsTitle ? (
-            <Typography component="h3" sx={{ fontWeight: 800 }}>
+            <Typography
+              component="h3"
+              sx={{
+                fontWeight: 800,
+                gridColumn: { xs: 1, sm: 2 },
+                gridRow: { xs: "auto", sm: 1 },
+                mt: { xs: 1.5, sm: 0 },
+                mb: { xs: 0, sm: 0.5 },
+              }}
+            >
               {targetsTitle}
             </Typography>
           ) : null}
+
           {targets.map((t, i) => (
             <DropTarget
               key={t.id}
               target={t}
               disabled={disabled}
+              data-row={i + rowOffset}
+              data-col={2}
               buttonRef={(el) => {
                 targetEls.current[i] = el;
               }}
@@ -308,10 +533,61 @@ export default function TapOrDrag({
                 if (picked !== null) place(picked, t.id);
                 else onTargetWithoutPick?.(t.id);
               }}
+              sx={{
+                gridColumn: { xs: 1, sm: 2 },
+                gridRow: { xs: "auto", sm: i + rowOffset },
+              }}
             />
           ))}
         </Box>
-      </Box>
+      ) : (
+        <Box
+          onKeyDown={onKeyDown}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            gap: 2,
+          }}
+        >
+          <Box sx={{ display: "grid", gap: 1, alignContent: "start" }}>
+            {itemsTitle ? (
+              <Typography component="h3" sx={{ fontWeight: 800 }}>
+                {itemsTitle}
+              </Typography>
+            ) : null}
+            {items.map((item) => (
+              <DraggableItem
+                key={item.id}
+                item={item}
+                picked={picked === item.id}
+                disabled={disabled}
+                onPick={() => setPicked((p) => (p === item.id ? null : item.id))}
+              />
+            ))}
+          </Box>
+          <Box sx={{ display: "grid", gap: 1, alignContent: "start" }}>
+            {targetsTitle ? (
+              <Typography component="h3" sx={{ fontWeight: 800 }}>
+                {targetsTitle}
+              </Typography>
+            ) : null}
+            {targets.map((t, i) => (
+              <DropTarget
+                key={t.id}
+                target={t}
+                disabled={disabled}
+                buttonRef={(el) => {
+                  targetEls.current[i] = el;
+                }}
+                onTap={() => {
+                  if (picked !== null) place(picked, t.id);
+                  else onTargetWithoutPick?.(t.id);
+                }}
+              />
+            ))}
+          </Box>
+        </Box>
+      )}
       <Typography role="status" sx={{ mt: 1, minHeight: "1.5em" }} color="text.secondary">
         {picked !== null
           ? `Đang chọn: ${items.find((x) => x.id === picked)?.label ?? ""} — chọn vị trí để đặt`

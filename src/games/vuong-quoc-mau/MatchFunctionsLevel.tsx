@@ -1,7 +1,7 @@
 "use client";
 
 import { Typography } from "@mui/material";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
@@ -33,21 +33,58 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
   const [feedback, setFeedback] = useState<LevelFeedback | null>(null);
 
   const count = Object.keys(matches).length;
-  const usedParts = new Set(Object.values(matches));
+  const usedParts = useMemo(() => new Set(Object.values(matches)), [matches]);
 
-  const onPlace = (itemId: string, targetId: string) => {
-    if (solved) return;
-    const p = Number(itemId);
-    const t = Number(targetId);
-    setMatches((m) => {
-      const next: Record<number, number> = {};
-      for (const [k, v] of Object.entries(m)) if (v !== p) next[Number(k)] = v;
-      next[t] = p;
-      return next;
-    });
-    setWrong([]);
-    setFeedback(null);
-  };
+  const onPlace = useCallback(
+    (itemId: string, targetId: string) => {
+      if (solved) return;
+      const p = Number(itemId);
+      const t = Number(targetId);
+      setMatches((m) => {
+        const next: Record<number, number> = {};
+        for (const [k, v] of Object.entries(m)) if (v !== p) next[Number(k)] = v;
+        next[t] = p;
+        return next;
+      });
+      setWrong([]);
+      setFeedback(null);
+    },
+    [solved],
+  );
+
+  const items = useMemo(
+    () =>
+      parts.map((p, i) => ({
+        id: String(i),
+        label: p.name,
+        icon: <BloodPartIcon part={p.icon} style={{ fontSize: 36 }} />,
+        note: usedParts.has(i) ? "✓ Đã ghép" : undefined,
+      })),
+    [usedParts],
+  );
+
+  const targets = useMemo(
+    () =>
+      fns.map((f, i) => {
+        const v = matches[i];
+        return {
+          id: String(i),
+          label: `Vị trí ${i + 1} ${f}`,
+          filled: v === undefined ? "Chưa ghép" : parts[v].name,
+          filledIcon:
+            v === undefined ? undefined : (
+              <BloodPartIcon part={parts[v].icon} style={{ fontSize: 24 }} />
+            ),
+          state:
+            solved || (v !== undefined && !wrong.includes(i) && wrong.length > 0)
+              ? ("ok" as const)
+              : wrong.includes(i)
+                ? ("bad" as const)
+                : undefined,
+        };
+      }),
+    [matches, wrong, solved],
+  );
 
   const check = () => {
     if (solved || count !== 4) return;
@@ -117,30 +154,8 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
         disabled={solved}
         itemsTitle="Thành phần máu"
         targetsTitle="Chức năng"
-        items={parts.map((p, i) => ({
-          id: String(i),
-          label: p.name,
-          icon: <BloodPartIcon part={p.icon} style={{ fontSize: 20 }} />,
-          note: usedParts.has(i) ? "✓ Đã ghép" : undefined,
-        }))}
-        targets={fns.map((f, i) => {
-          const v = matches[i];
-          return {
-            id: String(i),
-            label: `Vị trí ${i + 1} ${f}`,
-            filled: v === undefined ? "Chưa ghép" : parts[v].name,
-            filledIcon:
-              v === undefined ? undefined : (
-                <BloodPartIcon part={parts[v].icon} style={{ fontSize: 20 }} />
-              ),
-            state:
-              solved || (v !== undefined && !wrong.includes(i) && wrong.length > 0)
-                ? ("ok" as const)
-                : wrong.includes(i)
-                  ? ("bad" as const)
-                  : undefined,
-          };
-        })}
+        items={items}
+        targets={targets}
         onPlace={onPlace}
       />
       <Typography color="text.secondary" sx={{ mt: 1 }}>

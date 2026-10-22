@@ -146,4 +146,42 @@ describe("TapOrDrag", () => {
     expect(status).toHaveTextContent("Đang chọn: Tiểu cầu — chọn vị trí để đặt");
     expect(status).not.toHaveTextContent("✨");
   });
+
+  it("renders prominent badge when item.note is present", () => {
+    renderWithProviders(
+      <TapOrDrag
+        items={[{ id: "x", label: "Hồng cầu", note: "✓ Đã ghép" }]}
+        targets={TARGETS}
+        onPlace={() => {}}
+      />,
+    );
+    const badge = screen.getByText("✓ Đã ghép");
+    expect(badge).toBeInTheDocument();
+    // Verify badge element is styled as a prominent pill badge
+    expect(badge).toHaveStyle({
+      backgroundColor: "var(--lh-quest-done)",
+      color: "#FFFFFF",
+    });
+  });
+
+  it("renders paired grid layout with matching row indices when items and targets have equal length", () => {
+    renderWithProviders(
+      <TapOrDrag
+        itemsTitle="Thành phần máu"
+        targetsTitle="Chức năng"
+        items={ITEMS}
+        targets={TARGETS}
+        onPlace={() => {}}
+      />,
+    );
+    const itemA = screen.getByRole("button", { name: /^Alpha/ });
+    const target1 = screen.getByRole("button", { name: /^Slot 1/ });
+    expect(itemA).toBeInTheDocument();
+    expect(target1).toBeInTheDocument();
+    // Alpha and Slot 1 share row index 2 in grid
+    expect(itemA).toHaveAttribute("data-row", "2");
+    expect(itemA).toHaveAttribute("data-col", "1");
+    expect(target1).toHaveAttribute("data-row", "2");
+    expect(target1).toHaveAttribute("data-col", "2");
+  });
 });
