@@ -41,6 +41,14 @@ export interface TapOrDragTarget {
   state?: "ok" | "bad";
 }
 
+/** What a custom-rendered target needs to reflect the drag in its own art. */
+export interface TapOrDragTargetState {
+  /** A dragged item is over this target. */
+  over: boolean;
+  /** An item is picked or being dragged. */
+  armed: boolean;
+}
+
 interface TapOrDragProps {
   items: readonly TapOrDragItem[];
   targets: readonly TapOrDragTarget[];
@@ -62,6 +70,16 @@ interface TapOrDragProps {
    * with tactile drag-and-drop styling.
    */
   framelessItems?: boolean;
+  /**
+   * "scene": a narrow column of icon tiles (one row of tiles on phones) next to a wide
+   * target area, for targets drawn with `renderTarget`.
+   */
+  layout?: "list" | "scene";
+  /**
+   * Replaces a target's text body with custom art. The target stays one button whose
+   * accessible name is `label` (plus `filled`), so tap, keyboard and tests are unchanged.
+   */
+  renderTarget?(target: TapOrDragTarget, state: TapOrDragTargetState): ReactNode;
 }
 
 const ITEM_PREFIX = "item:";
@@ -94,6 +112,8 @@ interface DraggableItemProps {
   onPick(): void;
   sx?: SxProps<Theme>;
   frameless?: boolean;
+  /** Icon above label in a translucent-bordered tile (scene layout). */
+  tile?: boolean;
   "data-row"?: number;
   "data-col"?: number;
 }
@@ -105,6 +125,7 @@ const DraggableItem = memo(function DraggableItem({
   onPick,
   sx,
   frameless = false,
+  tile = false,
   "data-row": dataRow,
   "data-col": dataCol,
 }: DraggableItemProps) {
@@ -152,20 +173,34 @@ const DraggableItem = memo(function DraggableItem({
         gap: 1.5,
         cursor: disabled ? "default" : isDragging ? "grabbing" : "grab",
         userSelect: "none",
+        ...(tile && {
+          flexDirection: "column",
+          justifyContent: "center",
+          gap: 0.5,
+          minHeight: { xs: 84, sm: 100 },
+          px: 1,
+          borderRadius: 4,
+          textAlign: "center",
+          backdropFilter: "blur(6px)",
+        }),
         borderColor: picked
           ? "var(--lh-action-primary)"
           : isMatched
             ? "var(--lh-quest-done-ring)"
-            : frameless
-              ? "transparent"
-              : "var(--lh-border-subtle)",
+            : tile
+              ? "color-mix(in srgb, var(--lh-action-primary) 16%, transparent)"
+              : frameless
+                ? "transparent"
+                : "var(--lh-border-subtle)",
         bgcolor: picked
           ? "var(--lh-selection-bg)"
           : isMatched
             ? "var(--lh-quest-done-soft)"
-            : frameless
-              ? "transparent"
-              : "background.paper",
+            : tile
+              ? "color-mix(in srgb, var(--lh-surface-card) 55%, transparent)"
+              : frameless
+                ? "transparent"
+                : "background.paper",
         boxShadow: isDragging
           ? "0 12px 28px rgba(0,0,0,0.22)"
           : isMatched
@@ -199,9 +234,10 @@ const DraggableItem = memo(function DraggableItem({
         sx={{
           display: "inline-flex",
           alignItems: "center",
-          justifyContent: frameless ? "center" : "flex-start",
+          justifyContent: frameless || tile ? "center" : "flex-start",
+          flexDirection: tile ? "column" : "row",
           minWidth: 0,
-          gap: 1.25,
+          gap: tile ? 0.5 : 1.25,
         }}
       >
         {item.icon ? (
@@ -220,7 +256,7 @@ const DraggableItem = memo(function DraggableItem({
           component="span"
           sx={{
             fontWeight: 700,
-            fontSize: frameless ? "1.0625rem" : "0.9375rem",
+            fontSize: tile ? { xs: "0.875rem", sm: "1rem" } : frameless ? "1.0625rem" : "0.9375rem",
             color: "text.primary",
             letterSpacing: "0.01em",
           }}
@@ -259,6 +295,8 @@ const DraggableItem = memo(function DraggableItem({
 interface DropTargetProps {
   target: TapOrDragTarget;
   disabled: boolean;
+  armed?: boolean;
+  render?: TapOrDragProps["renderTarget"];
   buttonRef(el: HTMLButtonElement | null): void;
   onTap(): void;
   sx?: SxProps<Theme>;
@@ -269,6 +307,8 @@ interface DropTargetProps {
 const DropTarget = memo(function DropTarget({
   target,
   disabled,
+  armed = false,
+  render,
   buttonRef,
   onTap,
   sx,
@@ -287,6 +327,38 @@ const DropTarget = memo(function DropTarget({
           : isFilled
             ? "var(--lh-quest-done-ring)"
             : "var(--lh-border-subtle)";
+
+  if (render) {
+    return (
+      <Box
+        component="button"
+        type="button"
+        ref={(el: HTMLButtonElement | null) => {
+          setNodeRef(el);
+          buttonRef(el);
+        }}
+        aria-label={target.filled ? `${target.label}, ${target.filled}` : target.label}
+        data-state={target.state}
+        disabled={disabled}
+        onClick={onTap}
+        sx={{
+          display: "block",
+          width: "100%",
+          p: 0,
+          m: 0,
+          font: "inherit",
+          border: 0,
+          borderRadius: 3,
+          bgcolor: "transparent",
+          cursor: disabled ? "default" : "pointer",
+          "&:focus-visible": { outline: "3px solid var(--lh-action-primary)", outlineOffset: 3 },
+          ...sx,
+        }}
+      >
+        {render(target, { over: isOver, armed })}
+      </Box>
+    );
+  }
 
   const bg =
     target.state === "bad"
@@ -323,8 +395,7 @@ const DropTarget = memo(function DropTarget({
         borderColor: accent,
         bgcolor: bg,
         boxShadow: isFilled ? "0 1px 3px rgba(35, 129, 75, 0.12)" : "none",
-        transition:
-          "border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease",
+        transition: "border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease",
         "&:hover": {
           borderColor:
             accent !== "var(--lh-border-subtle)" ? accent : "var(--lh-action-soft-border)",
@@ -392,8 +463,11 @@ export default function TapOrDrag({
   targetsTitle,
   equalRowHeights,
   framelessItems,
+  layout = "list",
+  renderTarget,
 }: TapOrDragProps) {
   const [picked, setPicked] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const targetEls = useRef<(HTMLButtonElement | null)[]>([]);
   const dndId = useId();
 
@@ -410,6 +484,7 @@ export default function TapOrDrag({
   };
 
   const onDragEnd = (e: DragEndEvent) => {
+    setDragging(false);
     const from = String(e.active.id);
     const over = e.over ? String(e.over.id) : "";
     if (from.startsWith(ITEM_PREFIX) && over.startsWith(TARGET_PREFIX)) {
@@ -440,8 +515,10 @@ export default function TapOrDrag({
     els[next].focus();
   };
 
+  const isScene = layout === "scene";
+  const armed = !disabled && (dragging || picked !== null);
   const isPaired =
-    equalRowHeights ?? (items.length > 0 && items.length === targets.length);
+    !isScene && (equalRowHeights ?? (items.length > 0 && items.length === targets.length));
   const isFrameless = framelessItems ?? isPaired;
   const hasHeader = Boolean(itemsTitle || targetsTitle);
   const rowOffset = hasHeader ? 2 : 1;
@@ -450,8 +527,12 @@ export default function TapOrDrag({
     <DndContext
       id={dndId}
       sensors={sensors}
-      onDragStart={() => setPicked(null)}
+      onDragStart={() => {
+        setPicked(null);
+        setDragging(true);
+      }}
       onDragEnd={onDragEnd}
+      onDragCancel={() => setDragging(false)}
       accessibility={{
         screenReaderInstructions: { draggable: INSTRUCTIONS },
         announcements: {
@@ -545,13 +626,24 @@ export default function TapOrDrag({
           onKeyDown={onKeyDown}
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            gridTemplateColumns: isScene
+              ? { xs: "minmax(0, 1fr)", sm: "minmax(150px, 200px) minmax(0, 1fr)" }
+              : { xs: "1fr", sm: "1fr 1fr" },
             gap: 2,
           }}
         >
-          <Box sx={{ display: "grid", gap: 1, alignContent: "start" }}>
+          <Box
+            sx={{
+              display: "grid",
+              gap: isScene ? 1.5 : 1,
+              alignContent: "start",
+              gridTemplateColumns: isScene
+                ? { xs: "repeat(3, minmax(0, 1fr))", sm: "minmax(0, 1fr)" }
+                : undefined,
+            }}
+          >
             {itemsTitle ? (
-              <Typography component="h3" sx={{ fontWeight: 800 }}>
+              <Typography component="h3" sx={{ fontWeight: 800, gridColumn: "1 / -1" }}>
                 {itemsTitle}
               </Typography>
             ) : null}
@@ -561,11 +653,12 @@ export default function TapOrDrag({
                 item={item}
                 picked={picked === item.id}
                 disabled={disabled}
+                tile={isScene}
                 onPick={() => setPicked((p) => (p === item.id ? null : item.id))}
               />
             ))}
           </Box>
-          <Box sx={{ display: "grid", gap: 1, alignContent: "start" }}>
+          <Box sx={{ display: "grid", gap: 1, alignContent: "start", minWidth: 0 }}>
             {targetsTitle ? (
               <Typography component="h3" sx={{ fontWeight: 800 }}>
                 {targetsTitle}
@@ -576,6 +669,8 @@ export default function TapOrDrag({
                 key={t.id}
                 target={t}
                 disabled={disabled}
+                armed={armed}
+                render={renderTarget}
                 buttonRef={(el) => {
                   targetEls.current[i] = el;
                 }}

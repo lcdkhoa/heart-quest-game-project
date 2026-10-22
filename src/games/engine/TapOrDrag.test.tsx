@@ -184,4 +184,23 @@ describe("TapOrDrag", () => {
     expect(target1).toHaveAttribute("data-row", "2");
     expect(target1).toHaveAttribute("data-col", "2");
   });
+
+  it("renderTarget draws custom art inside one named target and reports the armed state", async () => {
+    const onPlace = vi.fn();
+    renderWithProviders(
+      <TapOrDrag
+        layout="scene"
+        items={ITEMS}
+        targets={[{ id: "w", label: "Vết thương", filled: "lượt vá 1/4" }]}
+        renderTarget={(_, { armed }) => <span data-testid="art" data-armed={armed} />}
+        onPlace={onPlace}
+      />,
+    );
+    const target = screen.getByRole("button", { name: "Vết thương, lượt vá 1/4" });
+    expect(screen.getByTestId("art")).toHaveAttribute("data-armed", "false");
+    await userEvent.click(screen.getByRole("button", { name: /Alpha/ }));
+    expect(screen.getByTestId("art")).toHaveAttribute("data-armed", "true");
+    await userEvent.click(target);
+    expect(onPlace).toHaveBeenCalledWith("a", "w");
+  });
 });
