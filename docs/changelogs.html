@@ -723,6 +723,9 @@
     { "id":"D-71", "date":"2026-10-22", "decision":"**Thẻ xem trước của Cửa ải cuối và Kho báu Sự sống dùng hình minh họa 16:9 như 3 chương, thay khối xanh lá có biểu tượng.** Áp dụng cho thẻ hover trên máy tính và ảnh thu nhỏ trong bảng thông tin trên điện thoại. Khi chưa mở khóa, hình chuyển trắng đen như thẻ chương.",
       "notes":"Hình do Charlie vẽ theo prompt trong thư mục dự án `the-cua-ai-kho-bau/`, nén về WebP 640×360 tại `public/images/cua-ai.webp` và `kho-bau.webp`. Hai bảng ảnh `CHAPTER_IMAGES` đổi tên thành `NODE_IMAGES` và thêm khóa `gate`, `treasure` (id của node trong `mapModel.ts`).",
       "tags":["Design"] },
+    { "id":"D-72", "date":"2026-10-22", "decision":"**Chương 2: nhiệm vụ 3 tính giờ từ mẫu 1; nhiệm vụ 4 đặt câu hỏi ngang đồ thị.** Giải mã kháng nguyên: cả 2 mẫu đều có đồng hồ 15 giây (trước đây chỉ mẫu 2), sang mẫu 2 thì đặt lại; hết giờ ở mẫu nào thì \"Thử lại mẫu này\". Câu giới thiệu đổi thành \"Mỗi mẫu có đồng hồ 15 giây!\", nhãn góc phải \"⏳ 15 giây mỗi mẫu\". Trí nhớ miễn dịch: từ `md` trở lên, đồ thị và khung câu hỏi chia 2 cột bằng nhau, cùng chiều cao (grid `stretch`, nội dung căn giữa dọc, khung bo góc 10px); điện thoại vẫn xếp dọc. `Choices` nhận thêm prop `sx`.",
+      "notes":"Charlie yêu cầu ngày 2026-10-22. Điểm không đổi: hết giờ vẫn +1 lỗi. `ANTIGEN_ROUND1_DONE` đổi \"Chuẩn bị vòng tốc độ!\" → \"Chuẩn bị mẫu tiếp theo!\", `ANTIGEN_TIMEOUT` đổi theo.",
+      "tags":["Game","Design","Testing"] },
   ];
 
   // <</DECISIONS>>

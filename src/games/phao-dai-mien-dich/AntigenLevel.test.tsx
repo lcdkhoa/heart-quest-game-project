@@ -109,8 +109,8 @@ describe("AntigenLevel", () => {
     });
     assertNoShapeNameLeakage(container);
 
-    // Thử lại vòng tốc độ
-    click(screen.getByRole("button", { name: "Thử lại vòng tốc độ" }));
+    // Thử lại mẫu này
+    click(screen.getByRole("button", { name: "Thử lại mẫu này" }));
     assertNoShapeNameLeakage(container);
 
     // 6. Khớp vòng 2 -> Hoàn thành
@@ -353,7 +353,7 @@ describe("AntigenLevel", () => {
     expect(screen.getByRole("heading", { name: /Hết giờ!/ })).toBeInTheDocument();
     expect(screen.getByText(/Lỗi: 1/)).toBeInTheDocument();
 
-    click(screen.getByRole("button", { name: "Thử lại vòng tốc độ" }));
+    click(screen.getByRole("button", { name: "Thử lại mẫu này" }));
     expect(screen.getByText("Còn 15 giây")).toBeInTheDocument();
 
     click(matchingButton(1));
@@ -385,8 +385,8 @@ describe("AntigenLevel", () => {
     });
     expect(screen.getByRole("heading", { name: /Hết giờ!/ })).toBeInTheDocument();
 
-    // Click "Thử lại vòng tốc độ"
-    click(screen.getByRole("button", { name: "Thử lại vòng tốc độ" }));
+    // Click "Thử lại mẫu này"
+    click(screen.getByRole("button", { name: "Thử lại mẫu này" }));
 
     const stage = container.querySelector('[role="img"]');
     expect(stage).toHaveAttribute("data-state", "idle");
@@ -449,5 +449,37 @@ describe("AntigenLevel", () => {
       expect(b).toBeDisabled();
     }
     expect(screen.getByRole("button", { name: "Tiếp tục ➜" })).toBeInTheDocument();
+  });
+
+  it("mẫu 1 cũng có đồng hồ: hết giờ ở mẫu 1 thì thử lại đúng mẫu 1", async () => {
+    vi.useFakeTimers();
+    setup();
+    expect(screen.getByText("Còn 15 giây")).toBeInTheDocument();
+    expect(screen.getByText("⏳ 15 giây mỗi mẫu")).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15200);
+    });
+    expect(screen.getByRole("heading", { name: /Hết giờ!/ })).toBeInTheDocument();
+    expect(screen.getByText(/Lỗi: 1/)).toBeInTheDocument();
+
+    click(screen.getByRole("button", { name: "Thử lại mẫu này" }));
+    expect(screen.getByText(/Kháng nguyên A/)).toBeInTheDocument();
+    expect(screen.getByText("Còn 15 giây")).toBeInTheDocument();
+  });
+
+  it("sang mẫu 2 thì đồng hồ đặt lại 15 giây", async () => {
+    vi.useFakeTimers();
+    setup();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10000);
+    });
+    expect(screen.getByText("Còn 5 giây")).toBeInTheDocument();
+    click(matchingButton(0));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(700);
+    });
+    expect(screen.getByText(/Kháng nguyên B/)).toBeInTheDocument();
+    expect(screen.getByText(/Còn 1[45] giây/)).toBeInTheDocument();
   });
 });
