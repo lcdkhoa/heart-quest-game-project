@@ -19,9 +19,34 @@ describe("WorldArt", () => {
     expect(svgs[1]).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("includes feColorMatrix saturate filter for locked islands", () => {
+  it("renders the landscape illustration behind the SVG overlay", () => {
     const { container } = render(<WorldArt vesselFill={0} islandsUnlocked={defaultUnlocked} />);
-    const filter = container.querySelector("filter#isle-locked-filter");
+    const art = container.querySelector("img.world-art");
+    expect(decodeURIComponent(art?.getAttribute("src") ?? "")).toContain(
+      "/images/map/ban-do-ngang.webp",
+    );
+    expect(art).toHaveAttribute("alt", "");
+    expect(container.querySelector("svg.world")).toHaveAttribute("viewBox", "0 0 1200 626");
+  });
+
+  it("covers every locked landscape island with a fog bank and clears it once unlocked", () => {
+    const { container, rerender } = render(
+      <WorldArt vesselFill={0} islandsUnlocked={defaultUnlocked} />,
+    );
+    const fogs = container.querySelectorAll(".fog2, .fog3, .fogG, .fogT");
+    // landscape + portrait banks
+    expect(fogs.length).toBe(8);
+    const fog2 = container.querySelector<SVGGElement>(".fog2");
+    expect(fog2?.style.opacity).toBe("1");
+    expect(fog2?.querySelectorAll(".cloud circle").length).toBeGreaterThan(0);
+
+    rerender(<WorldArt vesselFill={1} islandsUnlocked={{ ...defaultUnlocked, chapter2: true }} />);
+    expect(container.querySelector<SVGGElement>(".fog2")?.style.opacity).toBe("0");
+  });
+
+  it("includes feColorMatrix saturate filter for locked islands (portrait)", () => {
+    const { container } = render(<WorldArt vesselFill={0} islandsUnlocked={defaultUnlocked} />);
+    const filter = container.querySelector("filter#isle-locked-filter-p");
     expect(filter).toBeInTheDocument();
     const matrix = filter?.querySelector("feColorMatrix");
     expect(matrix).toHaveAttribute("type", "saturate");
@@ -51,7 +76,7 @@ describe("WorldArt", () => {
 
     // Isle 3 locked: has filter url
     const isle3 = container.querySelector(".isle-3");
-    expect(isle3).toHaveAttribute("filter", "url(#isle-locked-filter)");
+    expect(isle3).toHaveAttribute("filter", "url(#isle-locked-filter-p)");
   });
 
   it("updates vessel fill stroke-dashoffset according to vesselFill prop", () => {
@@ -73,14 +98,14 @@ describe("WorldArt", () => {
     const { container } = render(<WorldArt vesselFill={0} islandsUnlocked={defaultUnlocked} />);
     const shoals = container.querySelectorAll(".shoal");
     expect(shoals.length).toBeGreaterThan(0);
-    // Desktop shoal has width 30, color #FBF4E4
-    expect(shoals[0]).toHaveAttribute("stroke-width", "30");
+    // Portrait shoal has width 22, color #FBF4E4
+    expect(shoals[0]).toHaveAttribute("stroke-width", "22");
     expect(shoals[0]).toHaveAttribute("stroke", "#FBF4E4");
 
     const coasts = container.querySelectorAll(".coast");
     expect(coasts.length).toBeGreaterThan(0);
-    // Desktop coast has width 7, color #FFFFFF
-    expect(coasts[0]).toHaveAttribute("stroke-width", "7");
+    // Portrait coast has width 6, color #FFFFFF
+    expect(coasts[0]).toHaveAttribute("stroke-width", "6");
     expect(coasts[0]).toHaveAttribute("stroke", "#FFFFFF");
   });
 
@@ -113,7 +138,7 @@ describe("WorldArt", () => {
 
   it("includes feComponentTransfer with slope 1.04 in locked filter", () => {
     const { container } = render(<WorldArt vesselFill={0} islandsUnlocked={defaultUnlocked} />);
-    const filter = container.querySelector("filter#isle-locked-filter");
+    const filter = container.querySelector("filter#isle-locked-filter-p");
     const transfer = filter?.querySelector("feComponentTransfer");
     expect(transfer).not.toBeNull();
     const funcR = transfer?.querySelector("feFuncR");
@@ -122,13 +147,6 @@ describe("WorldArt", () => {
 
   it("filters for locked islands cover the whole viewBox using userSpaceOnUse", () => {
     const { container } = render(<WorldArt vesselFill={0} islandsUnlocked={defaultUnlocked} />);
-    const filterL = container.querySelector("filter#isle-locked-filter");
-    expect(filterL).toHaveAttribute("filterUnits", "userSpaceOnUse");
-    expect(filterL).toHaveAttribute("x", "0");
-    expect(filterL).toHaveAttribute("y", "0");
-    expect(filterL).toHaveAttribute("width", "1200");
-    expect(filterL).toHaveAttribute("height", "760");
-
     const filterP = container.querySelector("filter#isle-locked-filter-p");
     expect(filterP).toHaveAttribute("filterUnits", "userSpaceOnUse");
     expect(filterP).toHaveAttribute("x", "0");

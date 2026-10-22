@@ -13,17 +13,18 @@ export interface Waypoint extends Point {
   level?: number;
 }
 
-export const LANDSCAPE_VIEWBOX = { width: 1200, height: 760 } as const;
+// Matches the 1737×906 illustration (public/images/map/ban-do-ngang.webp).
+export const LANDSCAPE_VIEWBOX = { width: 1200, height: 626 } as const;
 export const PORTRAIT_VIEWBOX = { width: 360, height: 960 } as const;
 
 export const LANDSCAPE_POINTS = {
-  n1: { x: 340, y: 560 },
-  n2: { x: 840, y: 500 },
-  n3: { x: 500, y: 215 },
-  tr: { x: 1045, y: 150 },
-  c1: { x: 590, y: 710 },
-  c2: { x: 880, y: 250 },
-  c3: { x: 760, y: 20 },
+  n1: { x: 345, y: 452 },
+  n2: { x: 783, y: 410 },
+  n3: { x: 495, y: 166 },
+  tr: { x: 1051, y: 128 },
+  c1: { x: 553, y: 573 },
+  c2: { x: 808, y: 228 },
+  c3: { x: 756, y: 6 },
 } as const;
 
 export const PORTRAIT_POINTS = {
