@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { CHAPTERS } from "../../src/content/chapters";
 import { clot, clues, parts, answers } from "../../src/games/vuong-quoc-mau/content";
 import { MEMORY_QUESTIONS, VACCINE_CASE } from "../../src/games/phao-dai-mien-dich/content";
-import { ROUTE } from "../../src/games/me-cung-trai-tim/content";
+import { STATIONS } from "../../src/games/me-cung-trai-tim/content";
 
 const NEXT = "Tiếp tục ➜";
 
@@ -125,7 +125,7 @@ export async function playChapter3(page: Page) {
   await levelDone(page, /nhiem-vu-2$/);
 
   // 2. Hành trình vòng tuần hoàn
-  for (const s of ROUTE) await press(page, s.to);
+  for (const s of [...STATIONS.slice(1), STATIONS[0]]) await press(page, s.name);
   await levelDone(page, /nhiem-vu-3$/);
 
   // 3. Đại giải cứu: gas exchange, oxygen to cells, three heartbeats on the green window
