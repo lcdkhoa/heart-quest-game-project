@@ -14,7 +14,8 @@ import { LEVEL_NAMES, PULMONARY_DONE, SEGMENTS, STATIONS } from "./content";
 const POINTS = 5;
 const MAX = SEGMENTS * POINTS;
 const WRONG_FLASH_MS = 520;
-const HINT_MS = 6000;
+const TOAST_MS = 4000;
+const WRONG_TEXT = "Chưa đúng, xin chọn lại.";
 
 const chip = (on: boolean, color: string) => ({
   display: "inline-block",
@@ -42,8 +43,8 @@ export default function RouteLevel({ onComplete }: LevelProps) {
   const [wrong, setWrong] = useState<{ i: number; key: number } | null>(null);
   const [feedback, setFeedback] = useState<LevelFeedback | null>(null);
   // The map is taller than most screens, so the inline feedback under it is often out of view.
-  // A wrong tap shows its hint as a toast pinned to the viewport instead.
-  const [hint, setHint] = useState<{ text: string; key: number } | null>(null);
+  // A wrong tap shows a toast pinned to the viewport instead; `toast` counts wrong taps to replay it.
+  const [toast, setToast] = useState<number | null>(null);
   const finished = done >= SEGMENTS;
   const at = done % SEGMENTS;
   // The red flash on a wrongly tapped station fades after the shake.
@@ -61,13 +62,13 @@ export default function RouteLevel({ onComplete }: LevelProps) {
       play("error");
       setWrong((w) => ({ i, key: (w?.key ?? 0) + 1 }));
       setFeedback(null);
-      setHint((h) => ({ text: `💡 Chưa đúng! ${STATIONS[at].hint}`, key: (h?.key ?? 0) + 1 }));
+      setToast((t) => (t ?? 0) + 1);
       return;
     }
     session.award(POINTS);
     play("success");
     setWrong(null);
-    setHint(null);
+    setToast(null);
     const n = done + 1;
     setDone(n);
     setFeedback({
@@ -185,14 +186,14 @@ export default function RouteLevel({ onComplete }: LevelProps) {
         </span>
       </Box>
       <ModernSnackbar
-        key={hint?.key ?? 0}
-        open={hint !== null}
-        message={hint?.text}
+        key={toast ?? 0}
+        open={toast !== null}
+        message={WRONG_TEXT}
         severity="error"
-        autoHideDuration={HINT_MS}
+        autoHideDuration={TOAST_MS}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
         showClose
-        onClose={() => setHint(null)}
+        onClose={() => setToast(null)}
       />
     </LevelShell>
   );
