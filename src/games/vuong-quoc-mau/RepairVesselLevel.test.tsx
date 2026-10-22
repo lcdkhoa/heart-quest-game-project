@@ -45,7 +45,7 @@ describe("RepairVesselLevel", () => {
   it("4 platelets then correct order → 20/20", async () => {
     const onComplete = setup();
     await plugAll();
-    expect(screen.getByText("🩹 Vị trí đã được vá: 4/4")).toBeInTheDocument();
+    expect(screen.getByText("🩹 Lượt vá: 4/4")).toBeInTheDocument();
     await sortOrder();
     await check();
     expect(screen.getByText(/Tiểu cầu tạo nút ban đầu và fibrin/)).toBeInTheDocument();
@@ -118,14 +118,32 @@ describe("RepairVesselLevel", () => {
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 1 });
   });
 
-  it("wound target displays platelet count in accessible name and exact number of platelet icons", async () => {
+  it("wound scene names the plug count and bleeding level and draws one cluster per drop", async () => {
     setup();
     await click(/^Tiểu cầu/);
     await click(/^Vết thương/);
     await click(/^Vết thương/);
-    const wound = screen.getByRole("button", { name: /Vết thương.*2 tiểu cầu/ });
-    expect(wound).toBeInTheDocument();
-    const icons = wound.querySelectorAll('[data-part="platelet"]');
-    expect(icons).toHaveLength(2);
+    const wound = screen.getByRole("button", {
+      name: /^Vết thương.*lượt vá 2\/4, máu chỉ còn rỉ nhẹ/,
+    });
+    expect(wound.querySelectorAll('[data-part="plug"]')).toHaveLength(2);
+    expect(wound.querySelector("[data-bleeding]")).toHaveAttribute("data-bleeding", "light");
+  });
+
+  it("4 drops stop the bleeding; solving the order adds the fibrin mesh", async () => {
+    setup();
+    await plugAll();
+    const wound = screen.getByRole("button", { name: /máu đã ngừng chảy/ });
+    expect(wound.querySelector("[data-bleeding]")).toHaveAttribute("data-bleeding", "stopped");
+    expect(wound.querySelector('[data-part="fibrin"]')).toBeNull();
+    await sortOrder();
+    await check();
+    expect(wound.querySelector('[data-part="fibrin"]')).not.toBeNull();
+  });
+
+  it("↑/↓ buttons explain themselves in a tooltip", async () => {
+    setup();
+    await userEvent.hover(screen.getByRole("button", { name: `Đưa lên: ${clot[0]}` }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Đưa bước này lên trên một bậc");
   });
 });

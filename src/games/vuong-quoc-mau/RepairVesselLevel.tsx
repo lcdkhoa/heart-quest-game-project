@@ -1,10 +1,11 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import { useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
+import ReorderList from "@/games/engine/ReorderList";
 import TapOrDrag from "@/games/engine/TapOrDrag";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
@@ -28,6 +29,7 @@ import {
   REPAIR_WRONG_WHITE,
   clot,
 } from "./content";
+import WoundScene, { type BleedingLevel, bleedingLevel } from "./WoundScene";
 
 const MAX = 20;
 
@@ -37,10 +39,12 @@ const CELLS = [
   { id: "platelet", name: "Tiểu cầu", icon: "platelet" },
 ] as const;
 
-const MOVES = [
-  { symbol: "↑", name: "Đưa lên", delta: -1 },
-  { symbol: "↓", name: "Đưa xuống", delta: 1 },
-] as const;
+const BLEEDING_TEXT: Record<BleedingLevel, string> = {
+  strong: "máu đang chảy mạnh",
+  medium: "máu chảy vừa",
+  light: "máu chỉ còn rỉ nhẹ",
+  stopped: "máu đã ngừng chảy",
+};
 
 export default function RepairVesselLevel({ onComplete }: LevelProps) {
   const session = useLevelSession(MAX);
@@ -49,6 +53,7 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
   const [order, setOrder] = useState<number[]>([...REPAIR_INITIAL_ORDER]);
   const [solved, setSolved] = useState(false);
   const [feedback, setFeedback] = useState<LevelFeedback | null>(null);
+  const [rejects, setRejects] = useState(0);
 
   const plugged = plugs >= REPAIR_PLUGS_GOAL;
 
@@ -58,6 +63,7 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
       session.addError();
       session.penalize(3);
       play("error");
+      setRejects((n) => n + 1);
       setFeedback({
         tone: "error",
         text: `🔍 ${cell === "red" ? REPAIR_WRONG_RED : REPAIR_WRONG_WHITE} ${REPAIR_WRONG_SUFFIX}`,
@@ -70,12 +76,12 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
     setFeedback(n === REPAIR_PLUGS_GOAL ? { tone: "success", text: `🩹 ${REPAIR_PLUGGED}` } : null);
   };
 
-  const move = (i: number, delta: number) => {
-    const j = i + delta;
-    if (solved || j < 0 || j >= order.length) return;
+  const move = (from: number, to: number) => {
+    if (solved || to < 0 || to >= order.length || from === to) return;
     setOrder((o) => {
       const next = [...o];
-      [next[i], next[j]] = [next[j], next[i]];
+      const [v] = next.splice(from, 1);
+      next.splice(to, 0, v);
       return next;
     });
   };
@@ -139,30 +145,33 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
       <Typography sx={{ fontWeight: 700, mb: 1.5 }}>THAO TÁC • VÁ THÀNH MẠCH</Typography>
       <Typography sx={{ mb: 1.5 }}>{REPAIR_PROMPT}</Typography>
       <TapOrDrag
+        layout="scene"
         disabled={solved || plugged}
         itemsTitle="Thành phần máu"
         targetsTitle="Thành mạch"
         items={CELLS.map((c) => ({
           id: c.id,
           label: c.name,
-          icon: <BloodPartIcon part={c.icon} style={{ fontSize: 20 }} />,
+          icon: <BloodPartIcon part={c.icon} style={{ fontSize: 44 }} />,
         }))}
         targets={[
           {
             id: "wound",
             label: "Vết thương, thả hoặc chạm để đặt thành phần máu",
-            filled: plugs > 0 ? `${plugs} tiểu cầu` : undefined,
-            filledIcon:
-              plugs > 0 ? (
-                <span style={{ display: "inline-flex", gap: 4 }}>
-                  {Array.from({ length: plugs }).map((_, i) => (
-                    <BloodPartIcon key={i} part="platelet" style={{ fontSize: 20 }} />
-                  ))}
-                </span>
-              ) : undefined,
+            filled: `lượt vá ${plugs}/${REPAIR_PLUGS_GOAL}, ${BLEEDING_TEXT[bleedingLevel(plugs, REPAIR_PLUGS_GOAL)]}`,
             state: plugged ? "ok" : undefined,
           },
         ]}
+        renderTarget={(_, { over, armed }) => (
+          <WoundScene
+            plugs={plugs}
+            goal={REPAIR_PLUGS_GOAL}
+            fibrin={solved}
+            over={over}
+            armed={armed && !plugged}
+            rejectSignal={rejects}
+          />
+        )}
         keepSelection
         onTargetWithoutPick={() => {
           if (!solved && !plugged) setFeedback({ tone: "info", text: REPAIR_PICK_FIRST });
@@ -170,59 +179,20 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
         onPlace={onPlace}
       />
       <Typography color="text.secondary" sx={{ mt: 1 }}>
-        {`🩹 Vị trí đã được vá: ${plugs}/${REPAIR_PLUGS_GOAL}`}
+        {`🩹 Lượt vá: ${plugs}/${REPAIR_PLUGS_GOAL}`}
       </Typography>
       <Typography color="text.secondary" variant="body2" sx={{ mb: 1.5 }}>
         {REPAIR_WOUND_HINT}
       </Typography>
-      <Typography sx={{ fontWeight: 700, mb: 1 }}>{REPAIR_ORDER_PROMPT}</Typography>
-      <Box component="ol" sx={{ listStyle: "none", p: 0, m: 0, display: "grid", gap: 1 }}>
-        {order.map((v, i) => (
-          <Box
-            component="li"
-            key={v}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-              border: "2px solid var(--lh-border-subtle)",
-              borderRadius: 2,
-              p: 1,
-            }}
-          >
-            <Typography sx={{ flex: 1 }}>
-              <b>{i + 1}.</b> {clot[v]}
-            </Typography>
-            {MOVES.map((m) => (
-              <Box
-                key={m.symbol}
-                component="button"
-                type="button"
-                aria-label={`${m.name}: ${clot[v]}`}
-                disabled={solved || i + m.delta < 0 || i + m.delta >= order.length}
-                onClick={() => move(i, m.delta)}
-                sx={{
-                  minWidth: 44,
-                  minHeight: 44,
-                  font: "inherit",
-                  color: "text.primary",
-                  bgcolor: "background.paper",
-                  border: "2px solid var(--lh-border-subtle)",
-                  borderRadius: 2,
-                  cursor: "pointer",
-                  "&:focus-visible": {
-                    outline: "3px solid var(--lh-action-primary)",
-                    outlineOffset: 2,
-                  },
-                  "&:disabled": { cursor: "default", opacity: 0.5 },
-                }}
-              >
-                {m.symbol}
-              </Box>
-            ))}
-          </Box>
-        ))}
-      </Box>
+      <Typography sx={{ fontWeight: 700, mb: 0.5 }}>{REPAIR_ORDER_PROMPT}</Typography>
+      <Typography color="text.secondary" variant="body2" sx={{ mb: 1 }}>
+        Kéo từng bước lên hoặc xuống (trên điện thoại: chạm giữ rồi kéo), hoặc bấm mũi tên ↑ ↓.
+      </Typography>
+      <ReorderList
+        items={order.map((v) => ({ key: String(v), label: clot[v] }))}
+        onMove={move}
+        disabled={solved}
+      />
     </LevelShell>
   );
 }
