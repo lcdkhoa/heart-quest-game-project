@@ -7,16 +7,10 @@ import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import { shuffle } from "@/games/engine/rng";
 import type { LevelProps } from "@/games/engine/types";
-import Choices from "./Choices";
 import {
-  INTRUSION_FOUND_ALL,
   INTRUSION_FOUND_SOME,
   INTRUSION_LEGEND,
   INTRUSION_SIDE,
-  INTRUSION_WHY,
-  INTRUSION_WHY_ANSWER,
-  INTRUSION_WHY_TITLE,
-  INTRUSION_WHY_WRONG,
   INTRUSION_WIN,
   INTRUSION_WRONG_SAMPLE,
   LEVEL_NAMES,
@@ -51,41 +45,27 @@ export default function IntrusionLevel({ onComplete, rng }: LevelProps) {
     [],
   );
 
-  const asking = found.size === TARGET_COUNT;
-
-  const fail = (text: string) => {
-    level.addError();
-    play("error");
-    setFeedback({ tone: "error", text: `❌ ${text}` });
-  };
-
   const pick = (i: number) => {
-    if (asking) return;
+    if (won) return;
     if (samples[i].bacterium) {
       if (found.has(i)) return;
       const next = new Set(found).add(i);
       setFound(next);
-      play("tap");
-      setFeedback({
-        tone: "success",
-        text: next.size < TARGET_COUNT ? INTRUSION_FOUND_SOME : INTRUSION_FOUND_ALL,
-      });
+      if (next.size < TARGET_COUNT) {
+        play("tap");
+        setFeedback({ tone: "success", text: INTRUSION_FOUND_SOME });
+      } else {
+        play("success");
+        setWon(true);
+        setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${INTRUSION_WIN}` });
+      }
     } else {
       setWrongIdx(i);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setWrongIdx(null), FLASH_MS);
-      fail(INTRUSION_WRONG_SAMPLE);
-    }
-  };
-
-  const answer = (i: number) => {
-    if (won) return;
-    if (i === INTRUSION_WHY_ANSWER) {
-      play("success");
-      setWon(true);
-      setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${INTRUSION_WIN}` });
-    } else {
-      fail(INTRUSION_WHY_WRONG);
+      level.addError();
+      play("error");
+      setFeedback({ tone: "error", text: `❌ ${INTRUSION_WRONG_SAMPLE}` });
     }
   };
 
@@ -198,14 +178,6 @@ export default function IntrusionLevel({ onComplete, rng }: LevelProps) {
         {`Đã phát hiện: ${found.size}/${TARGET_COUNT}`}
       </Typography>
       <Typography color="text.secondary">{INTRUSION_SIDE}</Typography>
-      {asking && (
-        <Choices
-          title={INTRUSION_WHY_TITLE}
-          options={INTRUSION_WHY}
-          disabled={won}
-          onPick={answer}
-        />
-      )}
     </LevelShell>
   );
 }

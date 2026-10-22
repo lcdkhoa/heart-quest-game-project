@@ -20,8 +20,8 @@ export interface LevelTexts {
 /** (instruction, guide, hint) per level, g2:33-37 (instruction = the short line the baseline shows). */
 export const TEXTS: readonly LevelTexts[] = [
   {
-    instruction: "Tìm 3 vi khuẩn và giải thích đường xâm nhập.",
-    guide: "Chạm vào vi khuẩn 🦠, tránh tế bào thường.",
+    instruction: "Tìm 3 vi khuẩn xâm nhập qua vết thương.",
+    guide: "Chạm vào vi khuẩn 🦠, tránh các thành phần của máu.",
     hint: "Hãy ưu tiên các mẫu nằm gần vết thương và có hình trực khuẩn, cầu khuẩn hoặc vi khuẩn xoắn.",
   },
   {
@@ -58,9 +58,10 @@ export const LESSONS: readonly string[] = [
 ];
 
 // ---- Level 1 (g2:35) ----
+// Updated 2026-10-22: non-bacteria use the chapter-1 blood-part icons; the follow-up MCQ was removed.
 
 export type SampleKind =
-  "bacteria-rod" | "bacteria-cocci" | "bacteria-spiral" | "rbc" | "body" | "platelet" | "debris";
+  "bacteria-rod" | "bacteria-cocci" | "bacteria-spiral" | "rbc" | "wbc" | "platelet" | "plasma";
 
 export interface Sample {
   kind: SampleKind;
@@ -97,14 +98,14 @@ export const SAMPLES: readonly Sample[] = [
   s("rbc"),
   s("rbc"),
   s("rbc"),
-  s("body"),
-  s("body"),
-  s("body"),
+  s("wbc"),
+  s("wbc"),
+  s("wbc"),
   s("platelet"),
   s("platelet"),
-  s("debris"),
-  s("debris"),
-  s("body"),
+  s("plasma"),
+  s("plasma"),
+  s("wbc"),
   s("rbc"),
   s("platelet"),
 ];
@@ -112,44 +113,24 @@ export const SAMPLES: readonly Sample[] = [
 export const INTRUSION_SIDE = "Đừng chọn vội. Chọn sai sẽ bị trừ điểm thưởng.";
 export const INTRUSION_LEGEND = "🔬 Có 16 mẫu quan sát • chỉ 3 mẫu là vi khuẩn xâm nhập thật sự";
 export const INTRUSION_FOUND_SOME = "📡 Đúng một mẫu vi khuẩn! Hãy tiếp tục rà soát.";
-export const INTRUSION_FOUND_ALL =
-  "🧪 Đã xác định đủ 3 vị trí xâm nhập. Giờ hãy giải thích vì sao vi khuẩn có thể vào cơ thể.";
 export const INTRUSION_WRONG_SAMPLE =
-  "Mẫu này là thành phần của cơ thể hoặc mảnh vụn mô, chưa đủ dấu hiệu của vi khuẩn. Hãy quan sát lại hình dạng.";
-export const INTRUSION_WHY_TITLE = "Vì sao vi khuẩn dễ xâm nhập ở vị trí này?";
-export const INTRUSION_WHY: readonly string[] = [
-  "Vết thương làm gián đoạn hàng rào da, tạo đường cho vi khuẩn đi vào mô.",
-  "Hồng cầu thoát ra ngoài nên tự biến thành vi khuẩn gây bệnh.",
-  "Mọi tế bào có nhân trong vùng mô đều là tác nhân lạ.",
-];
-export const INTRUSION_WHY_ANSWER = 0;
+  "Mẫu này là thành phần của máu (hồng cầu, bạch cầu, tiểu cầu hoặc huyết tương), không phải vi khuẩn. Hãy quan sát lại hình dạng.";
 export const INTRUSION_WIN =
-  "Chính xác! Da là hàng rào bảo vệ đầu tiên. Khi da bị tổn thương, vi khuẩn có thể xâm nhập vào mô qua vết thương.";
-export const INTRUSION_WHY_WRONG =
-  "Chưa đúng. Hồng cầu không biến thành vi khuẩn, và không phải mọi tế bào có nhân đều là tác nhân gây bệnh.";
+  "Đã tìm đủ 3 vi khuẩn! Da là hàng rào bảo vệ đầu tiên. Khi da bị tổn thương, vi khuẩn có thể xâm nhập vào mô qua vết thương.";
 
 // ---- Level 2 (g2:37) ----
+// Updated 2026-10-22: white-cell icon with a phagocytosis animation; the follow-up MCQ was removed.
 
 export const GRID_SIZE = 5;
 export const GRID_START = 22;
 export const GRID_TARGETS: readonly number[] = [6, 13, 18];
 export const DISPATCH_LEGEND =
   "🧬 Chạm ô cạnh bạch cầu (⬆ ⬇ ⬅ ➡). Vị trí tế bào được cập nhật chính xác trên lưới.";
-export const DISPATCH_EAT = "🛡️ Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!";
+export const DISPATCH_EAT = "✨ Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!";
 export const DISPATCH_JUMP =
   "Bạch cầu chỉ di chuyển tới ô liền kề. Hãy hoạch định lộ trình thay vì nhảy ô!";
-export const DISPATCH_Q_TITLE = "🧠 Báo cáo chiến thuật";
-export const DISPATCH_Q = "Phát biểu nào mô tả đúng hiện tượng thực bào?";
-export const DISPATCH_OPTIONS: readonly string[] = [
-  "Một số bạch cầu có khả năng nhận diện, dùng chân giả bao lấy và tiêu hóa tác nhân gây bệnh.",
-  "Bạch cầu tiết huyết sắc tố làm vi khuẩn biến mất ngay.",
-  "Bạch cầu biến vi khuẩn thành hồng cầu để tái sử dụng.",
-];
-export const DISPATCH_ANSWER = 0;
 export const DISPATCH_WIN =
   "Thực bào là hiện tượng một số bạch cầu nhận diện, bao lấy và tiêu hóa tác nhân gây bệnh. Bạch cầu trung tính và đại thực bào là những tế bào có khả năng thực bào.";
-export const DISPATCH_WRONG =
-  "Chưa đúng. Huyết sắc tố thuộc hồng cầu, không phải phương tiện thực bào.";
 
 // ---- Level 5, tình huống 1 only (g2:70) ----
 
