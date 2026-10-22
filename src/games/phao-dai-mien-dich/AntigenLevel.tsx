@@ -9,19 +9,13 @@ import type { LevelProps } from "@/games/engine/types";
 import { useCountdown } from "@/games/engine/useCountdown";
 import { fits, SHAPE_NAME } from "./bindingShapes";
 import { BindingStage, BOUNCE_MS } from "./BindingStage";
-import Choices from "./Choices";
 import {
-  ANTIGEN_ANSWER,
   ANTIGEN_MATCHED,
   ANTIGEN_NOTE,
-  ANTIGEN_OPTIONS,
-  ANTIGEN_Q,
-  ANTIGEN_Q_TITLE,
   ANTIGEN_ROUND1_DONE,
   ANTIGEN_ROUNDS,
   ANTIGEN_TIMEOUT,
   ANTIGEN_WIN,
-  ANTIGEN_WRONG,
   ANTIGEN_WRONG_PICK,
   LEVEL_NAMES,
   ROUND_PAUSE_MS,
@@ -116,18 +110,9 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
         lockRef.current = false;
       }, ROUND_PAUSE_MS);
     } else {
-      setFeedback({ tone: "success", text: ANTIGEN_MATCHED });
-    }
-  };
-
-  const answer = (i: number) => {
-    if (won) return;
-    if (i === ANTIGEN_ANSWER) {
-      play("success");
+      // Matching the speed round completes the level.
       setWon(true);
       setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${ANTIGEN_WIN}` });
-    } else {
-      fail(ANTIGEN_WRONG);
     }
   };
 
@@ -153,8 +138,6 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
     const outcome = level.finish();
     if (outcome) onComplete(outcome);
   };
-
-  const asking = speed && matched;
 
   const activeParatope =
     wrongIdx !== null
@@ -311,16 +294,6 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
             {`Mẫu ${round + 1}/2`}
           </Typography>
           <Typography color="text.secondary">{matched ? ANTIGEN_MATCHED : ANTIGEN_NOTE}</Typography>
-
-          {asking && (
-            <Choices
-              title={ANTIGEN_Q_TITLE}
-              question={ANTIGEN_Q}
-              options={ANTIGEN_OPTIONS}
-              disabled={won}
-              onPick={answer}
-            />
-          )}
         </>
       )}
     </LevelShell>

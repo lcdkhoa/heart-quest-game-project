@@ -175,16 +175,7 @@ export const ANTIGEN_ROUND1_DONE =
 export const ANTIGEN_WRONG_PICK =
   "Chưa chính xác! Vùng gắn của kháng thể chưa phù hợp với kháng nguyên. Hãy thử lại nhé!";
 export const ANTIGEN_TIMEOUT = "Hết giờ! Bạn có thể làm lại vòng tốc độ.";
-export const ANTIGEN_Q_TITLE = "🧠 Giải thích nhanh";
-export const ANTIGEN_Q = "Vì sao kháng thể chỉ gắn đặc hiệu với những kháng nguyên phù hợp?";
-export const ANTIGEN_OPTIONS: readonly string[] = [
-  "Vì vùng gắn của kháng thể có cấu trúc phù hợp với những vị trí nhất định trên kháng nguyên.",
-  "Vì kháng thể vận chuyển oxygen.",
-  "Vì mọi kháng thể đều giống nhau.",
-];
-export const ANTIGEN_ANSWER = 0;
 export const ANTIGEN_WIN = "Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.";
-export const ANTIGEN_WRONG = "Chưa đúng. Hãy suy nghĩ về vùng gắn đặc hiệu của kháng thể.";
 
 // ---- Level 4 (g2:68) ----
 
