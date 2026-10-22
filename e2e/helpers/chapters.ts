@@ -119,7 +119,7 @@ export async function playChapter3(page: Page) {
   await enterChapter(page, ch);
 
   // 1. Bốn ngăn tim
-  for (const n of ["Tâm nhĩ phải", "Tâm thất phải", "Tâm nhĩ trái", "Tâm thất trái"]) {
+  for (const n of ["Ngăn số 1", "Ngăn số 2", "Ngăn số 3", "Ngăn số 4"]) {
     await press(page, n);
   }
   await levelDone(page, /nhiem-vu-2$/);
