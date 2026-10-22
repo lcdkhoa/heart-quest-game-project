@@ -40,7 +40,7 @@ describe("phao-dai-mien-dich content (Level 3 lock-and-key complementary fit)", 
 
   it("has exact copy for level 3 constants per teacher feedback and spec §6.5", () => {
     expect(TEXTS[2].instruction).toBe(
-      "Ghép kháng thể khớp với kháng nguyên. Vòng cuối có đồng hồ!",
+      "Ghép kháng thể khớp với kháng nguyên. Mỗi mẫu có đồng hồ 15 giây!",
     );
     expect(TEXTS[2].guide).toBe(
       "Quan sát hình dạng kháng nguyên và chọn kháng thể có vùng gắn phù hợp, giống như chìa khóa khớp với ổ khóa.",
@@ -50,7 +50,7 @@ describe("phao-dai-mien-dich content (Level 3 lock-and-key complementary fit)", 
     );
     expect(ANTIGEN_NOTE).toBe("Quan sát kỹ vùng gắn ở đầu mỗi kháng thể.");
     expect(ANTIGEN_ROUND1_DONE).toBe(
-      "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị vòng tốc độ!",
+      "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị mẫu tiếp theo!",
     );
     expect(ANTIGEN_MATCHED).toBe(
       "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp.",

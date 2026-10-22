@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
+import { Box, Typography, type SxProps, type Theme } from "@mui/material";
 import type { ReactNode } from "react";
 import ModernButton from "@/components/ModernButton";
 
@@ -11,6 +11,7 @@ interface ChoicesProps {
   disabled?: boolean;
   /** Prefix each option with A., B., C. (decorative: the accessible name stays the option text). */
   lettered?: boolean;
+  sx?: SxProps<Theme>;
   onPick(index: number): void;
 }
 
@@ -21,10 +22,11 @@ export default function Choices({
   options,
   disabled,
   lettered,
+  sx,
   onPick,
 }: ChoicesProps) {
   return (
-    <Box sx={{ mt: 2 }}>
+    <Box sx={[{ mt: 2 }, ...(Array.isArray(sx) ? sx : [sx])]}>
       <Typography component="h2" sx={{ fontSize: "1.16rem", fontWeight: 900, mb: 0.5 }}>
         {title}
       </Typography>
