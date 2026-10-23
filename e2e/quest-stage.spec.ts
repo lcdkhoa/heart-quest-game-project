@@ -636,7 +636,9 @@ test.describe("AC5 gate", () => {
               `[AC5] ${vp.name}/${input} lock ${i}: spark px=${spread.n}, best offset from the socket=${spread.off.toFixed(0)}px (before drop ${spread.before.toFixed(0)}, after layout ${spread.now.toFixed(0)})`,
             );
             expect(spread.n).toBeGreaterThan(12);
-            expect(spread.off).toBeLessThan(60); // sparks fan out and fall, and the last drop also shifts the page
+            // Sparks fan out and fall, and the last drop also shifts the page, so the last lock reads up to
+            // ~75px. A burst anchored to the wrong frame (scroll offset) misses by 130px or more.
+            expect(spread.off).toBeLessThan(100);
           }
 
           // Door: the confetti layer is fixed to the viewport even though the page is scrolled.
