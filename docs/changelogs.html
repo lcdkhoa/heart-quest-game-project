@@ -744,6 +744,12 @@
     { "id":"D-78", "date":"2026-10-23", "decision":"**Túi bảo vật ở `/cua-ai-cuoi` ẩn ngay khi cả 3 ổ khóa đã ghép đúng, không đợi chạm cửa (sửa một phần D-77).** Lúc đó túi chỉ còn 3 ô trống nên bỏ đi cho gọn; vào lại cửa ải đã giải cũng không hiện túi.",
       "notes":"User yêu cầu sau khi xem bản D-77. Bảo vật cuối vẫn bay từ túi vào ổ khóa: vị trí xuất phát lấy trước khi túi ẩn, bóng bảo vật là lớp `position: fixed` riêng nên không bị mất; túi nằm dưới hàng ổ khóa nên vị trí ổ không xê dịch.",
       "tags":["Game","Design"], "reverses": true },
+    { "id":"D-79", "date":"2026-10-23", "decision":"**Trang chào `/` thiết kế lại theo phong cách truyện tranh phiêu lưu (tham chiếu Map Map).** Nền là tranh vẽ toàn khung (`public/images/home/bg-desktop.webp` 16:9 và `bg-mobile.webp` 9:16, chọn bằng `<picture>`); h1 đổi thành tên game **HỒNG HỒNG / PHIÊU LƯU KÍ** (cụm \"Giải cứu cơ thể · Mật mã sự sống\" thành tagline); HUD kính mờ nổi chỉ ở `/` (layout không vẽ HUD ở `/`); nút âm thanh thành công tắc nhãn cố định \"Nhạc\" / \"Hiệu ứng\" dùng `aria-pressed` ở mọi route; form nằm trên thẻ giấy da; mockup tại `docs/mockups/2026-10-23-home-storybook/mockup.html`.",
+      "notes":"Không có nền tối/ảnh đêm vì app chỉ có giao diện sáng. Ảnh nền là bản gốc 1672px do user cung cấp, có thể bị phóng to trên màn rất rộng. User bỏ bong bóng thoại của Hồng Hồng. `package-lock.json` lệch với `package.json` từ trước (thiếu `yaml@2.9.1`), chưa sửa trong lần này.",
+      "tags":["Design"] },
+    { "id":"D-80", "date":"2026-10-23", "decision":"**Thêm skill hướng đồ họa `.claude/skills/heart-quest-art-direction/`.** Chốt phong cách đã hình thành qua D-14, D-54, D-55, D-57, D-71, D-75–D-79: truyện tranh phiêu lưu vẽ tay (gouache, cel-shaded) trên brand sáng Nhà Nhỏ; tách khung trầm (token `--lh-*`, `Modern*`) với điểm nhấn game (tranh raster WebP, `QuestCtaButton` đỏ bóng cứng, thẻ giấy da + ruy băng rơm, tiêu đề viền đỏ, lấp lánh vàng bảo vật); icon theo `IconBase`/`BADGE_PATHS` thay emoji; khung prompt tạo ảnh trong `illustration-prompts.md`. `AGENTS.md` §3.5 trỏ tới skill để agent ngoài Claude cũng theo.",
+      "notes":"Skill viết theo baseline: agent không có skill đề xuất dùng emoji, nút pine phẳng, bóng mềm MUI và lấy `--lh-scene-sky-portrait` làm nền chung. Emoji còn sót (⚡ trong `QuestCtaButton`, 🦠 chương 2) là nợ cũ, chưa dọn. Kèm sửa lỗi định dạng: entry D-79 bị chèn nhầm vào mảng `TAG_ORDER`, nay chuyển về `DECISIONS`.",
+      "tags":["Design","Process","Docs"] },
   ];
 
   // <</DECISIONS>>
@@ -761,9 +767,6 @@
     "Testing",
     "Docs",
     "Ops",
-    { "id":"D-79", "date":"2026-10-23", "decision":"**Trang chào `/` thiết kế lại theo phong cách truyện tranh phiêu lưu (tham chiếu Map Map).** Nền là tranh vẽ toàn khung (`public/images/home/bg-desktop.webp` 16:9 và `bg-mobile.webp` 9:16, chọn bằng `<picture>`); h1 đổi thành tên game **HỒNG HỒNG / PHIÊU LƯU KÍ** (cụm \"Giải cứu cơ thể · Mật mã sự sống\" thành tagline); HUD kính mờ nổi chỉ ở `/` (layout không vẽ HUD ở `/`); nút âm thanh thành công tắc nhãn cố định \"Nhạc\" / \"Hiệu ứng\" dùng `aria-pressed` ở mọi route; form nằm trên thẻ giấy da; mockup tại `docs/mockups/2026-10-23-home-storybook/mockup.html`.",
-      "notes":"Không có nền tối/ảnh đêm vì app chỉ có giao diện sáng. Ảnh nền là bản gốc 1672px do user cung cấp, có thể bị phóng to trên màn rất rộng. User bỏ bong bóng thoại của Hồng Hồng. `package-lock.json` lệch với `package.json` từ trước (thiếu `yaml@2.9.1`), chưa sửa trong lần này.",
-      "tags":["Design"] },
   ];
   const state = { q: "", sort: "desc", tag: null };
   const $ = (s) => document.querySelector(s);

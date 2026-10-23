@@ -105,6 +105,7 @@ Shell chỉ chấp nhận khi: đang ở màn game, chưa nhận lần nào, `e.
 - Viết code giống code xung quanh: đặt tên, mật độ comment, idiom.
 - UI text tiếng Việt có dấu đầy đủ; identifier và comment kỹ thuật bằng tiếng Anh.
 - Tôn trọng `prefers-reduced-motion`, focus-visible, và hiển thị tốt trên mobile (học sinh dùng điện thoại/máy tính bảng).
+- Hướng đồ họa (phong cách storybook, màu, nút, tranh minh họa, chuyển động, prompt tạo ảnh): đọc `.claude/skills/heart-quest-art-direction/SKILL.md` trước khi thiết kế hoặc dựng UI.
 
 ## 4. Quy trình làm việc theo vai trò
 
