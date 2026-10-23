@@ -1,0 +1,528 @@
+<title>Sân khấu chung Heart Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: storybook proposal — linen page, parchment cards, one live mock "stage" that proves the shared frame.
+   Single light theme on purpose: Heart Quest itself is light-only. Tokens copied from src/styles/brand.config.ts. */
+:root {
+  color-scheme: light;
+  --linen: #FAF7F2;          /* neutral 50 – page ground */
+  --linen-2: #F2EEE6;        /* neutral 100 */
+  --ink: #211F1B;            /* neutral 900 */
+  --ink-soft: #4E4A3F;       /* neutral 700 */
+  --ink-mute: #6B6557;       /* neutral 600 */
+  --rule: #E7E1D6;           /* neutral 200 */
+  --pine: #1F5C43;           /* primary 600 */
+  --pine-soft: #EEF5F0;
+  --blood: #B93E22;          /* accent 600 */
+  --blood-bright: #D34A2F;
+  --blood-shadow: #732715;
+  --gold: #C99339;
+  --gold-soft: #FBF4E4;
+  --ribbon: #E1B966;
+  --ribbon-shadow: #A67526;
+  --ribbon-text: #422D0E;
+  --parchment: #FFFDF7;
+  --parchment-edge: #EDD298;
+  --parchment-shadow: rgba(130,89,29,0.28);
+  --leaf: #23814B;
+  --leaf-soft: #E9F6EE;
+  --crimson: #A62839;
+  --glass: rgba(255,255,255,0.86);
+  --code-bg: #2A2621;
+  --code-fg: #F6E7C6;
+
+  --f-display: "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif;
+  --f-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--linen);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.12; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 800; }
+h3 { font-size: 1.3rem; font-weight: 700; }
+p { margin: 0; }
+.lead { color: var(--ink-soft); max-width: 66ch; }
+.eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blood); }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+section { display: grid; gap: 20px; }
+
+/* ── Hero ─────────────────────────────────────── */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: 56px max(16px, env(safe-area-inset-left, 0px)) 48px;
+  background: #8ECDEB url("../../../public/images/home/bg-desktop.webp") 72% 100% / cover no-repeat;
+}
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgba(250,247,242,.92) 0%, rgba(250,247,242,.78) 42%, rgba(250,247,242,0) 70%); }
+.hero-inner { max-width: 1080px; margin: 0 auto; display: grid; gap: 18px; }
+.hero h1 {
+  font-size: clamp(2.4rem, 6.4vw, 4.4rem); font-weight: 800; color: #fff;
+  -webkit-text-stroke: .14em var(--blood-bright); paint-order: stroke fill;
+  text-shadow: 0 .09em 0 #96311B; transform: rotate(-2deg); transform-origin: left; max-width: 12ch;
+}
+.ribbon {
+  justify-self: start; background: var(--ribbon); color: var(--ribbon-text);
+  font-family: var(--f-display); font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 6px 26px 4px 18px; box-shadow: 0 4px 0 var(--ribbon-shadow);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%); transform: rotate(-2deg);
+}
+.verdict {
+  max-width: 560px; background: var(--parchment); border: 2px solid var(--parchment-edge);
+  border-radius: 22px; box-shadow: 0 8px 0 var(--parchment-shadow); padding: 20px 22px; display: grid; gap: 10px;
+}
+.verdict .row { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 12px;
+  font-weight: 700; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; }
+.pill.ok { background: var(--leaf-soft); color: var(--leaf); }
+.pill.warn { background: var(--gold-soft); color: #82591D; }
+.pill.bad { background: #FAEBEE; color: var(--crimson); }
+.verdict ul { margin: 0; padding-left: 1.1em; color: var(--ink-soft); }
+
+/* ── Width audit ─────────────────────────────── */
+.audit { display: grid; gap: 8px; }
+.audit-row { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 4.5rem; gap: 12px; align-items: center; }
+.audit-row .name { font-weight: 600; font-size: .92rem; min-width: 0; }
+.audit-row .name small { display: block; color: var(--ink-mute); font-weight: 400; font-family: var(--f-mono); font-size: .72rem; overflow-wrap: anywhere; }
+.track { height: 14px; background: var(--linen-2); border-radius: 999px; position: relative; }
+.bar { height: 100%; border-radius: 999px; background: var(--ink-mute); }
+.bar.hud { background: var(--pine); }
+.track .tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--blood); }
+.audit-row .val { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; font-size: .86rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .84rem; color: var(--ink-mute); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+@media (max-width: 560px) {
+  .audit-row { grid-template-columns: minmax(0, 1fr) 4rem; }
+  .audit-row .track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ── Anatomy (layers) ────────────────────────── */
+.anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 820px) { .anatomy { grid-template-columns: minmax(0, 1fr); } }
+.layers { display: grid; gap: 10px; counter-reset: layer; }
+.layer { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 12px; padding: 12px 14px;
+  border-radius: 14px; background: #fff; border: 1px solid var(--rule); }
+.layer b { font-family: var(--f-display); font-size: 1.05rem; }
+.layer p { color: var(--ink-soft); font-size: .92rem; }
+.layer .n { font-family: var(--f-display); font-weight: 800; font-size: 1.2rem; color: var(--blood); line-height: 1.4; }
+.code { background: var(--code-bg); color: var(--code-fg); border-radius: 14px; padding: 16px 18px;
+  overflow-x: auto; font-family: var(--f-mono); font-size: .8rem; line-height: 1.6; margin: 0; }
+.code .c { color: #B0A997; }
+.code .k { color: #E68D6F; }
+.code .s { color: #A8DCBE; }
+
+/* ── Live stage demo ─────────────────────────── */
+.demo-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn { font: 600 .9rem var(--f-body); border: 2px solid var(--rule); background: #fff; color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 44px; transition: border-color .2s var(--ease), background .2s var(--ease); }
+.chip-btn[aria-pressed="true"] { border-color: var(--pine); background: var(--pine-soft); color: var(--pine); }
+.toggle { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; font-size: .9rem; min-height: 44px; cursor: pointer; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--pine); }
+.browser { border-radius: 16px; overflow: hidden; border: 1px solid var(--rule); box-shadow: 0 18px 40px -24px rgba(33,31,27,.45); background: #fff; }
+.browser-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--linen-2); font-family: var(--f-mono); font-size: .76rem; color: var(--ink-mute); min-width: 0; }
+.dots { display: flex; gap: 5px; flex: none; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); }
+.url { background: #fff; border-radius: 999px; padding: 2px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.stage { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; min-height: 340px; max-width: 100%; }
+.scene { position: absolute; inset: -20px; z-index: -2; background-size: cover; background-position: center;
+  transition: opacity .32s var(--ease); }
+.scene.temp { filter: blur(10px) saturate(1.08); transform: scale(1.06); }
+.veil { position: absolute; inset: 0; z-index: -1; transition: background .32s var(--ease); }
+.stage[data-mode="calm"] .veil { background: linear-gradient(180deg, rgba(250,247,242,.30), rgba(250,247,242,.62) 55%, rgba(250,247,242,.78)); }
+.stage[data-mode="moment"] .veil { background: linear-gradient(180deg, rgba(250,247,242,0), rgba(250,247,242,.18)); }
+.stage[data-old="true"] .scene { opacity: 0; }
+.stage[data-old="true"] .veil { background: var(--linen); }
+.frame { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; gap: 3%; padding: 2.4% 0 0; }
+.mhud { width: 86%; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: var(--glass); border-radius: 999px; padding: 6px 14px; box-shadow: 0 3px 0 rgba(33,31,27,.12);
+  font-size: clamp(.55rem, 1.3vw, .8rem); font-weight: 700; color: var(--pine); transition: width .32s var(--ease), border-radius .32s; }
+.mhud span:last-child { color: var(--ink-mute); font-weight: 600; }
+.stage[data-old="true"] .mhud { width: 100%; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--rule); background: #fff; margin-top: -2.4%; }
+.mpanel { margin: 0 auto; width: var(--w, 72%); max-height: 88%; align-self: start;
+  background: var(--parchment); border: 2px solid var(--parchment-edge); border-radius: 18px;
+  box-shadow: 0 6px 0 var(--parchment-shadow); padding: 3% 3.4%; display: grid; gap: 8px; align-content: start;
+  transition: width .32s var(--ease); overflow: hidden; }
+.stage[data-old="true"] .mpanel { background: #fff; border: 1px solid var(--rule); box-shadow: none; }
+.mpanel .t { font-family: var(--f-display); font-weight: 800; font-size: clamp(.9rem, 2.4vw, 1.6rem); line-height: 1.1; }
+.mpanel .e { font-size: clamp(.5rem, 1vw, .7rem); font-weight: 700; letter-spacing: .1em; color: var(--blood); text-transform: uppercase; }
+.skel { display: grid; gap: 6px; }
+.skel i { display: block; height: clamp(6px, 1vw, 10px); border-radius: 6px; background: var(--linen-2); }
+.opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.opts i { aspect-ratio: 5 / 3; border-radius: 10px; border: 2px solid var(--rule); background: #fff; }
+.mcta { justify-self: start; background: var(--blood-bright); color: #fff; font-family: var(--f-display); font-weight: 800;
+  font-size: clamp(.5rem, 1.1vw, .78rem); letter-spacing: .06em; border-radius: 10px; padding: 5px 12px; box-shadow: 0 4px 0 var(--blood-shadow); }
+.caption-row { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: .86rem; color: var(--ink-mute); }
+.caption-row b { color: var(--ink); }
+
+/* ── Tables ──────────────────────────────────── */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 14px; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 640px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); background: var(--linen); }
+tr:last-child td { border-bottom: 0; }
+td .mono { color: var(--ink-mute); }
+
+/* ── Prompt cards ────────────────────────────── */
+.recipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.step { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.step b { font-family: var(--f-display); font-size: 1.05rem; }
+.step p { color: var(--ink-soft); font-size: .92rem; }
+.prompts { display: grid; gap: 18px; }
+.prompt { background: var(--parchment); border: 2px solid var(--parchment-edge); border-radius: 22px;
+  box-shadow: 0 8px 0 var(--parchment-shadow); padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.prompt-head { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; }
+.thumb { aspect-ratio: 16 / 9; border-radius: 10px; background-size: cover; background-position: center; border: 2px solid var(--parchment-edge); }
+.thumb.none { display: grid; place-items: center; background: var(--linen-2); font-size: .7rem; color: var(--ink-mute); text-align: center; padding: 4px; }
+.prompt-head p { color: var(--ink-soft); font-size: .9rem; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { font: 600 .84rem var(--f-body); border: 2px solid var(--parchment-edge); background: transparent; color: var(--ink-soft);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer; min-height: 40px; }
+.tab[aria-selected="true"] { background: var(--ribbon); border-color: var(--ribbon-shadow); color: var(--ribbon-text); }
+.ptext { white-space: pre-wrap; background: #fff; border: 1px solid var(--parchment-edge); border-radius: 12px;
+  padding: 14px; font-family: var(--f-mono); font-size: .78rem; line-height: 1.6; color: var(--ink); margin: 0; max-height: 360px; overflow: auto; }
+.copy { justify-self: start; font: 700 .86rem var(--f-body); background: var(--pine); color: #fff; border: 0; border-radius: 10px;
+  padding: 10px 16px; min-height: 44px; cursor: pointer; }
+.note { font-size: .86rem; color: var(--ink-soft); background: var(--gold-soft); border-radius: 12px; padding: 10px 14px; }
+.note b { color: #82591D; }
+@media (max-width: 520px) { .prompt-head { grid-template-columns: minmax(0, 1fr); } .thumb { max-width: 220px; } }
+
+.qs { display: grid; gap: 10px; counter-reset: q; }
+.q { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; }
+.q b { font-family: var(--f-display); font-size: 1.05rem; }
+.q p { color: var(--ink-soft); font-size: .92rem; }
+footer { color: var(--ink-mute); font-size: .82rem; border-top: 1px solid var(--rule); padding-top: 16px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Đề xuất giao diện · 23/10/2026</span>
+    <h1>Sân khấu chung</h1>
+    <span class="ribbon">Một khung · Năm cảnh nền</span>
+    <div class="verdict">
+      <div class="row"><span class="pill ok">Khả thi cao</span><b>Chỉ đổi lớp trình bày, không đụng route, điểm, logic game.</b></div>
+      <ul>
+        <li>Container chung: thay 7 độ rộng khác nhau (720 → 1280px) bằng <b>một khung 1200px, hai bậc</b>.</li>
+        <li>Nền theo quest: đặt ở root layout nên chuyển giữa các nhiệm vụ <b>không tải lại ảnh</b>.</li>
+        <li>Làm được ngay bằng nền tạm (ảnh chương có sẵn, làm mờ). Tranh thật thay vào sau, không sửa code.</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section aria-labelledby="s-audit">
+    <span class="eyebrow">1 · Hiện trạng</span>
+    <h2 id="s-audit">Mỗi màn tự đặt độ rộng</h2>
+    <p class="lead">Đo trực tiếp từ code. Thanh HUD rộng 1280px nhưng nội dung bên dưới co giãn từ 720 đến 1232px, nên mép trái của tiêu đề, thẻ và HUD không thẳng hàng khi chuyển màn. Nền của mọi màn trừ màn chào là linen trơn <code>#FAF7F2</code>.</p>
+    <div class="legend"><span><i style="background:var(--pine)"></i>HUD</span><span><i style="background:var(--ink-mute)"></i>Nội dung màn</span><span><i style="background:var(--blood)"></i>Khung đề xuất 1200px</span></div>
+    <div class="audit" id="audit"></div>
+  </section>
+
+  <section aria-labelledby="s-frame">
+    <span class="eyebrow">2 · Container chung</span>
+    <h2 id="s-frame">QuestStage: bốn lớp chồng lên nhau</h2>
+    <p class="lead">Mở rộng <code>PageContainer</code> có sẵn thay vì viết mới. HUD và nội dung dùng chung một cột 1200px nên mọi mép thẳng hàng; bên trong chỉ còn hai bậc độ rộng.</p>
+    <div class="anatomy">
+      <div class="layers">
+        <div class="layer"><span class="n">1</span><div><b>Cảnh nền</b><p>Tranh WebP 16:9 và 9:16 qua <code>&lt;picture&gt;</code>, lớp <code>position: fixed</code> phủ toàn màn. Không dùng <code>background-attachment: fixed</code> vì iOS bỏ qua thuộc tính này.</p></div></div>
+        <div class="layer"><span class="n">2</span><div><b>Màn phủ (veil)</b><p>Gradient linen. Hai mức: <b>moment</b> gần như trong suốt cho chặng phiêu lưu, <b>calm</b> phủ 30–78% cho màn đọc và làm bài, đúng nguyên tắc của art direction.</p></div></div>
+        <div class="layer"><span class="n">3</span><div><b>HUD kính mờ</b><p>Dùng lại kiểu <code>Hud floating</code> của màn chào cho mọi màn: viên thuốc <code>--lh-hud-glass</code>, cùng cột 1200px.</p></div></div>
+        <div class="layer"><span class="n">4</span><div><b>Bảng giấy da</b><p>Nội dung nằm trên thẻ giấy da (bóng cứng 8px). Bậc <b>stage 1200</b> cho chào, bản đồ, cửa ải; bậc <b>focus 1000</b> cho nhiệm vụ, video, level, phần thưởng, kho báu.</p></div></div>
+      </div>
+<pre class="code"><span class="c">// src/app/layout.tsx — the root layout never
+// remounts, so the art is fetched once per scene
+// and can cross-fade map → chapter → gate.</span>
+&lt;SceneBackdrop /&gt;  <span class="c">// pathname → scene + veil,
+                     // hidden until canAccess() passes</span>
+&lt;Box position=<span class="s">"relative"</span> zIndex={1}&gt;
+  &lt;Hud /&gt;{children}&lt;AppFooter /&gt;
+&lt;/Box&gt;
+
+<span class="c">// Each screen only picks tier + veil.</span>
+&lt;StagePanel tier=<span class="s">"focus"</span> veil=<span class="s">"calm"</span>&gt;
+  &lt;LevelPlayer … /&gt;
+&lt;/StagePanel&gt;
+
+<span class="c">// src/content/scenes.ts — one entry per scene</span>
+<span class="k">export const</span> SCENES = {
+  <span class="s">"vuong-quoc-mau"</span>: {
+    desktop: <span class="s">"/images/scenes/vuong-quoc-mau-ngang.webp"</span>,
+    mobile:  <span class="s">"/images/scenes/vuong-quoc-mau-doc.webp"</span>,
+    sky: <span class="s">"var(--lh-scene-sky-mau)"</span>, <span class="c">// fallback colour</span>
+  },
+  …
+};</pre>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-demo">
+    <span class="eyebrow">3 · Xem thử</span>
+    <h2 id="s-demo">Cùng một khung, đổi cảnh theo quest</h2>
+    <p class="lead">Bấm qua các màn: khung và HUD đứng yên, chỉ cảnh nền và độ phủ đổi. Nền ở đây là <b>bản tạm</b>: ảnh <code>chapterN.jpg</code> 640×360 có sẵn, phóng to và làm mờ 10px. Bật "Bố cục hiện tại" để so với nền linen và độ rộng đang chạy.</p>
+    <div class="demo-controls" role="group" aria-label="Chọn màn">
+      <button class="chip-btn" data-screen="map" aria-pressed="false">Bản đồ</button>
+      <button class="chip-btn" data-screen="brief" aria-pressed="false">Ch.1 · Nhiệm vụ</button>
+      <button class="chip-btn" data-screen="level" aria-pressed="true">Ch.1 · Level</button>
+      <button class="chip-btn" data-screen="level2" aria-pressed="false">Ch.2 · Level</button>
+      <button class="chip-btn" data-screen="reward" aria-pressed="false">Ch.3 · Phần thưởng</button>
+      <button class="chip-btn" data-screen="treasure" aria-pressed="false">Kho báu</button>
+      <label class="toggle" for="old"><input type="checkbox" id="old"> Bố cục hiện tại</label>
+    </div>
+    <div class="browser">
+      <div class="browser-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url">honghongphieuluuki.ngoinhanho.com.vn/vuong-quoc-mau/nhiem-vu-1</span></div>
+      <div class="stage" id="stage" data-mode="calm" data-old="false">
+        <div class="scene temp" id="scene"></div>
+        <div class="veil"></div>
+        <div class="frame">
+          <div class="mhud"><span>HEART QUEST</span><span>Khoa · 75/300</span></div>
+          <div class="mpanel" id="panel">
+            <span class="e" id="pe">Nhiệm vụ 1 / 3</span>
+            <span class="t" id="pt">Giải mã tế bào</span>
+            <div class="skel"><i style="width:78%"></i><i style="width:56%"></i></div>
+            <div class="opts" id="opts"><i></i><i></i><i></i><i></i></div>
+            <span class="mcta" id="cta" hidden>BƯỚC VÀO NHIỆM VỤ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption-row" id="cap"></div>
+  </section>
+
+  <section aria-labelledby="s-map">
+    <span class="eyebrow">4 · Bản đồ cảnh</span>
+    <h2 id="s-map">Route nào dùng cảnh nào</h2>
+    <p class="lead">Năm cảnh mới, đều là địa danh đã xuất hiện trên bản đồ phiêu lưu, nên học sinh nhận ra ngay mình đang ở vùng nào. Giấy chứng nhận giữ nền riêng vì cần in A4.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Route</th><th>Cảnh</th><th>Bậc</th><th>Veil</th><th>Ảnh</th></tr></thead>
+        <tbody>
+          <tr><td>/</td><td>Đồng cỏ, ba vùng đất phía xa</td><td>stage</td><td>moment</td><td><span class="pill ok">Đã có</span></td></tr>
+          <tr><td>/ban-do</td><td>S6 · Biển huyết tương (nền liền mạch quanh tấm bản đồ)</td><td>stage</td><td>moment</td><td><span class="pill bad">Cần tạo</span></td></tr>
+          <tr><td>/vuong-quoc-mau/*</td><td>S1 · Vương quốc Máu</td><td>focus</td><td>moment ở video, nhiệm vụ, phần thưởng; calm ở level</td><td><span class="pill bad">Cần tạo</span></td></tr>
+          <tr><td>/phao-dai-mien-dich/*</td><td>S2 · Pháo đài Miễn dịch</td><td>focus</td><td>như trên</td><td><span class="pill bad">Cần tạo</span></td></tr>
+          <tr><td>/me-cung-trai-tim/*</td><td>S3 · Mê cung Trái tim</td><td>focus</td><td>như trên</td><td><span class="pill bad">Cần tạo</span></td></tr>
+          <tr><td>/cua-ai-cuoi</td><td>S4 · Cổng mây (cảnh cổng đóng/mở vẫn nằm trên thẻ)</td><td>stage</td><td>moment</td><td><span class="pill bad">Cần tạo</span></td></tr>
+          <tr><td>/kho-bau</td><td>S5 · Đảo kho báu trên mây</td><td>focus</td><td>moment</td><td><span class="pill bad">Cần tạo</span></td></tr>
+          <tr><td>/giay-chung-nhan</td><td>Linen trơn, không đổi</td><td>riêng</td><td>none</td><td><span class="pill ok">Giữ</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-risk">
+    <span class="eyebrow">5 · Độ khả thi</span>
+    <h2 id="s-risk">Rủi ro và cách xử lý</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Rủi ro</th><th>Mức</th><th>Xử lý</th></tr></thead>
+        <tbody>
+          <tr><td>Chữ khó đọc trên tranh</td><td><span class="pill warn">Vừa</span></td><td>Mọi chữ nằm trên giấy da hoặc kính mờ, không đặt chữ trần lên tranh. Veil calm cho level. Kiểm tra tương phản bằng axe trong e2e có sẵn.</td></tr>
+          <tr><td>Dung lượng ảnh trên 4G</td><td><span class="pill ok">Thấp</span></td><td>WebP khoảng 150–250 KB mỗi bản, chỉ tải bản đúng tỉ lệ màn hình. Layout chương giữ ảnh nên level 2, 3 không tải lại. Màu trời làm nền chờ.</td></tr>
+          <tr><td>Nền cố định trên iOS Safari</td><td><span class="pill ok">Thấp</span></td><td>Dùng lớp <code>position: fixed</code> riêng, không dùng <code>background-attachment</code>.</td></tr>
+          <tr><td>Tranh 5 cảnh lệch phong cách</td><td><span class="pill warn">Vừa</span></td><td>Công thức khóa phong cách ở mục 6: ảnh tham chiếu, khung prompt chung, checklist duyệt.</td></tr>
+          <tr><td>Hồi quy test (e2e, snapshot DOM)</td><td><span class="pill ok">Thấp</span></td><td>Không đổi route, text, vai trò ARIA. Lớp nền là <code>aria-hidden</code>.</td></tr>
+          <tr><td>In giấy chứng nhận</td><td><span class="pill ok">Thấp</span></td><td>Route này không bọc QuestStage; thêm <code>@media print</code> ẩn lớp nền cho chắc.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="recipe">
+      <div class="step"><span class="eyebrow">Đợt 1 · làm ngay</span><b>Khung + nền tạm</b><p>QuestStage, StagePanel, token độ rộng, HUD kính cho mọi màn. Nền tạm là ảnh chương có sẵn làm mờ. Gom 7 độ rộng về 2 bậc.</p></div>
+      <div class="step"><span class="eyebrow">Đợt 2 · khi có tranh</span><b>Thay tranh thật</b><p>Bạn tạo ảnh theo prompt ở mục 6, gửi lại. Agent nén WebP, đặt vào <code>public/images/scenes/</code>, chỉ sửa <code>scenes.ts</code>.</p></div>
+      <div class="step"><span class="eyebrow">Đợt 3 · tinh chỉnh</span><b>Mobile và chuyển cảnh</b><p>Căn <code>object-position</code> từng cảnh trên điện thoại, cross-fade 320ms khi đổi chương (tắt khi reduced-motion).</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-prompt">
+    <span class="eyebrow">6 · Tranh nền</span>
+    <h2 id="s-prompt">Cách tạo năm cảnh đồng nhất</h2>
+    <p class="lead">Viết prompt tiếng Anh vì mô hình ảnh hiểu tốt hơn. Phần STYLE và COLORS giống hệt nhau ở mọi prompt; chỉ SCENE và COMPOSITION đổi. Điểm khác so với tranh màn chào: <b>giữa khung phải trống và ít chi tiết</b>, vì bảng giấy da sẽ phủ lên đó.</p>
+    <div class="recipe">
+      <div class="step"><span class="eyebrow">Khóa phong cách</span><b>Gửi kèm ảnh tham chiếu</b><p>Đính kèm <code>public/images/home/bg-desktop.webp</code> và nói "match the art style of the reference image". Với Midjourney dùng tham số <code>--sref</code> cùng URL ảnh đó.</p></div>
+      <div class="step"><span class="eyebrow">Cùng một phiên</span><b>Tạo cả năm cảnh liên tiếp</b><p>Làm trong một cuộc trò chuyện (ChatGPT, Gemini) để mô hình giữ nét vẽ. Làm bản ngang trước, duyệt xong mới làm bản dọc.</p></div>
+      <div class="step"><span class="eyebrow">Ánh sáng chung</span><b>Nắng từ trên bên trái</b><p>Đường chân trời khoảng 60% chiều cao. Cùng giờ trong ngày (sáng muộn) để năm cảnh xếp cạnh nhau không lệch tông.</p></div>
+      <div class="step"><span class="eyebrow">Duyệt</span><b>Checklist trước khi gửi</b><p>Không chữ, không Hồng Hồng, giữa khung trống, hồng cầu không nhân và không thủng lỗ, không có máu màu xanh. Đặt 5 ảnh cạnh nhau xem có cùng "bộ" không.</p></div>
+    </div>
+    <div class="prompts" id="prompts"></div>
+  </section>
+
+  <section aria-labelledby="s-q">
+    <span class="eyebrow">7 · Đã chốt</span>
+    <h2 id="s-q">Quyết định của bạn</h2>
+    <div class="qs">
+      <div class="q"><b>Khung tối đa 1200px</b><p>Khung co theo màn hình: <code>min(1200px, 100% − 2 × lề)</code>, lề 24px trên máy tính, 16px trên điện thoại. Bên trong vẫn có bậc focus 1000px cho bài đọc và level (đề xuất, chờ bạn xác nhận).</p></div>
+      <div class="q"><b>HUD kính mờ, dính khi cuộn</b><p>Áp dụng cho mọi màn trừ giấy chứng nhận.</p></div>
+      <div class="q"><b>Level dùng tranh mờ (veil calm)</b><p>Tranh vẫn thấy phía sau, bảng bài trên giấy da.</p></div>
+      <div class="q"><b>Bản đồ có thêm cảnh biển huyết tương</b><p>Prompt S6 ở mục 6.</p></div>
+    </div>
+    <h3>Laptop 1366×768 có vừa không?</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Màn hình thật</th><th>Vùng web còn lại (ước tính)</th><th>Khung 1200 + lề 2×24</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>1366×768, scale 100%</td><td>≈ 1350 × 600px</td><td><span class="pill ok">Vừa</span> dư ≈ 50px mỗi bên</td><td>Chiều rộng ổn; <b>chiều cao</b> mới là chỗ chật.</td></tr>
+          <tr><td>1920×1080, scale 125%</td><td>≈ 1520 × 720px</td><td><span class="pill ok">Vừa</span></td><td>Cấu hình Windows hay gặp.</td></tr>
+          <tr><td>1920×1080, scale 150%</td><td>≈ 1265 × 580px</td><td><span class="pill ok">Vừa sát</span> khung tự co</td><td>Thấp nhất trong nhóm laptop.</td></tr>
+          <tr><td>1280×800 (Chromebook)</td><td>≈ 1265 × 680px</td><td><span class="pill ok">Vừa sát</span> khung tự co</td><td></td></tr>
+          <tr><td>iPad dọc 810×1080</td><td>≈ 810 × 1000px</td><td>Khung = 100% − 48px</td><td>Dùng tranh dọc 9:16.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead">Vì khung co theo màn hình nên 1200 chỉ là mức trần; máy hẹp hơn không bị cuộn ngang. Việc cần làm thêm cho 1366×768 là <b>giữ chiều cao gọn</b>: HUD cao ≤ 64px, khoảng trống phía trên bảng ≤ 24px, và nút hành động chính của level nằm trong ~600px đầu màn hình. Plan sẽ có e2e chụp ở viewport 1366×600 và 1265×580 để kiểm.</p>
+  </section>
+
+  <footer>Số liệu độ rộng lấy từ <code>PageContainer</code>, <code>Hud.tsx</code>, <code>WelcomeForm.tsx</code>, <code>AdventureMap.tsx</code>, <code>ChapterBrief.tsx</code>, <code>ChapterReward.tsx</code>, <code>TreasureChest.tsx</code>, <code>GateBoard.tsx</code> trên nhánh hiện tại. Ảnh xem thử là ảnh có sẵn trong <code>public/images</code>.</footer>
+</main>
+
+<script>
+(function () {
+  // ── Width audit (px read from source) ──
+  var AUDIT = [
+    { n: "HUD", f: "Hud.tsx", w: 1280, hud: true },
+    { n: "Bản đồ", f: "AdventureMap.tsx", w: 1232 },
+    { n: "Màn chào", f: "WelcomeForm.tsx", w: 1200 },
+    { n: "Video, Level, Cửa ải", f: "PageContainer content", w: 1080 },
+    { n: "Nhiệm vụ chương", f: "ChapterBrief.tsx", w: 1000 },
+    { n: "Phần thưởng, Kho báu", f: "PageContainer reading", w: 720 }
+  ];
+  var MAX = 1280, TARGET = 1200;
+  var audit = document.getElementById("audit");
+  AUDIT.forEach(function (r) {
+    var row = document.createElement("div");
+    row.className = "audit-row";
+    row.innerHTML = '<span class="name">' + r.n + '<small>' + r.f + '</small></span>' +
+      '<span class="track"><span class="bar' + (r.hud ? ' hud' : '') + '" style="display:block;width:' + (r.w / MAX * 100) + '%"></span>' +
+      '<span class="tick" style="left:' + (TARGET / MAX * 100) + '%"></span></span>' +
+      '<span class="val">' + r.w + 'px</span>';
+    audit.appendChild(row);
+  });
+
+  // ── Live stage demo ──
+  var SCREENS = {
+    map:      { img: "../../../public/images/map/ban-do-ngang.webp", temp: false, mode: "moment", tier: "stage", w: 86, oldW: 96, url: "/ban-do", e: "Bản đồ phiêu lưu", t: "Ba vùng đất", opts: false, cta: false, sceneName: "Biển huyết tương (tạm: tranh bản đồ)" },
+    brief:    { img: "../../../public/images/chapter1.jpg", temp: true, mode: "moment", tier: "focus", w: 72, oldW: 78, url: "/vuong-quoc-mau/nhiem-vu", e: "Chương 1 · Khám phá dòng máu", t: "Vương quốc Máu", opts: false, cta: true, sceneName: "S1 Vương quốc Máu" },
+    level:    { img: "../../../public/images/chapter1.jpg", temp: true, mode: "calm", tier: "focus", w: 72, oldW: 84, url: "/vuong-quoc-mau/nhiem-vu-1", e: "Nhiệm vụ 1 / 3", t: "Giải mã tế bào", opts: true, cta: false, sceneName: "S1 Vương quốc Máu" },
+    level2:   { img: "../../../public/images/chapter2.jpg", temp: true, mode: "calm", tier: "focus", w: 72, oldW: 84, url: "/phao-dai-mien-dich/nhiem-vu-2", e: "Nhiệm vụ 2 / 5", t: "Điều động bạch cầu", opts: true, cta: false, sceneName: "S2 Pháo đài Miễn dịch" },
+    reward:   { img: "../../../public/images/chapter3.jpg", temp: true, mode: "moment", tier: "focus", w: 72, oldW: 56, url: "/me-cung-trai-tim/phan-thuong", e: "Bảo vật mới", t: "Trái tim Sự sống", opts: false, cta: true, sceneName: "S3 Mê cung Trái tim" },
+    treasure: { img: "../../../public/images/kho-bau.webp", temp: true, mode: "moment", tier: "focus", w: 72, oldW: 56, url: "/kho-bau", e: "Kho báu", t: "Mở rương báu", opts: false, cta: true, sceneName: "S5 Đảo kho báu" }
+  };
+  var stage = document.getElementById("stage"), scene = document.getElementById("scene"),
+      panel = document.getElementById("panel"), old = document.getElementById("old"),
+      cap = document.getElementById("cap"), current = "level";
+
+  function render() {
+    var s = SCREENS[current], isOld = old.checked;
+    stage.dataset.old = String(isOld);
+    stage.dataset.mode = s.mode;
+    scene.style.backgroundImage = 'url("' + s.img + '")';
+    scene.classList.toggle("temp", s.temp);
+    panel.style.setProperty("--w", (isOld ? s.oldW : s.w) + "%");
+    document.getElementById("url").textContent = "honghongphieuluuki.ngoinhanho.com.vn" + s.url;
+    document.getElementById("pe").textContent = s.e;
+    document.getElementById("pt").textContent = s.t;
+    document.getElementById("opts").hidden = !s.opts;
+    document.getElementById("cta").hidden = !s.cta;
+    cap.innerHTML = isOld
+      ? "<span><b>Nền:</b> linen trơn</span><span><b>Độ rộng:</b> thay đổi theo màn</span><span><b>HUD:</b> thanh trắng rộng 1280px</span>"
+      : "<span><b>Cảnh:</b> " + s.sceneName + "</span><span><b>Bậc:</b> " + s.tier + "</span><span><b>Veil:</b> " + s.mode + "</span>";
+  }
+  document.querySelectorAll("[data-screen]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      current = b.dataset.screen;
+      document.querySelectorAll("[data-screen]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      render();
+    });
+  });
+  old.addEventListener("change", render);
+  render();
+
+  // ── Prompts ──
+  var STYLE = "[STYLE] Hand-painted storybook illustration in the style of a cozy indie adventure game key art: soft gouache and watercolor textures, clean cel-shaded shapes, warm late-morning sunlight coming from the upper left, gentle paper grain. Match the art style, line weight and color treatment of the attached reference image exactly; this image is one of a matching set of five backgrounds.";
+  var COLORS = "[COLORS] sky blue #5DB8EA, meadow greens #9DD08A to #4E9E57, accents vermillion #D34A2F and straw gold #E1B966. Bright, airy, daytime only.";
+  var END = "No characters in the foreground, no mascot, no text, no letters, no numbers, no logo, no watermark, no UI elements.";
+  var COMP = {
+    desktop: "[COMPOSITION] 16:9 landscape, 1672x941. The center 60% of the frame (horizontally and vertically) is a calm, low-detail area of soft sky, haze and distant gentle hills, because a large UI panel will cover it. Place the landmark and most detail along the left and right thirds and in the bottom corners. Horizon at about 60% of the height. Edges fade softly, nothing important touches the top 12% (a header bar sits there).",
+    mobile: "[COMPOSITION] 9:16 portrait, 941x1672. Top 12% is plain soft sky (a header bar sits there). The middle 60% is calm and low-detail, because a UI panel will cover it. Put the landmark in the bottom 25% of the frame, seen from slightly above, with detail also hugging the left and right edges. Same landmark, palette and lighting as the landscape version."
+  };
+  var SCENES = [
+    { id: "s1", name: "S1 · Vương quốc Máu", img: "../../../public/images/chapter1.jpg", route: "/vuong-quoc-mau/*",
+      vi: "Lâu đài đỏ hồng bên dòng sông máu, hồng cầu bay như khinh khí cầu.",
+      scene: "[SCENE] The Blood Kingdom: a rose-red fairytale castle with pointed red roofs and pennants on a pink island, beside a wide, gently flowing river of bright red blood that winds toward the horizon. Small glossy red blood cells float in the air like balloons: each is a smooth biconcave disc, a donut-like disc with a shallow dimple in the center, no hole, no nucleus, center slightly lighter than the rim. A few tiny irregular pale-pink cell fragments (platelets), much smaller than the red blood cells, drift near the riverbank. Pale straw-yellow, translucent plasma shallows along the shore (not deep gold), soap-bubble highlights, fluffy clouds.",
+      check: "Hồng cầu: đĩa lõm hai mặt, không nhân, không thủng lỗ, giữa nhạt hơn viền. Tiểu cầu là mảnh nhỏ màu hồng nhạt (game dùng hồng, không dùng vàng). Huyết tương vàng nhạt, không vàng kim." },
+    { id: "s2", name: "S2 · Pháo đài Miễn dịch", img: "../../../public/images/chapter2.jpg", route: "/phao-dai-mien-dich/*",
+      vi: "Pháo đài trắng xanh có huy hiệu khiên, tường thành và hào nước ngọc lam.",
+      scene: "[SCENE] The Immunity Fortress: a sturdy white stone fortress with blue roofs and a large blue shield emblem with a white cross on its main tower, standing on a lush green island ringed by a turquoise moat and waterfalls. Strong protective walls, a wooden drawbridge, banners in the wind. Far away on the distant left horizon, beyond the moat, a few tiny bacteria hover in the haze: small rods, small spheres in short chains and little spirals, simple and not scary. The fortress walls and gate stand firm and alert. Mood: brave, on guard, not scary.",
+      check: "Vi khuẩn dùng đúng ba hình học sinh nhận diện ở level 1 (trực, cầu, xoắn khuẩn). Bỏ “mái vòm bảo vệ” vì chương này kể vi khuẩn đã xâm nhập. Không vẽ bạch cầu thành nhân vật. Huy hiệu khiên khớp với đảo trên bản đồ." },
+    { id: "s3", name: "S3 · Mê cung Trái tim", img: "../../../public/images/chapter3.jpg", route: "/me-cung-trai-tim/*",
+      vi: "Núi hình trái tim phủ mê cung hàng rào hồng, hai dòng máu đỏ tươi và đỏ sẫm.",
+      scene: "[SCENE] The Heart Labyrinth: a large heart-shaped hill covered by a pink hedge maze with a glowing archway gate, on a floating pink island with cherry-blossom-like trees. Two streams flow away from and back toward the heart in a loop: one bright scarlet red, one deep dark red (never blue). Small red blood cells (smooth biconcave discs, no hole, no nucleus, center lighter than the rim) drift along both streams. Soft pink and gold light, bubbles, fluffy clouds.",
+      check: "Máu đỏ sẫm, không xanh. Không ngụ ý “động mạch = đỏ tươi” (động mạch phổi chở máu đỏ sẫm). Bỏ hình “thuyền” vì dễ đọc thành hồng cầu bị khoét lỗ. Không vẽ tim giải phẫu chi tiết." },
+    { id: "s4", name: "S4 · Cổng mây (Cửa ải cuối)", img: "../../../public/images/cua-ai.webp", route: "/cua-ai-cuoi",
+      vi: "Bậc thang mây dẫn lên một cổng vòm vàng, ba bệ trống chờ bảo vật.",
+      scene: "[SCENE] High above a sea of soft white clouds near the final gate: a bright sky with gentle golden light rays falling from the top center, a few cloud terraces at the edges. Far below, at the left and right edges, the three earlier lands appear as tiny floating islands: a red castle island, a white fortress island with a blue shield, a pink heart-shaped hill. No gate, no doors, no arch, no pedestals, no locks.",
+      check: "Tranh cổng (cong-dong/cong-mo.webp) đã nằm trên thẻ, nên nền tuyệt đối không có cổng hay ổ khóa thứ hai, tránh học sinh kéo nhầm. Ba đảo khớp với bản đồ." },
+    { id: "s5", name: "S5 · Đảo kho báu", img: "../../../public/images/kho-bau.webp", route: "/kho-bau",
+      vi: "Đảo mây tím nhạt, rương vàng phát sáng, đá quý và tia sáng.",
+      scene: "[SCENE] Treasure Island in the clouds: a floating island of soft lilac and white clouds with a glowing open golden treasure chest on a small hill at the right, spilling warm light, gems in red, blue and green, and sparkles. Rainbow light, gentle bubbles, the three earlier lands tiny on the far horizon. Joyful, celebratory, triumphant.",
+      check: "Rương đặt lệch phải, không ở giữa khung (thẻ giấy da sẽ ở giữa)." },
+    { id: "s0", name: "S6 · Biển huyết tương (Bản đồ)", img: null, route: "/ban-do",
+      vi: "Nền liền mạch vàng nhạt có hồng cầu trôi, quanh tấm bản đồ.",
+      scene: "[SCENE] A seamless, softly painted surface of pale golden-yellow blood plasma seen from above, the same sea as in the attached adventure map image but paler and calmer, with gentle swirling currents, scattered glossy red blood cells (smooth biconcave discs, no hole, no nucleus) and a few soap-bubble highlights near the edges. Very calm and even, no landmarks; it is a backdrop around a map.",
+      check: "Gửi kèm public/images/map/ban-do-ngang.webp làm ảnh tham chiếu màu biển. Nền phải nhạt hơn bản đồ để bản đồ vẫn nổi bật." }
+  ];
+  var host = document.getElementById("prompts");
+  SCENES.forEach(function (s) {
+    var art = document.createElement("article");
+    art.className = "prompt";
+    var thumb = s.img ? '<div class="thumb" style="background-image:url(\'' + s.img + '\')" role="img" aria-label="Ảnh chương hiện có, dùng làm nền tạm"></div>'
+                      : '<div class="thumb none" aria-hidden="true">chưa có ảnh</div>';
+    art.innerHTML =
+      '<div class="prompt-head">' + thumb + '<div><h3>' + s.name + '</h3><p><code>' + s.route + '</code> · ' + s.vi + '</p></div></div>' +
+      '<div class="tabs" role="tablist" aria-label="Tỉ lệ ảnh"><button class="tab" role="tab" aria-selected="true" data-k="desktop" id="' + s.id + '-d">Ngang 16:9</button>' +
+      '<button class="tab" role="tab" aria-selected="false" data-k="mobile" id="' + s.id + '-m">Dọc 9:16</button></div>' +
+      '<pre class="ptext" role="tabpanel" tabindex="0"></pre>' +
+      '<button class="copy" type="button">Sao chép prompt</button>' +
+      '<p class="note"><b>Kiểm tra khoa học:</b> ' + s.check + '</p>';
+    var pre = art.querySelector(".ptext"), btn = art.querySelector(".copy"), key = "desktop";
+    function fill() { pre.textContent = [STYLE, s.scene, COMP[key], COLORS, END].join("\n\n"); }
+    art.querySelectorAll(".tab").forEach(function (t) {
+      t.addEventListener("click", function () {
+        key = t.dataset.k;
+        art.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", String(x === t)); });
+        fill();
+      });
+    });
+    btn.addEventListener("click", function () {
+      var text = pre.textContent;
+      function selectFallback() {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = "Đã chọn chữ, nhấn Ctrl+C";
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () { btn.textContent = "Đã sao chép"; }, selectFallback);
+      } catch (e) { selectFallback(); }
+      setTimeout(function () { btn.textContent = "Sao chép prompt"; }, 2200);
+    });
+    fill();
+    host.appendChild(art);
+  });
+})();
+</script>
