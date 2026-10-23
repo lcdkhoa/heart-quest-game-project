@@ -22,6 +22,38 @@ describe("createAppTheme", () => {
   });
 });
 
+describe("quest stage tokens", () => {
+  it("exposes the stage layout tiers", async () => {
+    const { layout } = await import("./brand.config");
+    expect(layout.stage).toBe(1200);
+    expect(layout.focus).toBe(1000);
+    expect(layout.gutterMobile).toBe(16);
+  });
+
+  it("emits veil, per-scene sky and HUD offset vars on :root", () => {
+    const rootVars = (
+      createAppTheme().components?.MuiCssBaseline?.styleOverrides as Record<
+        string,
+        Record<string, string>
+      >
+    )[":root"];
+    for (const key of ["moment", "moment-temp", "calm"]) {
+      expect(rootVars[`--lh-veil-${key}`]).toMatch(/^rgba\(/);
+    }
+    for (const id of [
+      "vuong-quoc-mau",
+      "phao-dai-mien-dich",
+      "me-cung-trai-tim",
+      "cua-ai-cuoi",
+      "kho-bau",
+      "bien-huyet-tuong",
+    ]) {
+      expect(rootVars[`--lh-scene-sky-${id}`]).toMatch(/^#[0-9A-F]{6}$/);
+    }
+    expect(rootVars["--lh-hud-offset"]).toBe("72px");
+  });
+});
+
 describe("game accent CSS variables", () => {
   it("emits relic gold and blood red on :root", () => {
     const overrides = createAppTheme().components?.MuiCssBaseline?.styleOverrides as Record<

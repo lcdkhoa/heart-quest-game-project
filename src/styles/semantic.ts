@@ -192,5 +192,21 @@ export function semanticCssVars(): Record<string, string> {
     "--lh-parchment-edge": premium[200],
     "--lh-parchment-shadow": "rgba(130,89,29,0.28)",
     "--lh-hud-glass": "rgba(255,255,255,0.86)",
+    // Quest stage (docs/specs/2026-10-23-quest-stage-design.md §3 O7-O19).
+    // Veils lay linen (neutral[50] = 250,247,242) over the scene image so the page stays light:
+    // `moment` = adventure screens, `moment-temp` = darker temporary images (O9), `calm` = levels (U4).
+    "--lh-veil-moment": "rgba(250,247,242,0.18)",
+    "--lh-veil-moment-temp": "rgba(250,247,242,0.45)",
+    "--lh-veil-calm": "rgba(250,247,242,0.72)",
+    // Top-edge colour of each scene image, shown before the image loads (spec §4.4).
+    // Provisional values measured from the temporary images; re-measure per scene in M3.
+    "--lh-scene-sky-vuong-quoc-mau": "#AE4944",
+    "--lh-scene-sky-phao-dai-mien-dich": "#903035",
+    "--lh-scene-sky-me-cung-trai-tim": "#766676",
+    "--lh-scene-sky-cua-ai-cuoi": "#FEBC46",
+    "--lh-scene-sky-kho-bau": "#FEBD49",
+    "--lh-scene-sky-bien-huyet-tuong": "#F79547",
+    // Height the sticky glass HUD occupies, used by `scroll-padding-top` (O16): HUD <= 64px + 8px gap.
+    "--lh-hud-offset": "72px",
   };
 }

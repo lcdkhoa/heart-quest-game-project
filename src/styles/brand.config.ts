@@ -168,6 +168,11 @@ export const layout = {
   content: 1080, // standard content column
   wide: 1280, // full-width shell
   gutter: 24,
+  // Quest stage (docs/specs/2026-10-23-quest-stage-design.md §4.2): one outer column
+  // `min(stage, 100% - 2*gutter)`; `focus` nests a narrower inner column.
+  stage: 1200, // map, final gate, HUD and footer share this column
+  focus: 1000, // video, brief, level, reward, treasure
+  gutterMobile: 16, // gutter below the md breakpoint (gutter = 24 from md up)
 } as const;
 
 export const motion = {
