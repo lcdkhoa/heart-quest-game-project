@@ -1,8 +1,8 @@
 import { fireEvent } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AudioProvider } from "@/audio/AudioProvider";
 import { CHAPTERS } from "@/content/chapters";
-import { act, renderWithProviders, screen, userEvent } from "../../../test/render";
+import { act, renderWithProviders, screen, userEvent, within } from "../../../test/render";
 import { FakePlayerAdapter } from "./FakePlayerAdapter";
 import type { YTNamespace } from "./loadYouTubeApi";
 import StoryVideo from "./StoryVideo";
@@ -265,6 +265,111 @@ describe("StoryVideo with a YouTube source", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe("loading state", () => {
+    function deferred() {
+      const fake = new FakePlayerAdapter();
+      let ready!: () => void;
+      const factory = vi.fn(
+        () =>
+          new Promise<FakePlayerAdapter>((r) => {
+            ready = () => r(fake);
+          }),
+      );
+      return { fake, factory, ready: () => ready() };
+    }
+    const bigPlayName = "Phát video câu chuyện của Hồng Hồng";
+
+    it("first mode: poster, status and busy container show and controls are disabled until ready", async () => {
+      const { fake, factory, ready } = deferred();
+      setupYt(factory);
+      const poster = screen.getByTestId("youtube-poster");
+      expect(poster).toHaveAttribute("src", ytChapter.image);
+      expect(poster).toHaveStyle({ opacity: "1" });
+      expect(screen.getByTestId("youtube-loading")).toHaveAttribute("role", "status");
+      expect(screen.getByTestId("youtube-loading")).toHaveTextContent("Đang tải video…");
+      expect(screen.getByTestId("youtube-host").parentElement).toHaveAttribute("aria-busy", "true");
+      expect(screen.getByRole("button", { name: bigPlayName })).toBeDisabled();
+      for (const name of ["Phát video", "Lùi 10 giây", "Xem lại từ đầu"]) {
+        expect(screen.getByRole("button", { name })).toBeDisabled();
+      }
+
+      await act(async () => ready());
+      expect(screen.queryByText("Đang tải video…")).toBeNull();
+      expect(screen.getByTestId("youtube-poster")).toHaveStyle({ opacity: "0" });
+      expect(screen.getByTestId("youtube-host").parentElement).toHaveAttribute(
+        "aria-busy",
+        "false",
+      );
+      expect(screen.getByRole("button", { name: bigPlayName })).toBeEnabled();
+      await userEvent.click(screen.getByRole("button", { name: bigPlayName }));
+      expect(fake.playing).toBe(true);
+    });
+
+    it("review mode shows poster and status while loading and hides them when ready", async () => {
+      const { factory, ready } = deferred();
+      setupYt(factory, "review");
+      expect(screen.getByTestId("youtube-poster")).toHaveStyle({ opacity: "1" });
+      expect(screen.getByText("Đang tải video…")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: bigPlayName })).toBeNull();
+      await act(async () => ready());
+      expect(screen.queryByText("Đang tải video…")).toBeNull();
+      expect(screen.getByTestId("youtube-poster")).toHaveStyle({ opacity: "0" });
+    });
+
+    it("drops the loading state when falling back to mp4, which keeps its poster", async () => {
+      const { container } = setupYt(() => Promise.reject(new Error("blocked")));
+      await vi.waitFor(() => expect(container.querySelector("video")).not.toBeNull());
+      expect(screen.queryByText("Đang tải video…")).toBeNull();
+      expect(container.querySelector("video")).toHaveAttribute("poster", ytChapter.image);
+      expect(screen.getByRole("button", { name: "Phát video" })).toBeEnabled();
+    });
+
+    it("mp4 source never shows the loading state", () => {
+      const { container } = setup("first");
+      expect(screen.queryByText("Đang tải video…")).toBeNull();
+      expect(container.querySelector("[aria-busy]")).toBeNull();
+    });
+
+    describe("reduced motion", () => {
+      const original = window.matchMedia;
+      afterEach(() => {
+        window.matchMedia = original;
+      });
+      function mockMatchMedia(reduce: boolean) {
+        window.matchMedia = ((q: string) => ({
+          matches: reduce && q.includes("prefers-reduced-motion"),
+          media: q,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        })) as never;
+      }
+
+      it("stops the spinner and the poster fade, keeping the text", () => {
+        mockMatchMedia(true);
+        setupYt(deferred().factory);
+        expect(screen.getByText("Đang tải video…")).toBeInTheDocument();
+        const spinner = within(screen.getByTestId("youtube-loading")).getByRole("progressbar", {
+          hidden: true,
+        });
+        expect(spinner).toHaveStyle({ animation: "none" });
+        expect(screen.getByTestId("youtube-poster")).toHaveStyle({ transition: "none" });
+      });
+
+      it("animates the spinner and fades the poster otherwise", () => {
+        mockMatchMedia(false);
+        setupYt(deferred().factory);
+        expect(
+          within(screen.getByTestId("youtube-loading")).getByRole("progressbar", { hidden: true }),
+        ).not.toHaveStyle({
+          animation: "none",
+        });
+        expect(screen.getByTestId("youtube-poster")).toHaveStyle({
+          transition: "opacity 0.2s ease",
+        });
+      });
+    });
   });
 
   it("destroys an adapter that resolves after unmount", async () => {

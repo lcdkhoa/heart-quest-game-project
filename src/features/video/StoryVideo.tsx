@@ -1,10 +1,11 @@
 "use client";
 
-import { Box, ButtonBase, LinearProgress, Typography } from "@mui/material";
+import { Box, ButtonBase, CircularProgress, LinearProgress, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
 import CheckIcon from "@/components/icons/CheckIcon";
+import { useReducedMotion } from "@/components/icons/useReducedMotion";
 import LockIcon from "@/components/icons/LockIcon";
 import PauseIcon from "@/components/icons/PauseIcon";
 import PlayIcon from "@/components/icons/PlayIcon";
@@ -70,6 +71,9 @@ export default function StoryVideo({
   const [duration, setDuration] = useState(0);
   const [percent, setPercent] = useState(0);
   const [youtubeFailed, setYoutubeFailed] = useState(false);
+  // YouTube path only: true once the player resolved, so controls and poster can react to it.
+  const [ytReady, setYtReady] = useState(false);
+  const reducedMotion = useReducedMotion();
   // Starts true so server and first client render agree; the real value is read once after mount.
   const [online, setOnline] = useState(true);
   const source = chooseSource({ youtubeId: chapter.youtubeId, online, youtubeFailed });
@@ -144,6 +148,7 @@ export default function StoryVideo({
         }
         adapter = a;
         adapterRef.current = a;
+        setYtReady(true);
         const offErr = a.onError?.(() => setYoutubeFailed(true));
         const offWire = wire(a);
         const poll = setInterval(() => {
@@ -172,6 +177,7 @@ export default function StoryVideo({
       adapter?.destroy();
       adapterRef.current = null;
       setPlaying(false);
+      setYtReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- wire only touches refs and state setters
   }, [source, mode, chapter.youtubeId]);
@@ -245,11 +251,14 @@ export default function StoryVideo({
   };
 
   const first = mode === "first";
+  const loading = source === "youtube" && !ytReady;
+  const bigPlayShown = first && !hasStarted && !ended;
   const durationLabel = duration > 0 ? formatMmSs(duration) : chapter.durationLabel;
 
   return (
     <Box>
       <Box
+        aria-busy={source === "youtube" ? loading : undefined}
         sx={{
           position: "relative",
           aspectRatio: "16 / 9",
@@ -278,6 +287,24 @@ export default function StoryVideo({
               data-testid="youtube-host"
               sx={{ position: "absolute", inset: 0, "& iframe": { width: "100%", height: "100%" } }}
             />
+            {/* Poster stands in for the black frame until the player is ready (fades out, instant if reduced motion). */}
+            <Box
+              component="img"
+              data-testid="youtube-poster"
+              src={chapter.image}
+              alt=""
+              aria-hidden="true"
+              sx={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                pointerEvents: "none",
+                opacity: loading ? 1 : 0,
+                transition: reducedMotion ? "none" : "opacity 0.2s ease",
+              }}
+            />
             {first && (
               // Transparent shield: first-watch viewers cannot click through to the iframe's own UI.
               <Box
@@ -288,9 +315,49 @@ export default function StoryVideo({
           </>
         )}
 
+        {loading && (
+          <Box
+            role="status"
+            data-testid="youtube-loading"
+            sx={{
+              position: "absolute",
+              left: "50%",
+              top: bigPlayShown ? "calc(50% + 52px)" : "50%",
+              transform: bigPlayShown ? "translateX(-50%)" : "translate(-50%, -50%)",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 1,
+              px: 1.5,
+              py: 0.75,
+              borderRadius: "999px",
+              backgroundColor: "var(--lh-hud-glass)",
+              color: "var(--lh-text-primary)",
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              whiteSpace: "nowrap",
+              pointerEvents: "none",
+            }}
+          >
+            <CircularProgress
+              size={18}
+              thickness={5}
+              aria-hidden="true"
+              sx={{
+                color: "var(--lh-blood-red)",
+                ...(reducedMotion && {
+                  animation: "none",
+                  "& .MuiCircularProgress-circle": { animation: "none" },
+                }),
+              }}
+            />
+            <span>Đang tải video…</span>
+          </Box>
+        )}
+
         {/* AC-B2: Big Play button before first play */}
-        {first && !hasStarted && !ended && (
+        {bigPlayShown && (
           <ButtonBase
+            disabled={loading}
             aria-label="Phát video câu chuyện của Hồng Hồng"
             onClick={handlePlayToggle}
             sx={{
@@ -307,6 +374,7 @@ export default function StoryVideo({
               cursor: "pointer",
               boxShadow: "0 8px 24px rgba(var(--lh-shadow-rgb), 0.35)",
               transition: "transform 0.15s ease, background-color 0.15s ease",
+              "&.Mui-disabled": { opacity: 0.5, cursor: "default" },
               "&:hover": {
                 transform: "scale(1.05)",
                 backgroundColor: "var(--lh-on-media)",
@@ -460,6 +528,7 @@ export default function StoryVideo({
               buttonVariant="primary"
               aria-label={playing ? "Tạm dừng video" : "Phát video"}
               onClick={handlePlayToggle}
+              disabled={loading}
               sx={{ minHeight: 44, minWidth: 44, gap: 1 }}
             >
               {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
@@ -470,6 +539,7 @@ export default function StoryVideo({
               buttonVariant="secondary"
               aria-label="Lùi 10 giây"
               onClick={handleRewind10}
+              disabled={loading}
               sx={{ minHeight: 44, minWidth: 44, gap: 1 }}
             >
               <Rewind10Icon size={18} />
@@ -480,6 +550,7 @@ export default function StoryVideo({
               buttonVariant="secondary"
               aria-label="Xem lại từ đầu"
               onClick={handleRestart}
+              disabled={loading}
               sx={{ minHeight: 44, minWidth: 44, gap: 1 }}
             >
               <RestartIcon size={18} />
