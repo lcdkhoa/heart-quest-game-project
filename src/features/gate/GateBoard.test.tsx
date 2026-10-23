@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHAPTERS } from "@/content/chapters";
 import { seeded, shuffle } from "@/games/engine/rng";
 import { screen, userEvent, waitFor } from "../../../test/render";
@@ -9,7 +9,7 @@ const cleared = () => withAllCleared(withPlayer());
 const roleBtn = (i: number) =>
   screen.getByRole("button", { name: new RegExp(CHAPTERS[i].relicRole) });
 const relicBtn = (i: number) =>
-  screen.getByRole("button", { name: new RegExp(CHAPTERS[i].relicName) });
+  screen.getByRole("button", { name: new RegExp(CHAPTERS[i].mapRelicName, "i") });
 
 async function setup(rng?: () => number, progress = cleared()) {
   const r = await renderShell(<GateBoard rng={rng} />, { progress });
@@ -18,6 +18,11 @@ async function setup(rng?: () => number, progress = cleared()) {
 }
 
 describe("GateBoard", () => {
+  // jsdom has no canvas; the spark layer then stays idle.
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  });
+
   it("tapping a lock before choosing a relic shows 'Hãy chọn bảo vật trước khi ghép!'", async () => {
     await setup();
     expect(screen.getByRole("status")).toHaveTextContent("Hãy chọn bảo vật đầu tiên!");
@@ -36,10 +41,30 @@ describe("GateBoard", () => {
       "Chưa đúng! Hãy suy nghĩ về vai trò của bảo vật và thử lại.",
     );
     expect(relicBtn(0)).toBeEnabled();
+    expect(relicBtn(0)).toHaveAttribute("aria-pressed", "false");
+    expect(roleBtn(1)).toHaveAttribute("data-state", "locked");
     expect(screen.getByRole("button", { name: /CHƯA ĐỦ MẬT MÃ/ })).toBeDisabled();
   });
 
-  it("correct matches lock pairs; after 3 the button reads '✨ MỞ CỔNG KHO BÁU' and dispatches solveGate", async () => {
+  it("tapping the selected relic again puts it back", async () => {
+    await setup();
+    await userEvent.click(relicBtn(2));
+    expect(relicBtn(2)).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(relicBtn(2));
+    expect(relicBtn(2)).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("status")).toHaveTextContent("Hãy chọn bảo vật đầu tiên!");
+  });
+
+  it("keyboard: Enter on a relic then Enter on its lock matches it", async () => {
+    await setup();
+    relicBtn(1).focus();
+    await userEvent.keyboard("{Enter}");
+    roleBtn(1).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(roleBtn(1)).toHaveAttribute("data-state", "open");
+  });
+
+  it("correct matches lock pairs; after 3 the button reads 'MỞ CỔNG KHO BÁU' and dispatches solveGate", async () => {
     const { repo, router } = await setup();
     await userEvent.click(relicBtn(0));
     await userEvent.click(roleBtn(0));
@@ -47,6 +72,8 @@ describe("GateBoard", () => {
       "Chính xác! Tiếp tục ghép bảo vật còn lại.",
     );
     expect(relicBtn(0)).toBeDisabled();
+    expect(roleBtn(0)).toHaveAttribute("data-state", "open");
+    expect(screen.getAllByTestId("gate-slot")[0]).toHaveAttribute("data-lit", "true");
     for (const i of [1, 2]) {
       await userEvent.click(relicBtn(i));
       await userEvent.click(roleBtn(i));
@@ -55,7 +82,7 @@ describe("GateBoard", () => {
       "Xuất sắc! Tất cả ổ khóa đã được giải mã.",
     );
     await waitFor(async () => expect((await repo.load())?.gateSolvedAt).toBeTruthy());
-    await userEvent.click(screen.getByRole("button", { name: "✨ MỞ CỔNG KHO BÁU" }));
+    await userEvent.click(screen.getByRole("button", { name: "MỞ CỔNG KHO BÁU" }));
     expect(router.push).toHaveBeenCalledWith("/kho-bau");
   });
 
@@ -76,7 +103,8 @@ describe("GateBoard", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Xuất sắc! Tất cả ổ khóa đã được giải mã.",
     );
-    await userEvent.click(screen.getByRole("button", { name: "✨ MỞ CỔNG KHO BÁU" }));
+    expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "true");
+    await userEvent.click(screen.getByRole("button", { name: "MỞ CỔNG KHO BÁU" }));
     expect(router.push).toHaveBeenCalledWith("/kho-bau");
   });
 });

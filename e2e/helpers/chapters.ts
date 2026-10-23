@@ -191,10 +191,10 @@ export async function openTreasure(page: Page) {
   await press(page, /^Cửa ải cuối/);
   await expect(page).toHaveURL(/\/cua-ai-cuoi$/);
   for (const ch of CHAPTERS) {
-    await press(page, new RegExp(ch.relicName));
+    await press(page, new RegExp(ch.mapRelicName, "i"));
     await press(page, new RegExp(ch.relicRole));
   }
-  await press(page, "✨ MỞ CỔNG KHO BÁU");
+  await press(page, "MỞ CỔNG KHO BÁU");
   await expect(page).toHaveURL(/\/kho-bau$/);
   await press(page, "✨ MỞ KHO BÁU");
   // Back on the map Hồng Hồng hops to the treasure island, then the chest leads to the certificate.
