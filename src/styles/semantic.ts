@@ -211,6 +211,8 @@ export function semanticCssVars(): Record<string, string> {
     "--lh-scene-sky-cua-ai-cuoi": "#9AD6F7",
     "--lh-scene-sky-kho-bau": "#5CBEF9",
     "--lh-scene-sky-bien-huyet-tuong": "#88D2F2",
+    // Average colour of the map paintings, shown in the map frame until the image arrives (D-89).
+    "--lh-map-placeholder": "#E0AC74",
     // Height the sticky glass HUD occupies, used by `scroll-padding-top` (O16): HUD <= 64px + 8px gap.
     "--lh-hud-offset": "72px",
   };

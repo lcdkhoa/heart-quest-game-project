@@ -169,7 +169,12 @@ function ArtLayer({ spec, vesselFill, islandsUnlocked }: WorldArtProps & { spec:
     <Box
       className={`world-${spec.id}`}
       aria-hidden="true"
-      sx={{ display: spec.display, position: "absolute", inset: 0 }}
+      sx={{
+        display: spec.display,
+        position: "absolute",
+        inset: 0,
+        backgroundColor: "var(--lh-map-placeholder)",
+      }}
     >
       <Image
         className="world-art"
