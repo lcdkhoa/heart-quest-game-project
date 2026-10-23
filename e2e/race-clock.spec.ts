@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { playerOnly, seedProgress } from "./helpers/progress";
 
 const playerWatchedChapter1 = {

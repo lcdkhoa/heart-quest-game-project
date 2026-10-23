@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openTreasure, playChapter1, playChapter2, playChapter3 } from "./helpers/chapters";
 
 test("golden path: welcome -> 3 chapters -> gate -> certificate PDF", async ({ page }) => {

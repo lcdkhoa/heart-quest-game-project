@@ -8,7 +8,8 @@ import type { YTNamespace } from "./loadYouTubeApi";
 import StoryVideo from "./StoryVideo";
 import { createYouTubeAdapter } from "./YouTubeAdapter";
 
-const chapter = CHAPTERS[0];
+// Pin the mp4 path: these tests drive the <video> element, not the YouTube player.
+const chapter = { ...CHAPTERS[0], youtubeId: null };
 
 function setup(mode: "first" | "review", onEnded = vi.fn()) {
   const fake = new FakePlayerAdapter();

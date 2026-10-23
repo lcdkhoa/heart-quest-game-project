@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { seedMapSeen, seedProgress } from "./helpers/progress";
 
 const VIEWPORTS = [

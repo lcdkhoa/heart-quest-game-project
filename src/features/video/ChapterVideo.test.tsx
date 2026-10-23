@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, userEvent } from "../../../test/render";
 import { renderShell, withChapter1Cleared, withPlayer } from "../shell/shellTestUtils";
 import ChapterVideo from "./ChapterVideo";
@@ -14,6 +14,14 @@ async function setup(progress = withPlayer()) {
 }
 
 describe("ChapterVideo", () => {
+  // Chapter 1 has a YouTube id; go offline so these tests take the mp4 path without touching the network.
+  beforeEach(() => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("after the video ends marks it watched and shows the next button", async () => {
     const { fake, repo, router } = await setup();
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/Vương quốc Máu/i);

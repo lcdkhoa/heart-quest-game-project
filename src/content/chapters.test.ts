@@ -29,7 +29,7 @@ describe("chapters content", () => {
     expect(CHAPTERS.map((c) => c.durationLabel)).toEqual(["01:37", "01:10", "01:40"]);
     expect(ch1.image).toBe("/images/chapter1.jpg");
     expect(ch1.mp4).toBe("/media/video1.mp4");
-    expect(ch1.youtubeId).toBeNull();
+    expect(CHAPTERS.map((c) => c.youtubeId)).toEqual(["N1_WoP59m6Y", "ITP2NbVkh68", "fD-8glZygJM"]);
   });
 
   it("stores text in NFC", () => {

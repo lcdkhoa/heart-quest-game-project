@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 import { seedProgress, completedProgress, playerOnly } from "./helpers/progress";
 
 async function noHorizontalScroll(page: Page, path: string, maxWidth = 360) {
