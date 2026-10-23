@@ -232,6 +232,11 @@ export function createAppTheme(): Theme {
           ":root": {
             ...semanticCssVars(),
           },
+          // The sticky glass HUD (md and up) must not cover the element Tab/anchors scroll to (spec O16).
+          // 900px = MUI default `md`; below it the HUD is static.
+          html: {
+            "@media (min-width:900px)": { scrollPaddingTop: "var(--lh-hud-offset)" },
+          },
           body: {
             // Smooth font rendering for the webfonts.
             WebkitFontSmoothing: "antialiased",

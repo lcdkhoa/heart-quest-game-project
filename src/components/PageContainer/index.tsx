@@ -25,6 +25,16 @@ const TIER_MAX_WIDTH = {
 const GUTTER_MOBILE = tokens.layout.gutterMobile;
 const GUTTER = tokens.layout.gutter;
 
+/** The shared quest-stage column: `min(1200px, 100% - 2 * gutter)`. HUD, footer and content use it so their edges line up. */
+export const stageColumnSx = {
+  width: {
+    xs: `calc(100% - ${2 * GUTTER_MOBILE}px)`,
+    md: `calc(100% - ${2 * GUTTER}px)`,
+  },
+  maxWidth: tokens.layout.stage,
+  mx: "auto",
+} as const;
+
 export type PageTier = keyof typeof TIER_MAX_WIDTH | "stage" | "focus";
 
 interface PageContainerProps {
@@ -47,12 +57,7 @@ export default function PageContainer({
         component={component}
         data-tier={tier}
         sx={{
-          width: {
-            xs: `calc(100% - ${2 * GUTTER_MOBILE}px)`,
-            md: `calc(100% - ${2 * GUTTER}px)`,
-          },
-          maxWidth: tokens.layout.stage,
-          mx: "auto",
+          ...stageColumnSx,
           py: 3, // 24 (tokens.space.6)
           ...sx,
         }}

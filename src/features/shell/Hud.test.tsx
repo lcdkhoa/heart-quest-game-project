@@ -1,7 +1,7 @@
 import { usePathname } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 import { screen, userEvent } from "../../../test/render";
-import Hud from "./Hud";
+import Hud, { AppFooter } from "./Hud";
 import { renderShell, withChapter1Cleared, withPlayer } from "./shellTestUtils";
 
 describe("Hud", () => {
@@ -74,5 +74,29 @@ describe("Hud", () => {
     expect(await screen.findByRole("button", { name: "Nhạc" })).toBeInTheDocument();
     expect(container.querySelector("header")).not.toBeNull();
     expect(screen.getByText("0 / 300")).toBeInTheDocument();
+  });
+
+  it("renders the non-floating HUD as a glass pill on the stage column", async () => {
+    vi.mocked(usePathname).mockReturnValue("/ban-do");
+    const { container } = await renderShell(<Hud />, { progress: withPlayer() });
+    await screen.findByText("0 / 300");
+    const header = container.querySelector("header") as HTMLElement;
+    expect(getComputedStyle(header).pointerEvents).toBe("none");
+    const pill = header.firstElementChild as HTMLElement;
+    const style = getComputedStyle(pill);
+    expect(style.pointerEvents).toBe("auto");
+    expect(style.maxWidth).toBe("1200px");
+    expect(style.backgroundColor).toBe("var(--lh-hud-glass)");
+  });
+});
+
+describe("AppFooter", () => {
+  it("renders its line inside a glass pill without a top border", async () => {
+    const { container } = await renderShell(<AppFooter />, { progress: null });
+    const footer = container.querySelector("footer") as HTMLElement;
+    expect(getComputedStyle(footer).borderTopWidth).not.toBe("1px");
+    const pill = footer.firstElementChild as HTMLElement;
+    expect(pill).toHaveTextContent("HỒNG HỒNG PHIÊU LƯU KÍ");
+    expect(getComputedStyle(pill).maxWidth).toBe("1200px");
   });
 });

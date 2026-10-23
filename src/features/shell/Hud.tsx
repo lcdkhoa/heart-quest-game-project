@@ -7,6 +7,7 @@ import { AudioToggles } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
 import { HeartIcon, MapIcon, StarIcon, UserIcon } from "@/components/icons";
 import ModernChip from "@/components/ModernChip";
+import { stageColumnSx } from "@/components/PageContainer";
 import { totalScore } from "@/domain/scoring";
 import RaceClock from "@/features/clock/RaceClock";
 import { useProgress } from "@/storage/ProgressProvider";
@@ -46,28 +47,39 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
               boxShadow: "0 4px 0 rgba(0,0,0,0.08)",
             }
           : {
+              // Sticky from md only (spec O1): phones keep the HUD in the flow because it wraps to 2-3 lines.
+              // The header itself is a transparent strip; only the glass pill inside takes pointer events.
               position: { xs: "static", md: "sticky" },
               top: 0,
               zIndex: (t) => t.zIndex.appBar,
-              backgroundColor: "background.paper",
-              borderBottom: "1px solid",
-              borderColor: "divider",
-              borderTop: "3px solid var(--lh-blood-red)",
+              pt: 1,
+              pointerEvents: "none",
             }
       }
     >
       <Box
-        sx={{
-          maxWidth: floating ? "none" : 1280,
-          mx: "auto",
-          px: floating ? { xs: 1.5, sm: 2.25 } : { xs: 2, md: 3 },
-          py: floating ? 1.25 : 1,
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 1,
-        }}
+        sx={[
+          {
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1,
+          },
+          floating
+            ? { px: { xs: 1.5, sm: 2.25 }, py: 1.25 }
+            : {
+                ...stageColumnSx,
+                px: { xs: 1.5, md: 2.25 },
+                py: 0.75,
+                pointerEvents: "auto",
+                borderRadius: "22px",
+                backgroundColor: "var(--lh-hud-glass)",
+                backdropFilter: "blur(10px)",
+                WebkitBackdropFilter: "blur(10px)",
+                boxShadow: "0 4px 0 rgba(0,0,0,0.08)",
+              },
+        ]}
       >
         <Box sx={{ minWidth: 0 }}>
           <Typography
@@ -170,23 +182,26 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
 
 export function AppFooter() {
   return (
-    <Box
-      component="footer"
-      className="no-print"
-      sx={{
-        mt: "auto",
-        py: 3,
-        px: 2,
-        textAlign: "center",
-        fontSize: "0.75rem",
-        letterSpacing: "0.05em",
-        color: "text.secondary",
-        borderTop: "1px solid",
-        borderColor: "divider",
-        overflowWrap: "anywhere",
-      }}
-    >
-      HỒNG HỒNG PHIÊU LƯU KÍ · HÀNH TRÌNH KHÁM PHÁ SỰ SỐNG · KHTN 8
+    <Box component="footer" className="no-print" sx={{ mt: "auto", pt: 2, pb: 3 }}>
+      <Box
+        sx={{
+          ...stageColumnSx,
+          px: 2,
+          py: 1.5,
+          textAlign: "center",
+          fontSize: "0.75rem",
+          letterSpacing: "0.05em",
+          color: "text.secondary",
+          overflowWrap: "anywhere",
+          borderRadius: "22px",
+          backgroundColor: "var(--lh-hud-glass)",
+          backdropFilter: "blur(10px)",
+          WebkitBackdropFilter: "blur(10px)",
+          boxShadow: "0 4px 0 rgba(0,0,0,0.08)",
+        }}
+      >
+        HỒNG HỒNG PHIÊU LƯU KÍ · HÀNH TRÌNH KHÁM PHÁ SỰ SỐNG · KHTN 8
+      </Box>
     </Box>
   );
 }
