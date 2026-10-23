@@ -66,25 +66,16 @@ test.describe("No horizontal scroll", () => {
         });
       }
 
-      test("inspect map route /ban-do scroll measurements", async ({ page }) => {
+      test("no horizontal scroll on /ban-do", async ({ page }) => {
         await page.goto("/ban-do");
         await page.waitForLoadState("domcontentloaded");
 
-        const measurements = await page.evaluate(() => ({
+        const { scrollWidth, clientWidth } = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth,
         }));
 
-        console.log(
-          `[Scroll Measurement] /ban-do on ${vp.name} (${vp.width}px): scrollWidth=${measurements.scrollWidth}, clientWidth=${measurements.clientWidth}`,
-        );
-
-        // Map guide might overflow due to known hh-guide element - record measurements without failing
-        if (measurements.scrollWidth > measurements.clientWidth) {
-          console.warn(
-            `[Notice] /ban-do overflows on ${vp.name}: scrollWidth (${measurements.scrollWidth}) > clientWidth (${measurements.clientWidth})`,
-          );
-        }
+        expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
       });
     });
   }

@@ -148,7 +148,7 @@ function DockToggle({
         display: "inline-flex",
         alignItems: "center",
         gap: 1,
-        minHeight: 40,
+        minHeight: 44, // touch target (quest-stage spec O17); the pill's p: 0.25 keeps the HUD at 64px
         pl: { xs: 1, sm: 1.5 },
         pr: 0.75,
         py: 0.5,
@@ -250,7 +250,7 @@ export function AudioToggles() {
       sx={{
         display: "inline-flex",
         gap: 0.5,
-        p: 0.5,
+        p: 0.25,
         borderRadius: 999,
         backgroundColor: "background.paper",
         border: "2px solid",

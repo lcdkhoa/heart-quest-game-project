@@ -158,6 +158,8 @@ export function semanticCssVars(): Record<string, string> {
     "--lh-relic-gold-text": premium[700],
     "--lh-quest-done": success[500],
     "--lh-quest-done-soft": success[50],
+    // Small text on the soft fill: --lh-quest-done is 4.37:1 there (needs 4.5:1), success[700] is ~7.6:1.
+    "--lh-quest-done-text": success[700],
     "--lh-quest-done-ring": success[200],
     "--lh-on-media": neutral[0],
     "--lh-on-media-eyebrow": accent[100],
@@ -167,8 +169,10 @@ export function semanticCssVars(): Record<string, string> {
     "--lh-on-media-strong": "rgba(255,255,255,0.92)",
     "--lh-scrim-banner":
       "linear-gradient(90deg, rgba(17,56,40,0.92) 0%, rgba(17,56,40,0.65) 45%, rgba(17,56,40,0.05) 100%)",
+    // Mobile: the title block spans the lower 60-70% of the banner, so the middle stops stay dense
+    // enough for light text on the brightest part of the photo to reach 4.5:1 (it was 2.6:1 at 0.55).
     "--lh-scrim-banner-mobile":
-      "linear-gradient(0deg, rgba(17,56,40,0.95) 0%, rgba(17,56,40,0.55) 60%, rgba(17,56,40,0.1) 100%)",
+      "linear-gradient(0deg, rgba(17,56,40,0.95) 0%, rgba(17,56,40,0.82) 65%, rgba(17,56,40,0.35) 100%)",
     "--lh-scrim-endcard":
       "radial-gradient(ellipse at center, rgba(17,56,40,0.55), rgba(17,56,40,0.88))",
     // Neutral overlays/hairlines.

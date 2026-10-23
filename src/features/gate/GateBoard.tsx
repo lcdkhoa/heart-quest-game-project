@@ -421,7 +421,8 @@ function Gate({
             </Box>
             <span>
               GIẢI MÃ{" "}
-              <Box component="span" sx={{ color: "var(--lh-relic-gold)" }}>
+              {/* Text uses the darker gold: --lh-relic-gold is 2.7:1 on white (WCAG AA large text needs 3:1). */}
+              <Box component="span" sx={{ color: "var(--lh-relic-gold-text)" }}>
                 SỰ SỐNG
               </Box>
             </span>

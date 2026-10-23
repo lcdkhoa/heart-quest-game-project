@@ -374,7 +374,7 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
                 };
                 pillSx = {
                   backgroundColor: "var(--lh-quest-done-soft)",
-                  color: "var(--lh-quest-done)",
+                  color: "var(--lh-quest-done-text)",
                 };
                 statusText = (
                   <>

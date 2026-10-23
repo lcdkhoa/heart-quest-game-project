@@ -140,6 +140,8 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
               tone="neutral"
               icon={<StarIcon size={16} />}
               label={`${progress ? totalScore(progress) : 0} / 300`}
+              // The neutral tint darkens the glass over dark art: secondary text drops under 4.5:1 there.
+              sx={{ color: "text.primary" }}
             />
           )}
           <RaceClock />
