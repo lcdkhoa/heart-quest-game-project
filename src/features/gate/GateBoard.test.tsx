@@ -84,14 +84,13 @@ describe("GateBoard", () => {
     );
     expect(screen.getByRole("status")).toHaveTextContent("Chạm vào cánh cổng để mở!");
     await waitFor(async () => expect((await repo.load())?.gateSolvedAt).toBeTruthy());
-    // The gate waits for the player; the relic tray is still there.
+    // The gate waits for the player; the emptied relic tray is gone.
     expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "false");
-    expect(screen.getByRole("group", { name: "Túi bảo vật" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Túi bảo vật" })).toBeNull();
 
     await userEvent.click(doorBtn()!);
     expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "true");
     expect(screen.getByTestId("certificate-reveal")).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Túi bảo vật" })).toBeNull();
     expect(doorBtn()).toBeNull();
     await waitFor(async () => expect((await repo.load())?.certificateIssuedAt).toBeTruthy());
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/giay-chung-nhan"), {
@@ -117,6 +116,7 @@ describe("GateBoard", () => {
       "Xuất sắc! Tất cả ổ khóa đã được giải mã.",
     );
     expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "false");
+    expect(screen.queryByRole("group", { name: "Túi bảo vật" })).toBeNull();
     await userEvent.click(doorBtn()!);
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/giay-chung-nhan"), {
       timeout: 6000,

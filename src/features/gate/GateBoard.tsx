@@ -635,8 +635,8 @@ function Gate({
             </Box>
           </Box>
 
-          {/* ---- relic tray (gone once the gate is open) ---- */}
-          {!open && (
+          {/* ---- relic tray (gone once every relic sits in its lock) ---- */}
+          {!allMatched && (
             <Box
               role="group"
               aria-label="Túi bảo vật"

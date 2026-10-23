@@ -741,6 +741,9 @@
     { "id":"D-77", "date":"2026-10-23", "decision":"**Cửa ải cuối (`/cua-ai-cuoi`): bỏ nút MỞ CỔNG KHO BÁU, chạm vào cánh cổng để mở; giấy chứng nhận xoay bay ra rồi vào thẳng `/giay-chung-nhan` (bỏ qua `/kho-bau`).** Ghép đủ 3 bảo vật thì cổng vẫn đóng, vùng cánh cửa thành nút \"Mở cánh cổng kho báu\" lấp lánh sao vàng; rê chuột hoặc focus thì sáng rực, có vệt sáng chạy dọc cửa và bụi tiên rơi theo con trỏ. Chạm: cổng mở, pháo giấy, cuộn giấy da (tên người chơi, 3 huy hiệu, dấu sáp) xoay 3 vòng bay từ khe cửa ra giữa màn hình trên nền tia sáng xoay; cấp giấy chứng nhận rồi chuyển trang sau ~4,1 giây. Túi bảo vật ẩn khi cổng đã mở. Vào lại cửa ải đã giải: cổng đóng, chạm để xem lại.",
       "notes":"User chọn: bỏ qua `/kho-bau` và cổng chờ chạm (không tự mở như D-75). `/kho-bau` vẫn còn: bản đồ trỏ tới đó nếu đã giải cổng mà chưa chạm cửa, guard của `/giay-chung-nhan` vẫn redirect về `/kho-bau` khi chưa có giấy. Lần sau vào `/ban-do`, Hồng Hồng vẫn chạy tới đảo kho báu (mốc bản đồ không đổi ở đây). `prefers-reduced-motion`: không xoay, không hạt, chuyển trang ngay khi cấp xong giấy. Vùng cửa trên ảnh: `DOOR` trong `GateScene.tsx` (đơn vị viewBox 1672×940).",
       "tags":["Game","Design","Routing","Certificate"] },
+    { "id":"D-78", "date":"2026-10-23", "decision":"**Túi bảo vật ở `/cua-ai-cuoi` ẩn ngay khi cả 3 ổ khóa đã ghép đúng, không đợi chạm cửa (sửa một phần D-77).** Lúc đó túi chỉ còn 3 ô trống nên bỏ đi cho gọn; vào lại cửa ải đã giải cũng không hiện túi.",
+      "notes":"User yêu cầu sau khi xem bản D-77. Bảo vật cuối vẫn bay từ túi vào ổ khóa: vị trí xuất phát lấy trước khi túi ẩn, bóng bảo vật là lớp `position: fixed` riêng nên không bị mất; túi nằm dưới hàng ổ khóa nên vị trí ổ không xê dịch.",
+      "tags":["Game","Design"], "reverses": true },
   ];
 
   // <</DECISIONS>>
