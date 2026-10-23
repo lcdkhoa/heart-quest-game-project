@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hướng dẫn chơi · Hồng Hồng phiêu lưu kí</title>
+    <!--
+      How-to-play guide for students (requested by the school board). Screenshots in img/ come from
+      `guide/capture.spec.ts` (Full HD, player "Nguyễn Văn A – 8B"); re-run it when the UI changes.
+      Laid out for A4 portrait so the browser's "Save as PDF" gives the printable version.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --pine: #1f5c43;
+        --pine-soft: #eef5f0;
+        --blood: #b93e22;
+        --blood-shadow: #732715;
+        --gold: #c99339;
+        --straw: #e1b966;
+        --straw-soft: #fbf3e2;
+        --ink: #24211b;
+        --ink-soft: #6b6557;
+        --line: #e7e1d6;
+        --paper: #ffffff;
+        --linen: #f6f2ea;
+        --display: "Baloo 2", system-ui, sans-serif;
+        --body: "Be Vietnam Pro", -apple-system, "Segoe UI", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--linen);
+        color: var(--ink);
+        font: 400 15px/1.6 var(--body);
+      }
+      .sheet {
+        max-width: 210mm;
+        margin: 24px auto;
+        padding: 18mm 16mm;
+        background: var(--paper);
+        box-shadow: 0 2px 18px rgba(36, 33, 27, 0.12);
+        border-radius: 6px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--display);
+        line-height: 1.15;
+        margin: 0;
+      }
+      b {
+        font-weight: 700;
+      }
+
+      /* ── Cover ─────────────────────────────────────────── */
+      .cover {
+        min-height: 255mm;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+        border: 2px solid var(--straw);
+        border-radius: 22px;
+        background: radial-gradient(circle at 50% 38%, var(--straw-soft), #fff 70%);
+        padding: 24mm 14mm;
+      }
+      .cover .kicker {
+        font: 700 13px/1 var(--body);
+        letter-spacing: 0.14em;
+        color: var(--pine);
+        text-transform: uppercase;
+      }
+      .cover img {
+        width: 52mm;
+        margin: 6mm 0 2mm;
+      }
+      .cover h1 {
+        font-size: 46px;
+        font-weight: 800;
+        color: var(--blood);
+      }
+      .cover .ribbon {
+        display: inline-block;
+        background: var(--straw);
+        color: var(--ink);
+        font: 800 22px/1 var(--display);
+        padding: 10px 28px 8px;
+        clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+        transform: rotate(-2deg);
+      }
+      .cover .doc-title {
+        margin-top: 12mm;
+        font: 800 34px/1.1 var(--display);
+        color: var(--ink);
+      }
+      .cover .subject {
+        font-size: 17px;
+        color: var(--ink-soft);
+      }
+      .cover .teacher {
+        margin-top: 14mm;
+        font-size: 16px;
+      }
+      .cover .teacher b {
+        font-size: 19px;
+      }
+
+      /* ── Parts & steps ─────────────────────────────────── */
+      .part {
+        break-before: page;
+        padding-top: 4mm;
+      }
+      .part-head {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: var(--pine-soft);
+        border-left: 6px solid var(--pine);
+        margin-bottom: 16px;
+      }
+      .part-head .tag {
+        font: 700 12px/1 var(--body);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--blood);
+      }
+      .part-head h2 {
+        font-size: 26px;
+        font-weight: 800;
+      }
+      .part-head p {
+        margin: 2px 0 0;
+        color: var(--ink-soft);
+        font-size: 14px;
+      }
+      .step {
+        break-inside: avoid;
+        margin: 0 0 18px;
+      }
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .num {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--blood);
+        box-shadow: 0 3px 0 var(--blood-shadow);
+        color: #fff;
+        font: 800 16px/30px var(--display);
+        text-align: center;
+      }
+      .step h3 {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      .step p {
+        margin: 6px 0 0;
+      }
+      .note {
+        break-inside: avoid;
+        margin: 6px 0 18px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--straw-soft);
+        border: 1px dashed var(--gold);
+        font-size: 14px;
+      }
+      .note strong {
+        display: block;
+        font-family: var(--display);
+        font-size: 16px;
+        color: var(--blood-shadow);
+        margin-bottom: 2px;
+      }
+      .note ul {
+        margin: 4px 0 0;
+        padding-left: 20px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 6px;
+        font-size: 14px;
+      }
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 6px 10px;
+        text-align: left;
+      }
+      th {
+        background: var(--pine-soft);
+      }
+      .closing {
+        margin-top: 10px;
+        text-align: center;
+        font: 700 18px/1.4 var(--display);
+        color: var(--pine);
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      @media print {
+        body {
+          background: #fff;
+          font-size: 13.5px;
+        }
+        .sheet {
+          margin: 0;
+          padding: 0;
+          max-width: none;
+          box-shadow: none;
+          border-radius: 0;
+        }
+        .cover {
+          min-height: 268mm;
+        }
+        .shot {
+          width: 92%;
+          margin: 0 auto;
+        }
+        .step {
+          margin-bottom: 12px;
+        }
+        .step h3 {
+          font-size: 18px;
+        }
+      }
+      @media (max-width: 640px) {
+        .sheet {
+          margin: 0;
+          padding: 20px 16px;
+          border-radius: 0;
+        }
+        .cover {
+          min-height: 0;
+        }
+        .cover h1 {
+          font-size: 34px;
+        }
+        .cover .doc-title {
+          font-size: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <!-- ── Cover ── -->
+      <section class="cover">
+        <div class="kicker">Heart Quest · Trò chơi phiêu lưu tương tác</div>
+        <img src="img/hong-hong.webp" alt="Hồng Hồng, bạn hồng cầu dẫn đường" />
+        <h1>Hồng Hồng</h1>
+        <div class="ribbon">phiêu lưu kí</div>
+        <div class="doc-title">HƯỚNG DẪN CHƠI</div>
+        <div class="subject">
+          Môn Khoa học tự nhiên 8 · Phần Sinh học<br />Máu · Miễn dịch · Hệ tuần hoàn
+        </div>
+        <div class="teacher">Giáo viên thực hiện<br /><b>Lê Thị Cẫm Tú</b></div>
+      </section>
+
+      <!-- ── Part 0: getting started ── -->
+      <section class="part">
+        <div class="part-head">
+          <div>
+            <div class="tag">Bắt đầu</div>
+            <h2>Lên đường cùng Hồng Hồng</h2>
+            <p>
+              Các em ơi, ba nguồn năng lượng duy trì sự sống đã bị phong ấn. Các em sẽ cùng Hồng
+              Hồng đi qua ba vùng đất trong cơ thể, tìm đủ ba bảo vật và mở kho báu cuối cùng. Cô đã
+              chơi trước một lượt, giờ cô chỉ cho các em từng bước nhé!
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">1</span>
+            <h3>Nhập tên và lớp</h3>
+          </div>
+          <img class="shot" src="img/01-welcome-filled.jpg" alt="Màn chào: nhập tên và lớp" />
+          <p>
+            Mở trò chơi, các em gặp Hồng Hồng đang cầm tấm bản đồ. Các em gõ <b>họ và tên</b> vào ô
+            <i>Tên nhà thám hiểm</i>, gõ <b>lớp</b> vào ô <i>Lớp</i> (cô nhập thử “Nguyễn Văn A”,
+            lớp “8B”), rồi bấm nút đỏ <b>BẮT ĐẦU PHIÊU LƯU</b>. Tên này sẽ được in lên giấy chứng
+            nhận ở cuối hành trình, nên các em gõ đúng và đủ dấu nhé.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">2</span>
+            <h3>Bản đồ phiêu lưu</h3>
+          </div>
+          <img class="shot" src="img/02-map.jpg" alt="Bản đồ phiêu lưu với ba vùng đất" />
+          <p>
+            Đây là bản đồ với ba vùng đất: <b>Vương quốc Máu</b>, <b>Pháo đài Miễn dịch</b> và
+            <b>Mê cung Trái tim</b>; cuối đường là <b>Cửa ải cuối</b> và <b>Kho báu</b>. Các vùng mở
+            <b>lần lượt</b>: vùng nào còn ổ khóa thì chưa vào được. Các em bấm vào vùng số 1, chỗ có
+            chữ <b>Vào chơi</b>, để bắt đầu.
+          </p>
+        </div>
+
+        <div class="note">
+          <strong>Thanh công cụ trên cùng</strong>
+          <ul>
+            <li>Tên của em và <b>tổng điểm</b> (tối đa 300 điểm).</li>
+            <li>
+              <b>Đồng hồ thi đua</b>: chỉ chạy khi các em làm nhiệm vụ lần đầu và khi ở Cửa ải cuối.
+              Bằng điểm thì bạn nào dùng ít thời gian hơn sẽ xếp trên.
+            </li>
+            <li>
+              Công tắc <b>Nhạc</b> và <b>Hiệu ứng</b>; nút <b>Bản đồ</b> để quay về bản đồ; nút
+              <b>Hồ sơ</b> để xem hồ sơ nhà thám hiểm.
+            </li>
+            <li>
+              Tiến độ được <b>lưu tự động</b> trên trình duyệt của máy đang chơi. Các em nhớ chơi
+              tiếp trên cùng máy, cùng trình duyệt nhé.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ── Chapter 1 ── -->
+      <section class="part">
+        <div class="part-head">
+          <div>
+            <div class="tag">Chương 1 · Khám phá dòng máu</div>
+            <h2>Vương quốc Máu</h2>
+            <p>Ai là ai trong dòng máu? · 3 nhiệm vụ · Bảo vật: Tinh thể Máu</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">3</span>
+            <h3>Xem video câu chuyện</h3>
+          </div>
+          <img class="shot" src="img/c1-video.jpg" alt="Màn video của chương 1" />
+          <p>
+            Mỗi chương mở đầu bằng một video ngắn, dài khoảng một phút rưỡi. Lần xem đầu tiên các em
+            <b>phải xem hết</b> và chưa tua được; các em dùng các nút <b>Phát</b>/<b>Tạm dừng</b>,
+            <b>Lùi 10 giây</b> và <b>Xem lại từ đầu</b> bên dưới. Từ lần xem thứ hai thì các em tua
+            thoải mái.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">4</span>
+            <h3>Bước vào nhiệm vụ</h3>
+          </div>
+          <img
+            class="shot"
+            src="img/c1-video-ended.jpg"
+            alt="Video đã xem hết, hiện nút Bước vào nhiệm vụ"
+          />
+          <p>
+            Xem xong, nút đỏ <b>BƯỚC VÀO NHIỆM VỤ</b> hiện ra ngay trên khung video. Muốn xem lại
+            thì các em bấm <b>Xem lại video</b>.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">5</span>
+            <h3>Bảng nhiệm vụ của chương</h3>
+          </div>
+          <img class="shot" src="img/c1-brief.jpg" alt="Bảng nhiệm vụ chương 1" />
+          <p>
+            Hồng Hồng kể cho các em nghe nhiệm vụ của chương. Phía dưới là đường nhiệm vụ: nhiệm vụ
+            đang mở có màu đỏ, nhiệm vụ chưa mở có ổ khóa, cuối đường là bảo vật. Các em bấm
+            <b>VƯỢT THỬ THÁCH 1</b>. Cô nhắc: đồng hồ thi đua bắt đầu chạy từ lúc này.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">6</span>
+            <h3>Nhiệm vụ 1 · Giải mã tế bào</h3>
+          </div>
+          <img class="shot" src="img/c1-level-1.jpg" alt="Nhiệm vụ Giải mã tế bào" />
+          <p>
+            Dưới kính hiển vi có 4 mẫu. Các em đọc kỹ đặc điểm được mô tả, chọn thành phần máu phù
+            hợp rồi bấm
+            <b>Kiểm tra</b>; đúng rồi thì bấm <b>Tiếp tục</b> sang mẫu sau. Hãy dựa vào đặc điểm cấu
+            tạo, đừng chỉ đoán theo màu sắc nhé.
+          </p>
+        </div>
+
+        <div class="note">
+          <strong>Ở mọi nhiệm vụ</strong>
+          <ul>
+            <li>
+              Góc phải ghi số <b>Lỗi</b> và số lần dùng <b>Gợi ý</b>. Gợi ý giúp các em khi bí,
+              nhưng có thể bị trừ điểm.
+            </li>
+            <li>
+              <b>Chơi lại nhiệm vụ</b>: làm lại từ đầu nhiệm vụ đang chơi. <b>Trở về bản đồ</b>:
+              quay ra bản đồ.
+            </li>
+            <li>Làm xong một nhiệm vụ, các em bấm <b>Tiếp tục</b> để sang nhiệm vụ kế tiếp.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">7</span>
+            <h3>Nhiệm vụ 2 · Nối mạch kiến thức</h3>
+          </div>
+          <img class="shot" src="img/c1-level-2.jpg" alt="Nhiệm vụ Nối mạch kiến thức" />
+          <p>
+            Bên trái là 4 thành phần máu, bên phải là 4 chức năng. Các em chọn một thành phần rồi
+            chạm vào chức năng của nó, hoặc kéo thả trực tiếp. Mỗi thẻ chỉ ghép được một chỗ. Ghép
+            đủ 4 cặp thì bấm <b>Kiểm tra</b>.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">8</span>
+            <h3>Nhiệm vụ 3 · Vá thành mạch</h3>
+          </div>
+          <img class="shot" src="img/c1-level-3.jpg" alt="Nhiệm vụ Vá thành mạch" />
+          <p>
+            Thành mạch đang bị rách. Các em tự tìm xem thành phần nào tham gia cầm máu, rồi kéo thả
+            nó vào vết thương (hoặc chọn rồi chạm vào vết thương) cho đủ lượt vá. Sau đó các em kéo
+            trang xuống, sắp xếp các bước của quá trình đông máu theo đúng thứ tự (kéo lên, kéo
+            xuống hoặc bấm nút mũi tên) rồi bấm <b>Kiểm tra</b>.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">9</span>
+            <h3>Nhận bảo vật Tinh thể Máu</h3>
+          </div>
+          <img class="shot" src="img/c1-reward.jpg" alt="Nhận Tinh thể Máu" />
+          <p>
+            Hoàn thành 3 nhiệm vụ, các em nhận <b>Tinh thể Máu</b> cùng điểm của chương (tối đa 100
+            điểm). Các em bấm <b>TRỞ VỀ BẢN ĐỒ</b>.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">10</span>
+            <h3>Pháo đài Miễn dịch được mở</h3>
+          </div>
+          <img class="shot" src="img/c1-map-after.jpg" alt="Bản đồ sau chương 1" />
+          <p>
+            Trên bản đồ, Vương quốc Máu đã có dấu tích, Tinh thể Máu nằm trong <b>Túi bảo vật</b>,
+            và Pháo đài Miễn dịch được mở khóa. Các em bấm vào vùng số 2 để đi tiếp.
+          </p>
+        </div>
+      </section>
+
+      <!-- ── Chapter 2 ── -->
+      <section class="part">
+        <div class="part-head">
+          <div>
+            <div class="tag">Chương 2 · Bảo vệ cơ thể</div>
+            <h2>Pháo đài Miễn dịch</h2>
+            <p>Biệt đội Miễn dịch · 5 nhiệm vụ · Bảo vật: Lá chắn Bảo vệ</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">11</span>
+            <h3>Video và bảng nhiệm vụ</h3>
+          </div>
+          <img class="shot" src="img/c2-brief.jpg" alt="Bảng nhiệm vụ chương 2" />
+          <p>
+            Giống chương 1: các em xem hết video, bấm <b>BƯỚC VÀO NHIỆM VỤ</b>, rồi
+            <b>VƯỢT THỬ THÁCH 1</b>. Ở chương này các em vào vai chỉ huy Biệt đội Miễn dịch, đi qua
+            5 nhiệm vụ.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">12</span>
+            <h3>Nhiệm vụ 1 · Báo động xâm nhập</h3>
+          </div>
+          <img class="shot" src="img/c2-level-1.jpg" alt="Nhiệm vụ Báo động xâm nhập" />
+          <p>
+            Trong khung quan sát có 16 mẫu, nhưng chỉ 3 mẫu là vi khuẩn xâm nhập qua vết thương. Các
+            em chạm vào đúng 3 vi khuẩn, tránh các thành phần của máu. Chọn sai sẽ bị trừ điểm
+            thưởng, nên quan sát kỹ rồi hãy chạm.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">13</span>
+            <h3>Nhiệm vụ 2 · Điều động bạch cầu</h3>
+          </div>
+          <img class="shot" src="img/c2-level-2.jpg" alt="Nhiệm vụ Điều động bạch cầu" />
+          <p>
+            Bạch cầu đứng ở một ô trên lưới. Các em chạm vào ô ngay cạnh (lên, xuống, trái, phải) để
+            di chuyển, hoặc dùng phím mũi tên. Hãy đưa bạch cầu đi bắt hết 3 vi khuẩn.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">14</span>
+            <h3>Nhiệm vụ 3 · Giải mã kháng nguyên</h3>
+          </div>
+          <img class="shot" src="img/c2-level-3.jpg" alt="Nhiệm vụ Giải mã kháng nguyên" />
+          <p>
+            Có 2 mẫu kháng nguyên, mỗi mẫu có <b>đồng hồ 15 giây</b>. Các em quan sát hình dạng
+            kháng nguyên ở trên, rồi chọn kháng thể có vùng gắn khớp với nó, giống như chìa khóa
+            khớp với ổ khóa.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">15</span>
+            <h3>Nhiệm vụ 4 · Trí nhớ miễn dịch</h3>
+          </div>
+          <img class="shot" src="img/c2-level-4.jpg" alt="Nhiệm vụ Trí nhớ miễn dịch" />
+          <p>
+            Các em đọc đồ thị đáp ứng miễn dịch lần đầu và khi gặp lại kháng nguyên, rồi trả lời 2
+            câu hỏi trắc nghiệm bên phải.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">16</span>
+            <h3>Nhiệm vụ 5 · Lá chắn vaccine</h3>
+          </div>
+          <img class="shot" src="img/c2-level-5.jpg" alt="Nhiệm vụ Lá chắn vaccine" />
+          <p>
+            Các em đọc tình huống, đánh dấu <b>tất cả</b> nhận định đúng về vaccine (có thể nhiều
+            đáp án), rồi bấm <b>Trình bày kết luận hội đồng</b>. Nếu chọn sai, Hồng Hồng sẽ giải
+            thích để các em sửa lại.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">17</span>
+            <h3>Nhận bảo vật Lá chắn Bảo vệ</h3>
+          </div>
+          <img class="shot" src="img/c2-reward.jpg" alt="Nhận Lá chắn Bảo vệ" />
+          <p>
+            Các em nhận <b>Lá chắn Bảo vệ</b>. Bên dưới có <b>5 bài học của Biệt đội Miễn dịch</b>,
+            các em đọc lại để ghi nhớ nhé, rồi bấm <b>TRỞ VỀ BẢN ĐỒ</b>.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">18</span>
+            <h3>Mê cung Trái tim được mở</h3>
+          </div>
+          <img class="shot" src="img/c2-map-after.jpg" alt="Bản đồ sau chương 2" />
+          <p>Túi bảo vật đã có 2 món. Các em bấm vào vùng số 3, Mê cung Trái tim.</p>
+        </div>
+      </section>
+
+      <!-- ── Chapter 3 ── -->
+      <section class="part">
+        <div class="part-head">
+          <div>
+            <div class="tag">Chương 3 · Hệ tuần hoàn</div>
+            <h2>Mê cung Trái tim</h2>
+            <p>Giải mã mê cung trái tim · 3 nhiệm vụ · Bảo vật: Trái tim Năng lượng</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">19</span>
+            <h3>Video và bảng nhiệm vụ</h3>
+          </div>
+          <img class="shot" src="img/c3-brief.jpg" alt="Bảng nhiệm vụ chương 3" />
+          <p>
+            Vẫn như trước: xem hết video, bấm <b>BƯỚC VÀO NHIỆM VỤ</b>, rồi <b>VƯỢT THỬ THÁCH 1</b>.
+            Bản đồ tuần hoàn đang bị đảo lộn, các em giúp Hồng Hồng sắp xếp lại nhé.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">20</span>
+            <h3>Nhiệm vụ 1 · Mở khóa trái tim</h3>
+          </div>
+          <img class="shot" src="img/c3-level-1.jpg" alt="Nhiệm vụ Mở khóa trái tim" />
+          <p>
+            Hình trái tim có 4 ngăn được đánh số. Mỗi lượt Hồng Hồng hỏi một ngăn, các em chạm thẳng
+            vào ngăn đó trên hình; có tất cả 4 lượt. Mẹo nhớ nhanh: <b>nhĩ ở trên, thất ở dưới</b>;
+            bên phải của tim nằm ở phía bên trái hình vẽ.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">21</span>
+            <h3>Nhiệm vụ 2 · Hành trình không lạc lối</h3>
+          </div>
+          <img class="shot" src="img/c3-level-2.jpg" alt="Nhiệm vụ Hành trình không lạc lối" />
+          <p>
+            Hồng Hồng đang ở một ngăn tim. Mỗi lượt các em chọn nơi máu sẽ đi đến tiếp theo, nối đủ
+            10 đoạn để đi hết vòng tuần hoàn nhỏ và vòng tuần hoàn lớn. Các em để ý chú thích màu ở
+            dưới: màu xanh là máu nhiều CO₂, màu đỏ là máu giàu O₂.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">22</span>
+            <h3>Nhiệm vụ 3 · Đại giải cứu – Tiếp sức sự sống</h3>
+          </div>
+          <img class="shot" src="img/c3-rescue-1-intro.jpg" alt="Hộp Cách chơi của Chặng 1" />
+          <p>
+            Nhiệm vụ cuối có 3 chặng: <b>Trạm phế nang</b>, <b>Giao O₂</b> và <b>Nhịp tim</b>. Mỗi
+            chặng mở đầu bằng hộp <b>Cách chơi</b>; các em đọc xong thì bấm
+            <b>Mình hiểu rồi, chơi thôi!</b>. Lỡ quên thì bấm nút <b>Cách chơi</b> ở góc để xem lại.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">23</span>
+            <h3>Chặng 1 · Trạm phế nang</h3>
+          </div>
+          <img class="shot" src="img/c3-rescue-1.jpg" alt="Chặng 1 Trạm phế nang" />
+          <p>
+            Các em bấm <b>Hít vào</b> để không khí tràn vào phế nang, chạm vào những bóng khí cần đi
+            qua thành mỏng, khi hồng cầu đã đỏ tươi thì bấm <b>Thở ra</b>. Làm như vậy với 2 hồng
+            cầu. Gợi nhớ: khí luôn khuếch tán từ nơi có nhiều sang nơi có ít.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">24</span>
+            <h3>Chặng 2 · Giao O₂ cho tế bào</h3>
+          </div>
+          <img class="shot" src="img/c3-rescue-2-intro.jpg" alt="Hộp Cách chơi của Chặng 2" />
+          <p>
+            Các tế bào đang thiếu O₂. Các em chạm vào một bóng O₂ quanh hồng cầu, chạm vào tế bào
+            cần O₂ để giao (hoặc kéo thả), rồi đưa CO₂ mà tế bào thải ra vào mạch máu. Làm đủ cho 3
+            tế bào. Tế bào cơ đang vận động nên dùng O₂ nhanh nhất đấy.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">25</span>
+            <h3>Chặng 3 · Nhịp tim chiến thắng</h3>
+          </div>
+          <img class="shot" src="img/c3-rescue-3-intro.jpg" alt="Hộp Cách chơi của Chặng 3" />
+          <p>
+            Các em bấm <b>Bắt đầu</b>, các khối màu sẽ trôi dần về vạch nhịp. Khối hồng (Nhĩ) chạm
+            vạch thì bấm <b>Nhĩ co</b> (phím F); khối đỏ (Thất co) chạm vạch thì bấm
+            <b>Thất co</b> (phím J); khối xám là lúc tim nghỉ, không bấm. Đủ 3 chu kì là thắng. Ở
+            chu kì đầu, nút cần bấm sáng viền vàng để các em làm quen.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">26</span>
+            <h3>Nhận bảo vật Trái tim Năng lượng</h3>
+          </div>
+          <img class="shot" src="img/c3-reward.jpg" alt="Nhận Trái tim Năng lượng" />
+          <p>
+            Các em nhận <b>Trái tim Năng lượng</b>, bảo vật cuối cùng. Bấm <b>TRỞ VỀ BẢN ĐỒ</b>.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">27</span>
+            <h3>Cửa ải cuối được mở</h3>
+          </div>
+          <img class="shot" src="img/c3-map-after.jpg" alt="Bản đồ sau chương 3" />
+          <p>Túi bảo vật đã đủ 3 món, Cửa ải cuối mở ra. Các em bấm vào <b>Cửa ải cuối</b>.</p>
+        </div>
+      </section>
+
+      <!-- ── Final gate ── -->
+      <section class="part">
+        <div class="part-head">
+          <div>
+            <div class="tag">Chặng cuối</div>
+            <h2>Cửa ải cuối và Giấy chứng nhận</h2>
+            <p>Giải mã sự sống, mở kho báu và nhận giấy chứng nhận</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">28</span>
+            <h3>Giải mã sự sống</h3>
+          </div>
+          <img class="shot" src="img/90-gate.jpg" alt="Cửa ải cuối với ba ổ khóa" />
+          <p>
+            Cánh cổng có 3 ổ khóa, mỗi ổ ghi một vai trò. Các em kéo mỗi bảo vật trong
+            <b>Túi bảo vật</b> vào đúng ổ khóa của nó, hoặc chạm bảo vật rồi chạm ổ khóa. Đồng hồ
+            thi đua vẫn chạy ở màn này đấy.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">29</span>
+            <h3>Mở cánh cổng kho báu</h3>
+          </div>
+          <img class="shot" src="img/90-gate-matched.jpg" alt="Ba ổ khóa đã mở" />
+          <p>
+            Khi cả 3 ổ khóa sáng lên và có dòng chữ “Tất cả ổ khóa đã được giải mã”, các em chạm vào
+            <b>cánh cổng</b> để mở kho báu. Giấy chứng nhận sẽ bay ra.
+          </p>
+        </div>
+
+        <div class="step">
+          <div class="step-head">
+            <span class="num">30</span>
+            <h3>Nhận giấy chứng nhận</h3>
+          </div>
+          <img class="shot" src="img/99-certificate.jpg" alt="Giấy chứng nhận nhà thám hiểm" />
+          <p>
+            Giấy chứng nhận ghi tên, lớp, danh hiệu và tổng điểm của các em. Các em có thể bấm
+            <b>TẢI GIẤY CHỨNG NHẬN PDF</b>, <b>IN A4 NGANG</b>, hoặc <b>Xuất kết quả CSV</b> để lưu
+            kết quả ra file.
+          </p>
+        </div>
+
+        <div class="note">
+          <strong>Điểm và danh hiệu</strong>
+          Điểm mỗi chương được quy về thang 100, cả 3 chương tối đa <b>300 điểm</b>. Mắc lỗi hoặc
+          dùng gợi ý có thể làm giảm điểm.
+          <table>
+            <tr>
+              <th>Tổng điểm</th>
+              <th>Danh hiệu</th>
+            </tr>
+            <tr>
+              <td>Từ 270 điểm</td>
+              <td>Huyền thoại Sự sống</td>
+            </tr>
+            <tr>
+              <td>Từ 210 đến 269 điểm</td>
+              <td>Chuyên gia Sự sống</td>
+            </tr>
+            <tr>
+              <td>Dưới 210 điểm</td>
+              <td>Nhà thám hiểm Sự sống</td>
+            </tr>
+          </table>
+        </div>
+
+        <p class="closing">Chúc các em có một chuyến phiêu lưu thật vui cùng Hồng Hồng!</p>
+      </section>
+    </main>
+  </body>
+</html>
