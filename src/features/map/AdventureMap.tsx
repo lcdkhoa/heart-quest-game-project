@@ -246,12 +246,9 @@ export default function AdventureMap() {
 
   return (
     <PageContainer
-      tier="wide"
+      tier="stage"
       sx={{
-        maxWidth: 1232,
-        px: { xs: "16px", sm: "24px" },
-        py: { xs: "20px", sm: "28px" },
-        pb: { xs: "40px", sm: "48px" },
+        pb: { xs: 5, sm: 6 }, // 40 / 48: air under the map frame
       }}
     >
       {/* ─── Screen Reader Live Region ─── */}
@@ -328,7 +325,7 @@ export default function AdventureMap() {
         sx={{
           position: "relative",
           width: "100%",
-          maxWidth: { xs: 560, md: 1200 },
+          maxWidth: { xs: 560, md: "100%" }, // md: fill the 1200 stage column
           aspectRatio: {
             xs: `${PORTRAIT_VIEWBOX.width} / ${PORTRAIT_VIEWBOX.height}`,
             md: `${LANDSCAPE_VIEWBOX.width} / ${LANDSCAPE_VIEWBOX.height}`,

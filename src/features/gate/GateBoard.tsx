@@ -375,7 +375,7 @@ function Gate({
   const choosing = selected >= 0;
 
   return (
-    <PageContainer tier="content">
+    <PageContainer tier="stage">
       {canvas}
       {celebrate && <Confetti count={90} />}
       {reveal && <CertificateReveal from={reveal.from} name={playerName} />}

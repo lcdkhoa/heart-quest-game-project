@@ -3,6 +3,7 @@
 import { Box, Skeleton, Typography, type TypographyProps } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import PageContainer from "@/components/PageContainer";
 import { canAccess, type AppRoute } from "@/domain/progression";
 import { useProgress } from "@/storage/ProgressProvider";
 
@@ -21,22 +22,21 @@ export default function RouteGuard({ route, children }: { route: AppRoute; child
     if (redirect !== null) router.replace(redirect);
   }, [redirect, router]);
 
-  if (access === null || !access.ok) return <GuardSkeleton />;
+  if (access === null || !access.ok) return <GuardSkeleton route={route} />;
   return <>{children}</>;
 }
 
-function GuardSkeleton() {
+/** Same column as the page it stands in for: the map and the gate are `stage`, everything else `focus`. */
+function GuardSkeleton({ route }: { route: AppRoute }) {
+  const tier = route.kind === "map" || route.kind === "gate" ? "stage" : "focus";
   return (
-    <Box
-      role="status"
-      aria-busy="true"
-      aria-label="Đang tải"
-      sx={{ width: "100%", maxWidth: 1080, mx: "auto", px: { xs: 2, md: 3 }, py: 5 }}
-    >
-      <Skeleton variant="text" width="40%" height={28} />
-      <Skeleton variant="text" width="70%" height={56} />
-      <Skeleton variant="rounded" height={220} sx={{ mt: 2 }} />
-    </Box>
+    <PageContainer tier={tier} component="div">
+      <Box role="status" aria-busy="true" aria-label="Đang tải">
+        <Skeleton variant="text" width="40%" height={28} />
+        <Skeleton variant="text" width="70%" height={56} />
+        <Skeleton variant="rounded" height={220} sx={{ mt: 2 }} />
+      </Box>
+    </PageContainer>
   );
 }
 

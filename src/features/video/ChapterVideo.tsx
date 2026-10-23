@@ -34,7 +34,7 @@ export default function ChapterVideo({
   if (state.status !== "ready" || chapter === undefined || mode === null) return null;
 
   return (
-    <PageContainer tier="content">
+    <PageContainer tier="focus">
       <ModernPanel>
         <Box
           sx={{

@@ -59,15 +59,8 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
   const dashPercent = 100 / (2 * colCount);
 
   return (
-    <PageContainer tier="content">
-      <Box
-        sx={{
-          maxWidth: 1000,
-          mx: "auto",
-          display: "grid",
-          gap: 2,
-        }}
-      >
+    <PageContainer tier="focus">
+      <Box sx={{ display: "grid", gap: 2 }}>
         {/* Banner */}
         <Box
           sx={{

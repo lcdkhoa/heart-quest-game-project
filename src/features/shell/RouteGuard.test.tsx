@@ -23,6 +23,26 @@ describe("RouteGuard", () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [{ kind: "map" }, "stage"],
+    [{ kind: "gate" }, "stage"],
+    [{ kind: "video", chapter: "vuong-quoc-mau" }, "focus"],
+  ] as const)("shows the loading skeleton in the %j page tier", async (route, tier) => {
+    const hanging: ProgressRepository = {
+      persistent: true,
+      load: () => new Promise(() => {}),
+      save: async () => {},
+      reset: async () => {},
+    };
+    const { container } = await renderShell(
+      <RouteGuard route={route}>
+        <p>BÍ MẬT</p>
+      </RouteGuard>,
+      { repo: hanging },
+    );
+    expect(container.querySelector("[data-tier]")).toHaveAttribute("data-tier", tier);
+  });
+
   it("renders children once the player may enter", async () => {
     await renderShell(
       <RouteGuard route={{ kind: "map" }}>

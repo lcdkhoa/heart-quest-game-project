@@ -78,7 +78,7 @@ export default function LevelPlayer({
   if (!chapter) return null;
 
   return (
-    <PageContainer tier="content">
+    <PageContainer tier="focus">
       <Box
         sx={{
           display: "flex",
