@@ -20,7 +20,7 @@ const tap = async (...cells: number[]) => {
   for (const c of cells) await userEvent.click(cell(c));
 };
 const hasWbc = (i: number) => cell(i).querySelector('svg[data-part="wbc"]') !== null;
-const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 // move 17, eat 18, eat 13, move 12, move 11, eat 6
 const PATH = [17, 18, 13, 12, 11, 6];
 
@@ -29,8 +29,8 @@ describe("DispatchLevel", () => {
     setup();
     expect(hasWbc(22)).toBe(true);
     expect(cell(22)).toHaveAttribute("aria-current", "true");
-    expect(cell(22)).not.toHaveTextContent("🛡️");
-    for (const t of [6, 13, 18]) expect(cell(t)).toHaveTextContent("🦠");
+    expect(cell(22).querySelector("[data-bacterium]")).toBeNull();
+    for (const t of [6, 13, 18]) expect(cell(t).querySelector("[data-bacterium]")).not.toBeNull();
     expect(screen.getByText("Vi khuẩn còn: 3 • Bước đi: 0")).toBeInTheDocument();
   });
 

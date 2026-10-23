@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AudioToggles } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
-import { StarIcon } from "@/components/icons";
+import { HeartIcon, MapIcon, StarIcon, UserIcon } from "@/components/icons";
 import ModernChip from "@/components/ModernChip";
 import { totalScore } from "@/domain/scoring";
 import RaceClock from "@/features/clock/RaceClock";
@@ -80,9 +80,7 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
               color: "primary.main",
             }}
           >
-            <Box component="span" aria-hidden sx={{ color: "var(--lh-blood-red)", mr: 0.5 }}>
-              ♥
-            </Box>
+            <HeartIcon size={20} sx={{ color: "var(--lh-blood-red)", mr: 0.5 }} />
             HEART QUEST
           </Typography>
           <Typography
@@ -111,7 +109,8 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
         >
           <ModernChip
             tone="brand"
-            label={`🌟 ${player?.name ?? "Nhà thám hiểm"}`}
+            icon={<StarIcon size={16} />}
+            label={player?.name ?? "Nhà thám hiểm"}
             sx={{ maxWidth: "100%" }}
           />
           {floating ? (
@@ -136,18 +135,30 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
               }}
             />
           ) : (
-            <ModernChip tone="neutral" label={`⭐ ${progress ? totalScore(progress) : 0} / 300`} />
+            <ModernChip
+              tone="neutral"
+              icon={<StarIcon size={16} />}
+              label={`${progress ? totalScore(progress) : 0} / 300`}
+            />
           )}
           <RaceClock />
           <AudioToggles />
           {showMap ? (
-            <ModernButton buttonVariant="secondary" onClick={() => router.push("/ban-do")}>
-              🗺️ Bản đồ
+            <ModernButton
+              buttonVariant="secondary"
+              startIcon={<MapIcon size={20} />}
+              onClick={() => router.push("/ban-do")}
+            >
+              Bản đồ
             </ModernButton>
           ) : null}
           {player !== null ? (
-            <ModernButton buttonVariant="secondary" onClick={() => setProfileOpen(true)}>
-              👤 Hồ sơ
+            <ModernButton
+              buttonVariant="secondary"
+              startIcon={<UserIcon size={20} />}
+              onClick={() => setProfileOpen(true)}
+            >
+              Hồ sơ
             </ModernButton>
           ) : null}
         </Box>

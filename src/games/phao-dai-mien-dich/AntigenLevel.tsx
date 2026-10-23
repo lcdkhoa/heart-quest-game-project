@@ -1,5 +1,6 @@
 "use client";
 
+import { ClockIcon, LightbulbIcon } from "@/components/icons";
 import { Box, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -52,7 +53,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
   const fail = (text: string) => {
     level.addError();
     play("error");
-    setFeedback({ tone: "error", text: `❌ ${text}` });
+    setFeedback({ tone: "error", text: `${text}` });
   };
 
   const { remaining, reset } = useCountdown(SPEED_SECONDS, {
@@ -114,7 +115,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
     } else {
       // Matching the last round completes the level.
       setWon(true);
-      setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${ANTIGEN_WIN}` });
+      setFeedback({ tone: "success", text: `HOÀN THÀNH! ${ANTIGEN_WIN}` });
     }
   };
 
@@ -133,7 +134,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
 
   const takeHint = () => {
     level.takeHint();
-    setFeedback({ tone: "info", text: `💡 ${hint}` });
+    setFeedback({ tone: "info", text: `${hint}` });
   };
 
   const finish = () => {
@@ -158,12 +159,16 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         won ? (
-          <ModernButton onClick={finish} disabled={level.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={level.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : (
-          <ModernButton buttonVariant="secondary" onClick={takeHint}>
-            💡 Gợi ý
+          <ModernButton
+            buttonVariant="secondary"
+            onClick={takeHint}
+            startIcon={<LightbulbIcon size={18} />}
+          >
+            Gợi ý
           </ModernButton>
         )
       }
@@ -175,7 +180,7 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
       {timedOut ? (
         <Box sx={{ textAlign: "center", py: 3 }}>
           <Typography component="h2" sx={{ fontSize: "1.4rem", fontWeight: 900, mb: 1.5 }}>
-            ⏱️ Hết giờ!
+            <ClockIcon size={26} sx={{ verticalAlign: "-4px", mr: 0.75 }} /> Hết giờ!
           </Typography>
           <ModernButton onClick={retry}>Thử lại mẫu này</ModernButton>
         </Box>
@@ -192,10 +197,14 @@ export default function AntigenLevel({ onComplete }: LevelProps) {
             }}
           >
             <Typography sx={{ fontWeight: 900 }}>
-              {`🧬 Kháng nguyên ${String.fromCharCode(65 + round)}`}
+              {`Kháng nguyên ${String.fromCharCode(65 + round)}`}
             </Typography>
-            <Typography color="text.secondary" sx={{ fontWeight: 700 }}>
-              {`⏳ ${SPEED_SECONDS} giây mỗi mẫu`}
+            <Typography
+              color="text.secondary"
+              sx={{ fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 0.5 }}
+            >
+              <ClockIcon size={18} />
+              {`${SPEED_SECONDS} giây mỗi mẫu`}
             </Typography>
           </Box>
 

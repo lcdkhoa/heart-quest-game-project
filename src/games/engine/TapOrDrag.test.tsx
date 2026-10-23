@@ -136,7 +136,7 @@ describe("TapOrDrag", () => {
   it("selection status line only contains label even when item has icon", async () => {
     renderWithProviders(
       <TapOrDrag
-        items={[{ id: "x", label: "Tiểu cầu", icon: <span>✨</span> }]}
+        items={[{ id: "x", label: "Tiểu cầu", icon: <span>icon-x</span> }]}
         targets={TARGETS}
         onPlace={() => {}}
       />,
@@ -144,18 +144,25 @@ describe("TapOrDrag", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tiểu cầu" }));
     const status = screen.getByText(/Đang chọn:/);
     expect(status).toHaveTextContent("Đang chọn: Tiểu cầu — chọn vị trí để đặt");
-    expect(status).not.toHaveTextContent("✨");
+    expect(status).not.toHaveTextContent("icon-x");
   });
 
   it("renders prominent badge when item.note is present", () => {
     renderWithProviders(
       <TapOrDrag
-        items={[{ id: "x", label: "Hồng cầu", note: "✓ Đã ghép" }]}
+        items={[
+          {
+            id: "x",
+            label: "Hồng cầu",
+            note: "Đã ghép",
+            noteIcon: <span data-testid="note-icon" />,
+          },
+        ]}
         targets={TARGETS}
         onPlace={() => {}}
       />,
     );
-    const badge = screen.getByText("✓ Đã ghép");
+    const badge = screen.getByText("Đã ghép");
     expect(badge).toBeInTheDocument();
     // Verify badge element is styled as a prominent pill badge
     expect(badge).toHaveStyle({

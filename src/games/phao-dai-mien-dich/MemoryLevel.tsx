@@ -1,5 +1,6 @@
 "use client";
 
+import { LightbulbIcon } from "@/components/icons";
 import { Box, Typography } from "@mui/material";
 import { useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -50,7 +51,7 @@ export default function MemoryLevel({ onComplete }: LevelProps) {
     if (i !== q.answer) {
       level.addError();
       play("error");
-      setFeedback({ tone: "error", text: `❌ ${q.wrong}` });
+      setFeedback({ tone: "error", text: `${q.wrong}` });
     } else if (step < MEMORY_QUESTIONS.length - 1) {
       play("tap");
       setStep(step + 1);
@@ -58,13 +59,13 @@ export default function MemoryLevel({ onComplete }: LevelProps) {
     } else {
       play("success");
       setWon(true);
-      setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${MEMORY_WIN}` });
+      setFeedback({ tone: "success", text: `HOÀN THÀNH! ${MEMORY_WIN}` });
     }
   };
 
   const takeHint = () => {
     level.takeHint();
-    setFeedback({ tone: "info", text: `💡 ${hint}` });
+    setFeedback({ tone: "info", text: `${hint}` });
   };
 
   const finish = () => {
@@ -82,12 +83,16 @@ export default function MemoryLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         won ? (
-          <ModernButton onClick={finish} disabled={level.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={level.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : (
-          <ModernButton buttonVariant="secondary" onClick={takeHint}>
-            💡 Gợi ý
+          <ModernButton
+            buttonVariant="secondary"
+            onClick={takeHint}
+            startIcon={<LightbulbIcon size={18} />}
+          >
+            Gợi ý
           </ModernButton>
         )
       }

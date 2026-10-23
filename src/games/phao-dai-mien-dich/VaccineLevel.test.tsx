@@ -20,7 +20,7 @@ const tick = async (...ids: number[]) => {
 };
 const verify = () =>
   userEvent.click(screen.getByRole("button", { name: /Trình bày kết luận hội đồng/ }));
-const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
 describe("VaccineLevel", () => {
   it("renders statements as labelled checkboxes", () => {
@@ -51,7 +51,7 @@ describe("VaccineLevel", () => {
     await verify();
     expect(
       screen.getByText(
-        "❌ Chưa chính xác: có 2 nhận định đúng chưa được chọn và 1 nhận định chưa đúng đang được chọn. Hãy đọc lại, không chọn bằng cách đoán mò.",
+        "Chưa chính xác: có 2 nhận định đúng chưa được chọn và 1 nhận định chưa đúng đang được chọn. Hãy đọc lại, không chọn bằng cách đoán mò.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/Lỗi: 1 · Gợi ý: 0/)).toBeInTheDocument();

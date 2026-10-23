@@ -20,7 +20,7 @@ type Ctx = CanvasRenderingContext2D;
 
 /** Fixed certificate copy, shared by the canvas renderer and the HTML view. */
 export const CERT_COPY = {
-  kicker: "♥ HEART QUEST · KHOA HỌC TỰ NHIÊN 8",
+  kicker: "HEART QUEST · KHOA HỌC TỰ NHIÊN 8",
   title: "GIẤY CHỨNG NHẬN",
   award: "NHÀ THÁM HIỂM SỰ SỐNG",
   grantedTo: "Trao tặng học sinh",
@@ -134,6 +134,23 @@ function drawSeal(ctx: Ctx, cx: number, cy: number): void {
   ctx.fill();
 }
 
+/** Kicker line: a heart drawn from the shared badge path (no glyph), then the text, centred together. */
+function drawKicker(ctx: Ctx, cx: number, baseline: number): void {
+  const heartScale = 0.45;
+  const heartWidth = 56 * heartScale; // HEART path spans roughly ±28 on x
+  const gap = 12;
+  const textWidth = ctx.measureText(CERT_COPY.kicker).width;
+  const left = cx - (heartWidth + gap + textWidth) / 2;
+  ctx.save();
+  ctx.translate(left + heartWidth / 2, baseline - 10 + 3 * heartScale);
+  ctx.scale(heartScale, heartScale);
+  ctx.fill(new Path2D(BADGE_PATHS.heart));
+  ctx.restore();
+  ctx.textAlign = "left";
+  ctx.fillText(CERT_COPY.kicker, left + heartWidth + gap, baseline);
+  ctx.textAlign = "center";
+}
+
 /** Relic badges drawn with paths (no emoji glyphs); geometry shared with the HTML view. */
 function drawBadge(ctx: Ctx, kind: BadgeKind, cx: number, cy: number): void {
   ctx.lineWidth = 4;
@@ -167,7 +184,7 @@ export function drawCertificate(
 
   ctx.fillStyle = WAX;
   ctx.font = `600 28px ${fonts.body}`;
-  ctx.fillText(CERT_COPY.kicker, cx, 205);
+  drawKicker(ctx, cx, 205);
 
   ctx.fillStyle = INK;
   ctx.font = `700 84px ${fonts.title}`;

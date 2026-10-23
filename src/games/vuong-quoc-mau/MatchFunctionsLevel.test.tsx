@@ -36,7 +36,7 @@ describe("MatchFunctionsLevel", () => {
     for (let t = 0; t < 4; t++) await place(t, answers[t]);
     await check();
     expect(screen.getByText(/Ghép đúng cả 4 cặp, bao gồm huyết tương\./)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 15, max: 15, errors: 0, hints: 0 });
   });
@@ -54,7 +54,7 @@ describe("MatchFunctionsLevel", () => {
     await place(1, answers[1]);
     expect(document.querySelectorAll('[data-state="bad"]')).toHaveLength(0);
     await check();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 15, max: 15, errors: 1, hints: 0 });
   });
 
@@ -69,7 +69,7 @@ describe("MatchFunctionsLevel", () => {
     for (let t = 0; t < 4; t++) await place(t, answers[t]);
     await check();
     expect(screen.queryByRole("button", { name: /Gợi ý/ })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 15, max: 15, errors: 0, hints: 1 });
   });
 

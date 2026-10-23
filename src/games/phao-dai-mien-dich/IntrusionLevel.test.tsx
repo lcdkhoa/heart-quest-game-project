@@ -22,7 +22,7 @@ const sample = (i: number) => screen.getByRole("button", { name: `Mẫu vật ${
 const tapBacteria = async () => {
   for (const i of bacteria) await userEvent.click(sample(i));
 };
-const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
 describe("IntrusionLevel", () => {
   it("renders 16 samples and no follow-up question", () => {

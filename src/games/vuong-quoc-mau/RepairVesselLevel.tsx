@@ -1,5 +1,6 @@
 "use client";
 
+import { LightbulbIcon } from "@/components/icons";
 import { Typography } from "@mui/material";
 import { useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -66,14 +67,14 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
       setRejects((n) => n + 1);
       setFeedback({
         tone: "error",
-        text: `🔍 ${cell === "red" ? REPAIR_WRONG_RED : REPAIR_WRONG_WHITE} ${REPAIR_WRONG_SUFFIX}`,
+        text: `${cell === "red" ? REPAIR_WRONG_RED : REPAIR_WRONG_WHITE} ${REPAIR_WRONG_SUFFIX}`,
       });
       return;
     }
     const n = plugs + 1;
     setPlugs(n);
     play("success");
-    setFeedback(n === REPAIR_PLUGS_GOAL ? { tone: "success", text: `🩹 ${REPAIR_PLUGGED}` } : null);
+    setFeedback(n === REPAIR_PLUGS_GOAL ? { tone: "success", text: `${REPAIR_PLUGGED}` } : null);
   };
 
   const move = (from: number, to: number) => {
@@ -96,19 +97,19 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
       session.award(MAX);
       play("success");
       setSolved(true);
-      setFeedback({ tone: "success", text: `✅ ${REPAIR_RIGHT}` });
+      setFeedback({ tone: "success", text: `${REPAIR_RIGHT}` });
     } else {
       session.addError();
       session.penalize(3);
       play("error");
-      setFeedback({ tone: "error", text: `🔍 ${REPAIR_WRONG_ORDER} Hãy thử lại.` });
+      setFeedback({ tone: "error", text: `${REPAIR_WRONG_ORDER} Hãy thử lại.` });
     }
   };
 
   const hint = () => {
     session.addHint();
     session.penalize(2);
-    setFeedback({ tone: "info", text: `💡 ${REPAIR_HINT} (−2 điểm)` });
+    setFeedback({ tone: "info", text: `${REPAIR_HINT} (−2 điểm)` });
   };
 
   const finish = () => {
@@ -126,14 +127,18 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         solved ? (
-          <ModernButton onClick={finish} disabled={session.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={session.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : (
           <>
             <ModernButton onClick={check}>Kiểm tra</ModernButton>
-            <ModernButton buttonVariant="secondary" onClick={hint}>
-              💡 Gợi ý (−2 điểm)
+            <ModernButton
+              buttonVariant="secondary"
+              onClick={hint}
+              startIcon={<LightbulbIcon size={18} />}
+            >
+              Gợi ý (−2 điểm)
             </ModernButton>
           </>
         )
@@ -179,14 +184,15 @@ export default function RepairVesselLevel({ onComplete }: LevelProps) {
         onPlace={onPlace}
       />
       <Typography color="text.secondary" sx={{ mt: 1 }}>
-        {`🩹 Lượt vá: ${plugs}/${REPAIR_PLUGS_GOAL}`}
+        {`Lượt vá: ${plugs}/${REPAIR_PLUGS_GOAL}`}
       </Typography>
       <Typography color="text.secondary" variant="body2" sx={{ mb: 1.5 }}>
         {REPAIR_WOUND_HINT}
       </Typography>
       <Typography sx={{ fontWeight: 700, mb: 0.5 }}>{REPAIR_ORDER_PROMPT}</Typography>
       <Typography color="text.secondary" variant="body2" sx={{ mb: 1 }}>
-        Kéo từng bước lên hoặc xuống (trên điện thoại: chạm giữ rồi kéo), hoặc bấm mũi tên ↑ ↓.
+        Kéo từng bước lên hoặc xuống (trên điện thoại: chạm giữ rồi kéo), hoặc bấm nút mũi tên lên,
+        mũi tên xuống.
       </Typography>
       <ReorderList
         items={order.map((v) => ({ key: String(v), label: clot[v] }))}

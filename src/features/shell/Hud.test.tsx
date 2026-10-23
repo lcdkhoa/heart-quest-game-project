@@ -5,23 +5,23 @@ import Hud from "./Hud";
 import { renderShell, withChapter1Cleared, withPlayer } from "./shellTestUtils";
 
 describe("Hud", () => {
-  it("shows '⭐ 0 / 300' and the player's name", async () => {
+  it("shows '0 / 300' and the player's name", async () => {
     vi.mocked(usePathname).mockReturnValue("/ban-do");
     await renderShell(<Hud />, { progress: withPlayer("Lan") });
-    expect(await screen.findByText("🌟 Lan")).toBeInTheDocument();
-    expect(screen.getByText("⭐ 0 / 300")).toBeInTheDocument();
+    expect(await screen.findByText("Lan")).toBeInTheDocument();
+    expect(screen.getByText("0 / 300")).toBeInTheDocument();
   });
 
   it("adds up cleared chapters", async () => {
     vi.mocked(usePathname).mockReturnValue("/ban-do");
     await renderShell(<Hud />, { progress: withChapter1Cleared(withPlayer()) });
-    expect(await screen.findByText("⭐ 89 / 300")).toBeInTheDocument();
+    expect(await screen.findByText("89 / 300")).toBeInTheDocument();
   });
 
   it("hides the map button on /ban-do, shows it elsewhere", async () => {
     vi.mocked(usePathname).mockReturnValue("/ban-do");
     const a = await renderShell(<Hud />, { progress: withPlayer() });
-    await screen.findByText("⭐ 0 / 300");
+    await screen.findByText("0 / 300");
     expect(screen.queryByRole("button", { name: /Bản đồ/ })).not.toBeInTheDocument();
     a.unmount();
 
@@ -34,7 +34,7 @@ describe("Hud", () => {
   it("hides the map button on level routes (the level's own guarded exit is used)", async () => {
     vi.mocked(usePathname).mockReturnValue("/vuong-quoc-mau/nhiem-vu-2");
     await renderShell(<Hud />, { progress: withPlayer() });
-    await screen.findByText("⭐ 0 / 300");
+    await screen.findByText("0 / 300");
     expect(screen.queryByRole("button", { name: /Bản đồ/ })).not.toBeInTheDocument();
   });
 
@@ -56,7 +56,7 @@ describe("Hud", () => {
   it("hides the map and profile buttons on the welcome page", async () => {
     vi.mocked(usePathname).mockReturnValue("/");
     await renderShell(<Hud floating />, { progress: null });
-    expect(await screen.findByText("🌟 Nhà thám hiểm")).toBeInTheDocument();
+    expect(await screen.findByText("Nhà thám hiểm")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hồ sơ/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Bản đồ/ })).not.toBeInTheDocument();
   });

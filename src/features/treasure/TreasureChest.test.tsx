@@ -18,7 +18,7 @@ describe("TreasureChest", () => {
 
   it("the '✨ MỞ KHO BÁU' button does the same, with confetti", async () => {
     const { router, container } = await renderShell(<TreasureChest />, { progress: solved() });
-    await userEvent.click(await screen.findByRole("button", { name: "✨ MỞ KHO BÁU" }));
+    await userEvent.click(await screen.findByRole("button", { name: "MỞ KHO BÁU" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/ban-do"));
     expect(container.ownerDocument.querySelectorAll("[data-confetti]")).toHaveLength(75);
   });
@@ -28,7 +28,7 @@ describe("TreasureChest", () => {
     const { repo, router } = await renderShell(<TreasureChest />, {
       progress: { ...solved(), certificateIssuedAt: issued },
     });
-    await userEvent.click(await screen.findByRole("button", { name: "✨ MỞ KHO BÁU" }));
+    await userEvent.click(await screen.findByRole("button", { name: "MỞ KHO BÁU" }));
     expect(router.push).toHaveBeenCalledWith("/giay-chung-nhan");
     expect((await repo.load())?.certificateIssuedAt).toBe(issued);
   });

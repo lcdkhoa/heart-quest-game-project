@@ -23,7 +23,7 @@ async function answerFrom(from: number) {
     await pick(c.a);
     await check();
     if (from + i < clues.length - 1) {
-      await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+      await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     }
   }
 }
@@ -33,7 +33,7 @@ describe("DecodeCellsLevel", () => {
     const onComplete = setup();
     await answerFrom(0);
     expect(screen.getByText(/Tiểu cầu là mảnh tế bào, tham gia cầm máu/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 40, max: 40, errors: 0, hints: 0 });
   });
@@ -46,7 +46,7 @@ describe("DecodeCellsLevel", () => {
     expect(screen.getByText(/Đó là hồng cầu trưởng thành ở người/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Gợi ý/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Kiểm tra" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(screen.getByText(clues[1].q)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Gợi ý/ })).toBeInTheDocument();
   });
@@ -64,7 +64,7 @@ describe("DecodeCellsLevel", () => {
     expect(screen.getByText(/Hãy đọc lại chi tiết đặc điểm của mẫu máu/)).toBeInTheDocument();
     expect(screen.getByText(clues[0].q)).toBeInTheDocument();
     await answerFrom(0);
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 40, max: 40, errors: 1, hints: 0 });
   });
 
@@ -72,11 +72,11 @@ describe("DecodeCellsLevel", () => {
     const onComplete = setup();
     await pick(clues[0].a);
     await check();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     await pick((clues[1].a + 1) % 4);
     await check();
     await answerFrom(1);
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 37, max: 40, errors: 1, hints: 0 });
   });
 
@@ -84,12 +84,12 @@ describe("DecodeCellsLevel", () => {
     const onComplete = setup();
     await pick(clues[0].a);
     await check();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     await userEvent.click(screen.getByRole("button", { name: /Gợi ý/ }));
     expect(screen.getByText(/Dựa vào cấu tạo/)).toBeInTheDocument();
     await answerFrom(1);
     expect(screen.queryByRole("button", { name: /Gợi ý/ })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 38, max: 40, errors: 0, hints: 1 });
   });
 
@@ -98,14 +98,14 @@ describe("DecodeCellsLevel", () => {
     // Advance past sample 1 (clues[0])
     await pick(clues[0].a);
     await check();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục →" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
     // Now on sample 2 (clues[1])
     await pick(clues[1].a);
     await check();
     expect(
       screen.getByText(
-        `✅ Huyết tương là thành phần dịch lỏng màu vàng nhạt của máu, có chức năng vận chuyển các chất và góp phần duy trì máu ở trạng thái lỏng.`,
+        `Huyết tương là thành phần dịch lỏng màu vàng nhạt của máu, có chức năng vận chuyển các chất và góp phần duy trì máu ở trạng thái lỏng.`,
       ),
     ).toBeInTheDocument();
   });

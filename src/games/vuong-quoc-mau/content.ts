@@ -99,6 +99,6 @@ export const REPAIR_NEED_PLUGS =
 export const REPAIR_RIGHT =
   "Đúng! Tiểu cầu tạo nút ban đầu và fibrin tạo mạng giúp cục máu đông bền hơn.";
 export const REPAIR_WRONG_ORDER =
-  "Trình tự đúng bắt đầu từ tổn thương → nút tiểu cầu → mạng fibrin → cục máu đông.";
+  "Trình tự đúng bắt đầu từ tổn thương, rồi đến nút tiểu cầu, sau đó là mạng fibrin và cuối cùng là cục máu đông.";
 export const REPAIR_HINT = "Đặt tiểu cầu trước, sau đó tìm tiến trình từ tổn thương đến fibrin.";
 export const REPAIR_PICK_FIRST = "Hãy chọn một trong ba loại trước khi đưa tới vết thương.";

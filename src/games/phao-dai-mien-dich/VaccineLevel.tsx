@@ -1,5 +1,6 @@
 "use client";
 
+import { LightbulbIcon } from "@/components/icons";
 import { Box, Checkbox, FormControlLabel, Typography } from "@mui/material";
 import { useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -36,7 +37,7 @@ export default function VaccineLevel({ onComplete }: LevelProps) {
   const fail = (text: string) => {
     level.addError();
     play("error");
-    setFeedback({ tone: "error", text: `❌ ${text}` });
+    setFeedback({ tone: "error", text: `${text}` });
   };
 
   const toggle = (i: number) =>
@@ -57,13 +58,13 @@ export default function VaccineLevel({ onComplete }: LevelProps) {
     setWon(true);
     setFeedback({
       tone: "success",
-      text: `✅ HOÀN THÀNH! ${VACCINE_RIGHT} ${VACCINE_CASE.explain} ${VACCINE_WIN}`,
+      text: `HOÀN THÀNH! ${VACCINE_RIGHT} ${VACCINE_CASE.explain} ${VACCINE_WIN}`,
     });
   };
 
   const takeHint = () => {
     level.takeHint();
-    setFeedback({ tone: "info", text: `💡 ${hint}` });
+    setFeedback({ tone: "info", text: `${hint}` });
   };
 
   const finish = () => {
@@ -81,12 +82,16 @@ export default function VaccineLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         won ? (
-          <ModernButton onClick={finish} disabled={level.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={level.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : (
-          <ModernButton buttonVariant="secondary" onClick={takeHint}>
-            💡 Gợi ý
+          <ModernButton
+            buttonVariant="secondary"
+            onClick={takeHint}
+            startIcon={<LightbulbIcon size={18} />}
+          >
+            Gợi ý
           </ModernButton>
         )
       }

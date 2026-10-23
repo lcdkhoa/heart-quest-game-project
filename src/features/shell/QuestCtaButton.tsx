@@ -1,7 +1,8 @@
 "use client";
 
-import { Box, Button, type ButtonProps } from "@mui/material";
+import { Button, type ButtonProps } from "@mui/material";
 import { forwardRef } from "react";
+import SparkleIcon from "@/components/icons/SparkleIcon";
 
 export interface QuestCtaButtonProps extends Omit<ButtonProps, "variant" | "color"> {
   compact?: boolean;
@@ -20,7 +21,7 @@ export interface QuestCtaButtonProps extends Omit<ButtonProps, "variant" | "colo
  * - 3D shadow 0 6px 0 var(--lh-blood-shadow), translateY(-3px)
  * - hover -1px / 0 4px 0; active 2px / 0 1px 0
  * - reduced-motion: transition & transform disabled
- * - ⚡ icon wrapped in aria-hidden
+ * - SparkleIcon (decorative, aria-hidden by default)
  * - focus: disableFocusRipple, outline 3px solid var(--lh-relic-gold), outlineOffset 2px on :focus-visible
  */
 export const QuestCtaButton = forwardRef<HTMLButtonElement, QuestCtaButtonProps>(
@@ -92,9 +93,7 @@ export const QuestCtaButton = forwardRef<HTMLButtonElement, QuestCtaButtonProps>
         ]}
         {...rest}
       >
-        <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
-          ⚡
-        </Box>
+        <SparkleIcon size={20} sx={{ mr: 0.75 }} />
         {children}
       </Button>
     );

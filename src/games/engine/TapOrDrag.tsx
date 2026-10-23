@@ -27,8 +27,10 @@ export interface TapOrDragItem {
   label: string;
   /** Optional icon rendered inside <span aria-hidden="true"> before label. */
   icon?: ReactNode;
-  /** Small secondary text, e.g. "✓ Đã ghép". */
+  /** Small secondary text, e.g. "Đã ghép". */
   note?: string;
+  /** Optional icon rendered (aria-hidden) before the note text. */
+  noteIcon?: ReactNode;
 }
 
 export interface TapOrDragTarget {
@@ -285,6 +287,11 @@ const DraggableItem = memo(function DraggableItem({
             whiteSpace: "nowrap",
           }}
         >
+          {item.noteIcon ? (
+            <span aria-hidden="true" style={{ display: "inline-flex", marginRight: 4 }}>
+              {item.noteIcon}
+            </span>
+          ) : null}
           {item.note}
         </Box>
       ) : null}

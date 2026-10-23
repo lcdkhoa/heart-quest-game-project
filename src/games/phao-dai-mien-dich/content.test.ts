@@ -16,7 +16,7 @@ import {
 
 describe("phao-dai-mien-dich content (Level 2 phagocytosis)", () => {
   it("has exact copy for phagocytosis constants per teacher feedback and spec §5", () => {
-    expect(DISPATCH_EAT).toBe("✨ Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!");
+    expect(DISPATCH_EAT).toBe("Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!");
     expect(DISPATCH_WIN).toBe(
       "Thực bào là hiện tượng một số bạch cầu nhận diện, bao lấy và tiêu hóa tác nhân gây bệnh. Bạch cầu trung tính và đại thực bào là những tế bào có khả năng thực bào.",
     );
@@ -50,15 +50,15 @@ describe("phao-dai-mien-dich content (Level 3 lock-and-key complementary fit)", 
     );
     expect(ANTIGEN_NOTE).toBe("Quan sát kỹ vùng gắn ở đầu mỗi kháng thể.");
     expect(ANTIGEN_ROUND1_DONE).toBe(
-      "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị mẫu tiếp theo!",
+      "Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị mẫu tiếp theo!",
     );
     expect(ANTIGEN_MATCHED).toBe(
-      "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp.",
+      "Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp.",
     );
     expect(ANTIGEN_WRONG_PICK).toBe(
       "Chưa chính xác! Vùng gắn của kháng thể chưa phù hợp với kháng nguyên. Hãy thử lại nhé!",
     );
-    expect(ANTIGEN_WRONG_PICK.startsWith("❌")).toBe(false);
+    expect(ANTIGEN_WRONG_PICK).not.toMatch(/^\p{Extended_Pictographic}/u);
     expect(ANTIGEN_WIN).toBe("Chính xác! Vùng gắn quyết định tính đặc hiệu của kháng thể.");
   });
 });

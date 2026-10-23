@@ -4,6 +4,7 @@ import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { certFonts } from "@/app/fonts";
+import { DownloadIcon, HeartIcon, MapIcon, PrinterIcon, TableIcon } from "@/components/icons";
 import ModernButton from "@/components/ModernButton";
 import PageContainer from "@/components/PageContainer";
 import { useSnackbar } from "@/contexts/SnackbarContext";
@@ -97,7 +98,10 @@ export default function CertificateView() {
       <div className="cert-sheet" id="certificate">
         <div className="cert-inner">
           <div>
-            <div className="cert-kicker">{CERT_COPY.kicker}</div>
+            <div className="cert-kicker">
+              <HeartIcon size={20} sx={{ mr: "0.6cqw", width: "1.9cqw", height: "1.9cqw" }} />
+              {CERT_COPY.kicker}
+            </div>
             <div className="cert-title">{CERT_COPY.title}</div>
             <div className="cert-award">{CERT_COPY.award}</div>
           </div>
@@ -144,25 +148,36 @@ export default function CertificateView() {
         className="no-print"
         sx={{ display: "flex", gap: 1.5, justifyContent: "center", flexWrap: "wrap", my: 2.5 }}
       >
-        <ModernButton onClick={() => void downloadPdf()} sx={{ minHeight: 44 }}>
-          📥 TẢI GIẤY CHỨNG NHẬN PDF
+        <ModernButton
+          startIcon={<DownloadIcon size={20} />}
+          onClick={() => void downloadPdf()}
+          sx={{ minHeight: 44 }}
+        >
+          TẢI GIẤY CHỨNG NHẬN PDF
         </ModernButton>
         <ModernButton
           buttonVariant="secondary"
+          startIcon={<PrinterIcon size={20} />}
           onClick={() => window.print()}
           sx={{ minHeight: 44 }}
         >
-          🖨️ IN A4 NGANG
+          IN A4 NGANG
         </ModernButton>
         <ModernButton
           buttonVariant="secondary"
+          startIcon={<MapIcon size={20} />}
           onClick={() => router.push("/ban-do")}
           sx={{ minHeight: 44 }}
         >
-          🗺️ XEM BẢN ĐỒ
+          XEM BẢN ĐỒ
         </ModernButton>
-        <ModernButton buttonVariant="ghost" onClick={downloadCsv} sx={{ minHeight: 44 }}>
-          📊 Xuất kết quả CSV
+        <ModernButton
+          buttonVariant="ghost"
+          startIcon={<TableIcon size={20} />}
+          onClick={downloadCsv}
+          sx={{ minHeight: 44 }}
+        >
+          Xuất kết quả CSV
         </ModernButton>
       </Box>
       <Typography

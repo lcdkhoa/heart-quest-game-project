@@ -116,7 +116,7 @@ describe("StoryVideo", () => {
     // CTA button is now in the bottom slot, and still strictly ONE in DOM
     const ctas = screen.getAllByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ });
     expect(ctas).toHaveLength(1);
-    expect(screen.getByText("✓ Bạn đã xem xong câu chuyện.")).toBeInTheDocument();
+    expect(screen.getByText("Bạn đã xem xong câu chuyện.")).toBeInTheDocument();
   });
 
   it("review mode renders a native <video controls> and no custom controls", () => {

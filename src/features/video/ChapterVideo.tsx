@@ -3,6 +3,7 @@
 import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import SparkleIcon from "@/components/icons/SparkleIcon";
 import ModernButton from "@/components/ModernButton";
 import ModernPanel from "@/components/ModernPanel";
 import PageContainer from "@/components/PageContainer";
@@ -70,12 +71,10 @@ export default function ChapterVideo({
 
         {mode === "review" && (
           <ModernButton
+            startIcon={<SparkleIcon size={20} />}
             onClick={() => router.push(`/${slug}/nhiem-vu`)}
             sx={{ mt: 3, minHeight: 48, px: 3, width: { xs: "100%", sm: "auto" } }}
           >
-            <Box component="span" aria-hidden="true" sx={{ mr: 0.5 }}>
-              ⚡
-            </Box>{" "}
             BƯỚC VÀO NHIỆM VỤ
           </ModernButton>
         )}

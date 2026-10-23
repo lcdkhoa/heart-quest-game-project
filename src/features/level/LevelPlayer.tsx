@@ -4,6 +4,7 @@ import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { useAudio } from "@/audio/AudioProvider";
+import { MapIcon } from "@/components/icons";
 import ModernButton from "@/components/ModernButton";
 import ModernPanel from "@/components/ModernPanel";
 import PageContainer from "@/components/PageContainer";
@@ -90,10 +91,11 @@ export default function LevelPlayer({
         <ModernButton
           buttonVariant="ghost"
           disabled={completed}
+          startIcon={<MapIcon size={20} />}
           onClick={() => confirmNavigate("/ban-do")}
           sx={{ minHeight: 44 }}
         >
-          ↩ Trở về bản đồ
+          Trở về bản đồ
         </ModernButton>
         {Level && (
           <ModernButton

@@ -23,7 +23,7 @@ describe("HeartLevel", () => {
     for (const n of ORDER) await tap(n);
     expect(screen.getByText(/Đã khám phá đủ bốn ngăn tim/)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 0 });
   });
@@ -33,7 +33,7 @@ describe("HeartLevel", () => {
     await tap("Ngăn số 4");
     expect(screen.getByText(/Chưa đúng rồi!/)).toBeInTheDocument();
     for (const n of ORDER) await tap(n);
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 1, hints: 0 });
   });
 
@@ -47,7 +47,7 @@ describe("HeartLevel", () => {
     await userEvent.keyboard("{Enter}");
     screen.getByRole("button", { name: "Ngăn số 4" }).focus();
     await userEvent.keyboard(" ");
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 0 });
   });
 

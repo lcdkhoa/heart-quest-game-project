@@ -54,7 +54,11 @@ const toneSx: Record<ChipTone, SxProps<Theme>> = {
   },
   brand: (theme) => {
     const p = (theme.vars || theme).palette;
-    return { backgroundColor: p.primary.main, color: p.primary.contrastText };
+    return {
+      backgroundColor: p.primary.main,
+      color: p.primary.contrastText,
+      "& .MuiChip-icon": { color: p.primary.contrastText },
+    };
   },
   ultra: (theme) => {
     const p = (theme.vars || theme).palette;

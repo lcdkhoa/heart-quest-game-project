@@ -7,6 +7,7 @@ import ModernButton from "@/components/ModernButton";
 import { ALVEOLAR_LEFTOVER, ALVEOLUS_ROUNDS, ARRIVING_CELL, BREATH_IN, type Gas } from "./content";
 import {
   FLY_MS,
+  FlowLabel,
   GasBubble,
   PointerHand,
   RedCell,
@@ -227,9 +228,15 @@ export default function AlveolusStage({
           </text>
           <path className="hq-flow" d="M0 290 H640" />
           <path className="hq-flow" d="M0 338 H640" />
-          <text className="hq-tag" x={494} y={372} textAnchor="end">
-            MAO MẠCH PHỔI →
-          </text>
+          <FlowLabel
+            parts={["MAO MẠCH PHỔI"]}
+            trailingArrow
+            x={494}
+            y={372}
+            anchor="end"
+            className="hq-tag"
+            fontSize={12}
+          />
           {phase !== "done" && (
             <RedCell
               key={round}
@@ -266,7 +273,7 @@ export default function AlveolusStage({
           disabled={phase !== "inhale" || busy}
           data-hand={hand && phase === "inhale" ? "true" : undefined}
         >
-          🌬️ Hít vào
+          Hít vào
         </ModernButton>
         <ModernButton
           buttonVariant="secondary"
@@ -274,7 +281,7 @@ export default function AlveolusStage({
           disabled={phase !== "exhale" || busy}
           data-hand={hand && phase === "exhale" ? "true" : undefined}
         >
-          💨 Thở ra
+          Thở ra
         </ModernButton>
         <Typography sx={{ fontWeight: 700, color: "text.secondary" }}>
           {phase === "done"

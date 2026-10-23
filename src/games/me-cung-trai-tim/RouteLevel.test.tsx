@@ -36,7 +36,7 @@ describe("RouteLevel", () => {
     }
     expect(screen.getByText(/Hồng Hồng đã hoàn thành cả hai vòng tuần hoàn/)).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 50, max: 50, errors: 0, hints: 0 });
   });
 
@@ -47,7 +47,7 @@ describe("RouteLevel", () => {
     expect(screen.queryByText(/van ba lá/)).not.toBeInTheDocument();
     expect(document.querySelectorAll(".hq-edge")).toHaveLength(0);
     for (const n of ORDER) await tap(n);
-    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 50, max: 50, errors: 1, hints: 0 });
   });
 

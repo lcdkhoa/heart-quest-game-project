@@ -152,7 +152,8 @@ describe("mapModel", () => {
     expect(beads[0]).toMatchObject({
       state: "passed",
       href: "/vuong-quoc-mau/nhiem-vu-1",
-      status: "✓ 30/40 điểm",
+      status: "30/40 điểm",
+      done: true,
     });
     expect(beads[1]).toMatchObject({ state: "ready", href: "/vuong-quoc-mau/nhiem-vu-2" });
     expect(beads[2].state).toBe("locked");

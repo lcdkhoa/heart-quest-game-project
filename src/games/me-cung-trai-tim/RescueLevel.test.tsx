@@ -58,7 +58,7 @@ const press = (lane: "Nhĩ co" | "Thất co") =>
 
 /** Three cycles, pressing each lane right as its block reaches the line. */
 async function playHeartbeat(started = false) {
-  if (!started) await click(btn("▶ Bắt đầu"));
+  if (!started) await click(btn("Bắt đầu"));
   let t = 0;
   for (let k = 0; k < 3; k++)
     for (const [lane, id] of [
@@ -106,7 +106,7 @@ describe("RescueLevel", () => {
     await playHeartbeat();
     await wait(2300);
     expect(screen.getByText("GIẢI CỨU THÀNH CÔNG!")).toBeInTheDocument();
-    await click(btn("Tiếp tục ➜"));
+    await click(btn("Tiếp tục"));
     expect(onComplete).toHaveBeenCalledWith({ raw: 30, max: 30, errors: 0, hints: 0 });
   });
 
@@ -123,12 +123,12 @@ describe("RescueLevel", () => {
     await playTissues();
     await wait(2300);
     await closeHelp();
-    await click(btn("▶ Bắt đầu"));
+    await click(btn("Bắt đầu"));
     // Nothing has reached the line yet.
     await press("Thất co");
     await playHeartbeat(true);
     await wait(2300);
-    await click(btn("Tiếp tục ➜"));
+    await click(btn("Tiếp tục"));
     expect(onComplete).toHaveBeenCalledWith({ raw: 30, max: 30, errors: 2, hints: 0 });
   });
 });

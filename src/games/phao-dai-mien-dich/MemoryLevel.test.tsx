@@ -17,7 +17,7 @@ function setup() {
 const [Q1, Q2] = MEMORY_QUESTIONS;
 const answer = (q: (typeof MEMORY_QUESTIONS)[number], i: number) =>
   userEvent.click(screen.getByRole("button", { name: q.options[i] }));
-const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+const next = () => userEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
 describe("MemoryLevel", () => {
   it("renders the chart and question 1/2 with A/B/C options", () => {
@@ -25,7 +25,7 @@ describe("MemoryLevel", () => {
     expect(
       screen.getByRole("img", { name: /Biểu đồ mô phỏng đáp ứng miễn dịch/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText("🔎 Thử thách: Giải mã đồ thị")).toBeInTheDocument();
+    expect(screen.getByText("Thử thách: Giải mã đồ thị")).toBeInTheDocument();
     expect(screen.getByText("Câu 1/2.")).toBeInTheDocument();
     expect(screen.getByText(Q1.question)).toBeInTheDocument();
     const buttons = Q1.options.map((o) => screen.getByRole("button", { name: o }));

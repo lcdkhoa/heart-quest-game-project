@@ -1,10 +1,10 @@
 "use client";
 
+import { LightbulbIcon, useReducedMotion } from "@/components/icons";
 import { Box, Typography } from "@mui/material";
 import { keyframes } from "@mui/system";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useAudio } from "@/audio/AudioProvider";
-import { useReducedMotion } from "@/components/icons";
 import ModernButton from "@/components/ModernButton";
 import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
@@ -21,6 +21,7 @@ import {
   START_FEEDBACK,
   TEXTS,
 } from "./content";
+import SampleGlyph from "./SampleGlyph";
 import { useImmuneLevel } from "./useImmuneLevel";
 
 const { instruction, guide, hint } = TEXTS[1];
@@ -63,6 +64,17 @@ const layer = {
   pointerEvents: "none",
 } as const;
 
+/** Decorative bacterium sprite filling a grid cell (static target or the one being engulfed). */
+function Bacterium({ sx }: { sx?: object }) {
+  return (
+    <Box component="span" data-bacterium="true" sx={{ ...layer, ...sx }}>
+      <Box component="span" sx={{ display: "flex", width: "62%", height: "62%" }}>
+        <SampleGlyph kind="bacteria-cocci" />
+      </Box>
+    </Box>
+  );
+}
+
 const dist = (a: number, b: number) =>
   Math.abs(Math.floor(a / GRID_SIZE) - Math.floor(b / GRID_SIZE)) +
   Math.abs((a % GRID_SIZE) - (b % GRID_SIZE));
@@ -98,7 +110,7 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
     if (dist(pos, to) !== 1) {
       level.addError();
       play("error");
-      setFeedback({ tone: "error", text: `❌ ${DISPATCH_JUMP}` });
+      setFeedback({ tone: "error", text: `${DISPATCH_JUMP}` });
       return;
     }
     // The white cell always moves; entering a bacterium's cell eats it on the way in.
@@ -116,7 +128,7 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
       play("success");
       if (next.size === 0) {
         setWon(true);
-        setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${DISPATCH_WIN}` });
+        setFeedback({ tone: "success", text: `HOÀN THÀNH! ${DISPATCH_WIN}` });
       } else {
         setFeedback({ tone: "success", text: DISPATCH_EAT });
       }
@@ -137,7 +149,7 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
 
   const takeHint = () => {
     level.takeHint();
-    setFeedback({ tone: "info", text: `💡 ${hint}` });
+    setFeedback({ tone: "info", text: `${hint}` });
   };
 
   const finish = () => {
@@ -155,12 +167,16 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         won ? (
-          <ModernButton onClick={finish} disabled={level.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={level.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : (
-          <ModernButton buttonVariant="secondary" onClick={takeHint}>
-            💡 Gợi ý
+          <ModernButton
+            buttonVariant="secondary"
+            onClick={takeHint}
+            startIcon={<LightbulbIcon size={18} />}
+          >
+            Gợi ý
           </ModernButton>
         )
       }
@@ -245,7 +261,7 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
                       animation: `${reach} ${EAT_MS}ms ease-in-out both`,
                     }}
                   />
-                  <Box sx={{ ...layer, animation: `${engulf} ${EAT_MS}ms ease-in both` }}>🦠</Box>
+                  <Bacterium sx={{ animation: `${engulf} ${EAT_MS}ms ease-in both` }} />
                 </Box>
               )}
               {here && (
@@ -263,7 +279,7 @@ export default function DispatchLevel({ onComplete }: LevelProps) {
                   <BloodPartIcon part="wbc" style={{ width: "70%", height: "70%" }} />
                 </Box>
               )}
-              {!here && targets.has(i) && "🦠"}
+              {!here && targets.has(i) && <Bacterium />}
             </Box>
           );
         })}

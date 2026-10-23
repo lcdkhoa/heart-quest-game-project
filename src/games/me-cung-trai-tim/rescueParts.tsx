@@ -1,10 +1,12 @@
 "use client";
 
+import { ArrowIcon } from "@/components/icons";
 import { Box } from "@mui/material";
 import { keyframes } from "@mui/system";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -226,8 +228,89 @@ export function RedCell({
   );
 }
 
+const FLOW_ARROW_W = 12;
+const FLOW_GAP = 5;
+
 /**
- * A bobbing 👆 under whichever element inside `container` carries `data-hand`, following it as
+ * SVG label whose arrows are drawn as arrowhead paths instead of "→" characters. Arrows sit between
+ * consecutive `parts` (and after the last one with `trailingArrow`). Text widths are measured so the
+ * arrows follow the words; jsdom has no text metrics, so a character-count estimate is the fallback.
+ */
+export function FlowLabel({
+  parts,
+  trailingArrow = false,
+  x,
+  y,
+  anchor = "start",
+  className,
+  fontSize,
+  stroke = "var(--lh-text-primary)",
+}: {
+  parts: readonly string[];
+  trailingArrow?: boolean;
+  x: number;
+  y: number;
+  anchor?: "start" | "end";
+  className: string;
+  fontSize: number;
+  stroke?: string;
+}) {
+  const refs = useRef<(SVGTextElement | null)[]>([]);
+  const partsKey = parts.join("|");
+  const [widths, setWidths] = useState<number[]>(() =>
+    parts.map((t) => t.length * fontSize * 0.68),
+  );
+  useLayoutEffect(() => {
+    const next = partsKey.split("|").map((t, i) => {
+      const el = refs.current[i];
+      return typeof el?.getComputedTextLength === "function"
+        ? el.getComputedTextLength()
+        : t.length * fontSize * 0.68;
+    });
+    setWidths((w) => (w.length === next.length && w.every((v, i) => v === next[i]) ? w : next));
+  }, [partsKey, fontSize]);
+  const arrowCount = parts.length - 1 + (trailingArrow ? 1 : 0);
+  const arrowSlot = FLOW_GAP + FLOW_ARROW_W + FLOW_GAP;
+  const total = widths.reduce((a, b) => a + b, 0) + arrowCount * arrowSlot;
+  let cursor = anchor === "end" ? x - total : x;
+  const out: ReactNode[] = [];
+  parts.forEach((t, i) => {
+    out.push(
+      <text
+        key={`t${i}`}
+        ref={(el) => {
+          refs.current[i] = el;
+        }}
+        className={className}
+        x={cursor}
+        y={y}
+        style={{ textAnchor: "start" }}
+      >
+        {t}
+      </text>,
+    );
+    cursor += widths[i];
+    if (i < parts.length - 1 || trailingArrow) {
+      out.push(
+        <path
+          key={`a${i}`}
+          aria-hidden="true"
+          d={`M${cursor + FLOW_GAP} ${y - fontSize * 0.35} h${FLOW_ARROW_W} m-4.5 -4 l4.5 4 l-4.5 4`}
+          fill="none"
+          stroke={stroke}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />,
+      );
+      cursor += arrowSlot;
+    }
+  });
+  return <>{out}</>;
+}
+
+/**
+ * A bobbing arrow pointing up at whichever element inside `container` carries `data-hand`, following it as
  * the step changes.
  */
 export function PointerHand({ container }: { container: RefObject<HTMLElement | null> }) {
@@ -243,7 +326,7 @@ export function PointerHand({ container }: { container: RefObject<HTMLElement | 
       }
       const r = target.getBoundingClientRect();
       const c = box.getBoundingClientRect();
-      const next = { left: r.left - c.left + r.width / 2 - 14, top: r.bottom - c.top + 2 };
+      const next = { left: r.left - c.left + r.width / 2 - 17, top: r.bottom - c.top + 2 };
       setPos((p) => (p && p.left === next.left && p.top === next.top ? p : next));
     };
     const raf = requestAnimationFrame(measure);
@@ -262,8 +345,8 @@ export function PointerHand({ container }: { container: RefObject<HTMLElement | 
       sx={{
         position: "absolute",
         zIndex: 2,
-        fontSize: 34,
-        lineHeight: 1,
+        display: "flex",
+        color: "var(--lh-relic-gold-text)",
         pointerEvents: "none",
         filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.25))",
         animation: `${poke} 1s ease-in-out infinite`,
@@ -271,7 +354,7 @@ export function PointerHand({ container }: { container: RefObject<HTMLElement | 
       }}
       style={pos}
     >
-      👆
+      <ArrowIcon size={34} sx={{ transform: "rotate(-90deg)" }} />
     </Box>
   );
 }

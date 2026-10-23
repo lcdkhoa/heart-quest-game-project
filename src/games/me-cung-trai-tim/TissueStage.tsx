@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/components/icons/useReducedMotion";
 import { TISSUES, TISSUE_FLOOR, type Gas, type TissueId } from "./content";
 import {
   FLY_MS,
+  FlowLabel,
   GasBubble,
   PointerHand,
   RedCell,
@@ -388,9 +389,14 @@ export default function TissueStage({
             <path className="hq-flow" d={`M0 ${L.vy + 14} H${L.w}`} />
             <path className="hq-flow" d={`M0 ${L.vy + L.vh - 14} H${L.w}`} />
           </g>
-          <text className="hq-tag" x={L.cap[0]} y={L.cap[1]}>
-            MAO MẠCH Ở CƠ QUAN →
-          </text>
+          <FlowLabel
+            parts={["MAO MẠCH Ở CƠ QUAN"]}
+            trailingArrow
+            x={L.cap[0]}
+            y={L.cap[1]}
+            className="hq-tag"
+            fontSize={12}
+          />
           {TISSUES.map((t) => {
             const lv = levels[t.id];
             const isFed = fed.has(t.id);
@@ -442,7 +448,7 @@ export default function TissueStage({
                     fontSize={11.5}
                     fontWeight={600}
                   >
-                    {`⚡ ${t.sub}`}
+                    {t.sub}
                   </text>
                 )}
                 <text

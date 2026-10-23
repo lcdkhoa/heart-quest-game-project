@@ -290,7 +290,8 @@ export interface MapBead {
   state: MapBeadState;
   href: string | null; // null when locked
   title: string; // "2. Nối mạch kiến thức"
-  status: string; // "✓ 40/40 điểm" | "Sẵn sàng" | "Xem video để mở" | "Chưa mở"
+  status: string; // "40/40 điểm" | "Sẵn sàng" | "Xem video để mở" | "Chưa mở"
+  done: boolean; // true when the level is passed: the UI prefixes `status` with a check icon
   ariaLabel: string;
   lockedSay: string | null;
 }
@@ -321,7 +322,7 @@ export function buildBeadModel(p: Progress, revealedMilestone?: number): MapBead
       } else if (result !== undefined) {
         state = "passed";
         href = `/${ch.slug}/nhiem-vu-${lv.index}`;
-        status = `✓ ${result.raw}/${lv.max} điểm`;
+        status = `${result.raw}/${lv.max} điểm`;
       } else if (nextOpen) {
         state = "ready";
         nextOpen = false;
@@ -340,7 +341,8 @@ export function buildBeadModel(p: Progress, revealedMilestone?: number): MapBead
         href,
         title: `${lv.index}. ${lv.title}`,
         status,
-        ariaLabel: `${ch.mapName}, nhiệm vụ ${lv.index}: ${lv.title}. ${status.replace("✓ ", "Đã qua, ")}`,
+        done: state === "passed",
+        ariaLabel: `${ch.mapName}, nhiệm vụ ${lv.index}: ${lv.title}. ${state === "passed" ? `Đã qua, ${status}` : status}`,
         lockedSay,
       };
     });

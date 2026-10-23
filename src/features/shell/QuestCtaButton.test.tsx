@@ -4,15 +4,15 @@ import { render, screen } from "../../../test/render";
 import { QuestCtaButton } from "./QuestCtaButton";
 
 describe("QuestCtaButton", () => {
-  it("renders label and aria-hidden lightning icon", () => {
+  it("renders label and aria-hidden sparkle icon", () => {
     render(<QuestCtaButton>BƯỚC VÀO NHIỆM VỤ</QuestCtaButton>);
 
     const button = screen.getByRole("button", { name: /BƯỚC VÀO NHIỆM VỤ/ });
     expect(button).toBeInTheDocument();
 
-    const bolt = button.querySelector('[aria-hidden="true"]');
-    expect(bolt).not.toBeNull();
-    expect(bolt?.textContent).toContain("⚡");
+    const icon = button.querySelector('svg[aria-hidden="true"]');
+    expect(icon).not.toBeNull();
+    expect(button.textContent).toBe("BƯỚC VÀO NHIỆM VỤ");
   });
 
   it("handles onClick when clicked", () => {

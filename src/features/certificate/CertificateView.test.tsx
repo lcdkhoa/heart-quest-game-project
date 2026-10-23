@@ -74,9 +74,7 @@ describe("CertificateView", () => {
 
   it("downloads a PDF blob", async () => {
     await view();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "📥 TẢI GIẤY CHỨNG NHẬN PDF" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "TẢI GIẤY CHỨNG NHẬN PDF" }));
     await waitFor(() => expect(download.downloadBlob).toHaveBeenCalledTimes(1));
     const [blob, name] = vi.mocked(download.downloadBlob).mock.calls[0];
     expect(blob.type).toBe("application/pdf");
@@ -88,9 +86,7 @@ describe("CertificateView", () => {
       throw new Error("tainted");
     });
     await view();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "📥 TẢI GIẤY CHỨNG NHẬN PDF" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "TẢI GIẤY CHỨNG NHẬN PDF" }));
     expect(
       await screen.findByText(
         "Không thể tạo PDF trên trình duyệt này. Bạn có thể bấm In và chọn Lưu thành PDF.",
@@ -101,7 +97,7 @@ describe("CertificateView", () => {
 
   it("exports the CSV", async () => {
     await view();
-    await userEvent.click(await screen.findByRole("button", { name: "📊 Xuất kết quả CSV" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Xuất kết quả CSV" }));
     const [blob, name] = vi.mocked(download.downloadBlob).mock.calls[0];
     expect(name).toBe(CSV_FILENAME);
     expect(blob.type).toBe("text/csv;charset=utf-8");
@@ -118,9 +114,9 @@ describe("CertificateView", () => {
   it("prints and returns to the map", async () => {
     const print = vi.spyOn(window, "print").mockImplementation(() => {});
     const { router } = await view();
-    await userEvent.click(await screen.findByRole("button", { name: "🖨️ IN A4 NGANG" }));
+    await userEvent.click(await screen.findByRole("button", { name: "IN A4 NGANG" }));
     expect(print).toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "🗺️ XEM BẢN ĐỒ" }));
+    await userEvent.click(screen.getByRole("button", { name: "XEM BẢN ĐỒ" }));
     expect(router.push).toHaveBeenCalledWith("/ban-do");
   });
 });

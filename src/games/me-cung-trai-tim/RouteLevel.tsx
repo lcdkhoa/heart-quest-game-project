@@ -1,5 +1,6 @@
 "use client";
 
+import { CompassIcon } from "@/components/icons";
 import { Box, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -74,10 +75,10 @@ export default function RouteLevel({ onComplete }: LevelProps) {
       tone: "success",
       text:
         n === SEGMENTS
-          ? "✨ Hồng Hồng đã hoàn thành cả hai vòng tuần hoàn!"
+          ? "Hồng Hồng đã hoàn thành cả hai vòng tuần hoàn!"
           : n === PULMONARY_DONE
-            ? "✅ Máu đã đi hết vòng tuần hoàn nhỏ: nhận O₂ ở phổi rồi về tâm nhĩ trái."
-            : `✅ Đúng đường! Tới ${STATIONS[next].name}.`,
+            ? "Máu đã đi hết vòng tuần hoàn nhỏ: nhận O₂ ở phổi rồi về tâm nhĩ trái."
+            : `Đúng đường! Tới ${STATIONS[next].name}.`,
     });
   };
 
@@ -96,26 +97,27 @@ export default function RouteLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         finished ? (
-          <ModernButton onClick={finish} disabled={session.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={session.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : null
       }
     >
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 1.5 }}>
         <Typography component="span" sx={chip(true, "var(--lh-quest-done)")}>
-          {`🧭 Đã nối ${done}/${SEGMENTS} đoạn`}
+          <CompassIcon size={16} sx={{ mr: 0.75, verticalAlign: "-3px" }} />
+          {`Đã nối ${done}/${SEGMENTS} đoạn`}
         </Typography>
         <Typography component="span" sx={chip(done >= PULMONARY_DONE, "var(--lh-feedback-info)")}>
-          🫁 Vòng tuần hoàn nhỏ
+          Vòng tuần hoàn nhỏ
         </Typography>
         <Typography component="span" sx={chip(finished, "var(--lh-blood-red)")}>
-          🌿 Vòng tuần hoàn lớn
+          Vòng tuần hoàn lớn
         </Typography>
       </Box>
       <Typography sx={{ fontWeight: 700, fontSize: "1.1rem", mb: 1.5 }}>
         {finished ? (
-          "🏆 Bạn đã tự nối đúng cả hai vòng tuần hoàn!"
+          "Bạn đã tự nối đúng cả hai vòng tuần hoàn!"
         ) : (
           <>
             Hồng Hồng đang ở{" "}

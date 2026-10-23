@@ -78,7 +78,7 @@ describe("AntigenLevel", () => {
     expect(screen.queryByText(/Giải thích nhanh/)).not.toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
-    click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    click(screen.getByRole("button", { name: "Tiếp tục" }));
     expect(onComplete).toHaveBeenCalledWith({ raw: 100, max: 100, errors: 0, hints: 0 });
   });
 
@@ -146,18 +146,13 @@ describe("AntigenLevel", () => {
     expect(stage1).toHaveAttribute("data-paratope", expectedParatope1);
   });
 
-  it("chọn sai thì +1 lỗi, đúng một '❌', không nút nào bị disabled", () => {
+  it("chọn sai thì +1 lỗi, không nút nào bị disabled", () => {
     setup();
     const wrongBtn = mismatchingButton(0);
     fireEvent.click(wrongBtn);
 
     expect(screen.getByText(/Lỗi: 1/)).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`❌ ${ANTIGEN_WRONG_PICK}`))).toBeInTheDocument();
-
-    // Exactly one "❌" in status
-    const statusText = screen.getByRole("status").textContent ?? "";
-    const crosses = statusText.match(/❌/g);
-    expect(crosses).toHaveLength(1);
+    expect(screen.getByText(new RegExp(`${ANTIGEN_WRONG_PICK}`))).toBeInTheDocument();
 
     // No button disabled on error
     const buttons = screen.getAllByRole("button", { name: /^Kháng thể/ });
@@ -253,7 +248,7 @@ describe("AntigenLevel", () => {
         await vi.advanceTimersByTimeAsync(700);
       });
       click(matchingButton(1));
-      click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+      click(screen.getByRole("button", { name: "Tiếp tục" }));
       expect(first.onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 0 });
       first.unmount();
     }
@@ -268,7 +263,7 @@ describe("AntigenLevel", () => {
         await vi.advanceTimersByTimeAsync(700);
       });
       click(matchingButton(1));
-      click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+      click(screen.getByRole("button", { name: "Tiếp tục" }));
       expect(second.onComplete).toHaveBeenCalledWith({ raw: 70, max: 100, errors: 2, hints: 0 });
       second.unmount();
     }
@@ -278,7 +273,7 @@ describe("AntigenLevel", () => {
     vi.useFakeTimers();
     const { onComplete } = setup();
 
-    click(screen.getByRole("button", { name: "💡 Gợi ý" }));
+    click(screen.getByRole("button", { name: "Gợi ý" }));
     expect(screen.getByText(/Gợi ý: 1/)).toBeInTheDocument();
 
     click(matchingButton(0));
@@ -287,7 +282,7 @@ describe("AntigenLevel", () => {
     });
 
     click(matchingButton(1));
-    click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    click(screen.getByRole("button", { name: "Tiếp tục" }));
 
     expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 1 });
   });
@@ -357,7 +352,7 @@ describe("AntigenLevel", () => {
     expect(screen.getByText("Còn 15 giây")).toBeInTheDocument();
 
     click(matchingButton(1));
-    click(screen.getByRole("button", { name: "Tiếp tục ➜" }));
+    click(screen.getByRole("button", { name: "Tiếp tục" }));
 
     expect(onComplete).toHaveBeenCalledWith({ raw: 85, max: 100, errors: 1, hints: 0 });
   });
@@ -448,14 +443,14 @@ describe("AntigenLevel", () => {
     for (const b of screen.getAllByRole("button", { name: /^Kháng thể/ })) {
       expect(b).toBeDisabled();
     }
-    expect(screen.getByRole("button", { name: "Tiếp tục ➜" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tiếp tục" })).toBeInTheDocument();
   });
 
   it("mẫu 1 cũng có đồng hồ: hết giờ ở mẫu 1 thì thử lại đúng mẫu 1", async () => {
     vi.useFakeTimers();
     setup();
     expect(screen.getByText("Còn 15 giây")).toBeInTheDocument();
-    expect(screen.getByText("⏳ 15 giây mỗi mẫu")).toBeInTheDocument();
+    expect(screen.getByText("15 giây mỗi mẫu")).toBeInTheDocument();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(15200);

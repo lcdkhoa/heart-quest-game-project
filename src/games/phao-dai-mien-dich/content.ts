@@ -21,7 +21,7 @@ export interface LevelTexts {
 export const TEXTS: readonly LevelTexts[] = [
   {
     instruction: "Tìm 3 vi khuẩn xâm nhập qua vết thương.",
-    guide: "Chạm vào vi khuẩn 🦠, tránh các thành phần của máu.",
+    guide: "Chạm vào vi khuẩn, tránh các thành phần của máu.",
     hint: "Hãy ưu tiên các mẫu nằm gần vết thương và có hình trực khuẩn, cầu khuẩn hoặc vi khuẩn xoắn.",
   },
   {
@@ -47,7 +47,7 @@ export const TEXTS: readonly LevelTexts[] = [
   },
 ];
 
-export const START_FEEDBACK = "⚡ Bắt đầu nào!";
+export const START_FEEDBACK = "Bắt đầu nào!";
 
 export const LESSONS: readonly string[] = [
   "Da là hàng rào bảo vệ ban đầu.",
@@ -111,8 +111,8 @@ export const SAMPLES: readonly Sample[] = [
 ];
 
 export const INTRUSION_SIDE = "Đừng chọn vội. Chọn sai sẽ bị trừ điểm thưởng.";
-export const INTRUSION_LEGEND = "🔬 Có 16 mẫu quan sát • chỉ 3 mẫu là vi khuẩn xâm nhập thật sự";
-export const INTRUSION_FOUND_SOME = "📡 Đúng một mẫu vi khuẩn! Hãy tiếp tục rà soát.";
+export const INTRUSION_LEGEND = "Có 16 mẫu quan sát • chỉ 3 mẫu là vi khuẩn xâm nhập thật sự";
+export const INTRUSION_FOUND_SOME = "Đúng một mẫu vi khuẩn! Hãy tiếp tục rà soát.";
 export const INTRUSION_WRONG_SAMPLE =
   "Mẫu này là thành phần của máu (hồng cầu, bạch cầu, tiểu cầu hoặc huyết tương), không phải vi khuẩn. Hãy quan sát lại hình dạng.";
 export const INTRUSION_WIN =
@@ -125,8 +125,8 @@ export const GRID_SIZE = 5;
 export const GRID_START = 22;
 export const GRID_TARGETS: readonly number[] = [6, 13, 18];
 export const DISPATCH_LEGEND =
-  "🧬 Chạm ô cạnh bạch cầu (⬆ ⬇ ⬅ ➡). Vị trí tế bào được cập nhật chính xác trên lưới.";
-export const DISPATCH_EAT = "✨ Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!";
+  "Chạm ô cạnh bạch cầu (lên, xuống, trái, phải). Vị trí tế bào được cập nhật chính xác trên lưới.";
+export const DISPATCH_EAT = "Tuyệt vời! Bạch cầu thực bào đã bao lấy và tiêu hóa vi khuẩn!";
 export const DISPATCH_JUMP =
   "Bạch cầu chỉ di chuyển tới ô liền kề. Hãy hoạch định lộ trình thay vì nhảy ô!";
 export const DISPATCH_WIN =
@@ -170,9 +170,9 @@ export const SPEED_SECONDS = 15;
 export const ROUND_PAUSE_MS = 650;
 export const ANTIGEN_NOTE = "Quan sát kỹ vùng gắn ở đầu mỗi kháng thể.";
 export const ANTIGEN_MATCHED =
-  "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp.";
+  "Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp.";
 export const ANTIGEN_ROUND1_DONE =
-  "✅ Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị mẫu tiếp theo!";
+  "Chính xác! Kháng thể đã nhận diện và gắn đặc hiệu với kháng nguyên phù hợp. Chuẩn bị mẫu tiếp theo!";
 export const ANTIGEN_WRONG_PICK =
   "Chưa chính xác! Vùng gắn của kháng thể chưa phù hợp với kháng nguyên. Hãy thử lại nhé!";
 export const ANTIGEN_TIMEOUT = "Hết giờ! Bạn có thể làm lại mẫu này.";
@@ -184,13 +184,13 @@ export const ANTIGEN_WIN = "Chính xác! Vùng gắn quyết định tính đặ
 export const MEMORY_CHART_LABEL =
   "Biểu đồ mô phỏng đáp ứng miễn dịch lần đầu chậm và thấp, lần hai nhanh và mạnh";
 export const MEMORY_CHART_NOTE = "Đây là đồ thị định tính, không thể hiện trị số đo thực tế.";
-export const MEMORY_TITLE = "🔎 Thử thách: Giải mã đồ thị";
+export const MEMORY_TITLE = "Thử thách: Giải mã đồ thị";
 
 export interface MemoryQuestion {
   question: string;
   options: readonly string[];
   answer: number;
-  /** Shown after a wrong pick (without the leading ❌). */
+  /** Shown after a wrong pick (without any leading marker). */
   wrong: string;
 }
 
@@ -215,7 +215,7 @@ export const MEMORY_QUESTIONS: readonly MemoryQuestion[] = [
       "Chưa đúng. Hồng cầu không tạo kháng thể, và kháng nguyên lần sau không chắc yếu hơn. Hãy nghĩ tới trí nhớ miễn dịch.",
   },
 ];
-export const MEMORY_Q1_RIGHT = '✅ Chính xác! Đường "Gặp lại" đi lên sớm hơn và cao hơn hẳn.';
+export const MEMORY_Q1_RIGHT = 'Chính xác! Đường "Gặp lại" đi lên sớm hơn và cao hơn hẳn.';
 export const MEMORY_WIN =
   "Tế bào nhớ đặc hiệu giúp đáp ứng miễn dịch thứ cấp thường nhanh và hiệu quả hơn.";
 
@@ -225,7 +225,7 @@ export const MEMORY_WIN =
 export const VACCINE_KICKER = "HỘI ĐỒNG CHUYÊN GIA NHÍ • PHIÊN 1/1";
 export const VACCINE_SIDE =
   "Hãy cân nhắc từng phương án. Chọn sai, Hồng Hồng sẽ giải thích để bạn sửa.";
-export const VACCINE_VERIFY = "🔍 Trình bày kết luận hội đồng";
+export const VACCINE_VERIFY = "Trình bày kết luận hội đồng";
 export const VACCINE_EMPTY = "Hội đồng cần lựa chọn các nhận định trước khi kết luận.";
 export const VACCINE_RIGHT = "Các nhận định hội đồng chọn đều phù hợp.";
 export const VACCINE_WIN =

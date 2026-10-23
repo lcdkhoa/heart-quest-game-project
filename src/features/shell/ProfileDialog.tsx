@@ -3,6 +3,7 @@
 import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { UserIcon } from "@/components/icons";
 import ModernButton from "@/components/ModernButton";
 import ModernDialog from "@/components/ModernDialog";
 import ModernTextField from "@/components/ModernTextField";
@@ -74,7 +75,8 @@ function ProfileForm({
       <ModernDialog
         open={open}
         onClose={onClose}
-        title="👤 Hồ sơ nhà thám hiểm"
+        title="Hồ sơ nhà thám hiểm"
+        icon={<UserIcon size={20} />}
         showClose
         footer={
           <>
@@ -123,10 +125,11 @@ function ProfileForm({
           </Typography>
           <ModernButton
             buttonVariant="secondary"
+            startIcon={<UserIcon size={20} />}
             onClick={() => setConfirm({ kind: "newPlayer" })}
             sx={{ minHeight: 44 }}
           >
-            👤 Người chơi mới
+            Người chơi mới
           </ModernButton>
         </Box>
       </ModernDialog>

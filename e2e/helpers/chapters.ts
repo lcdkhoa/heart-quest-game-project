@@ -9,7 +9,7 @@ import {
   heartPhaseOffset,
 } from "../../src/games/me-cung-trai-tim/content";
 
-const NEXT = "Tiếp tục ➜";
+const NEXT = "Tiếp tục";
 
 /** Click a button by its accessible name (strings match exactly). */
 const press = (page: Page, name: string | RegExp) =>
@@ -57,7 +57,7 @@ export async function playChapter1(page: Page) {
   for (const [i, c] of clues.entries()) {
     await page.getByRole("button", { name: new RegExp(parts[c.a].name) }).click();
     await press(page, "Kiểm tra");
-    if (i < clues.length - 1) await press(page, "Tiếp tục →");
+    if (i < clues.length - 1) await press(page, "Tiếp tục");
   }
   await levelDone(page, /nhiem-vu-2$/);
 
@@ -160,7 +160,7 @@ export async function playChapter3(page: Page) {
   }
   // Chặng 3: start the track and press F / J as each block reaches the line (3 cycles).
   await letsPlay();
-  await press(page, "▶ Bắt đầu");
+  await press(page, "Bắt đầu");
   await page.evaluate(
     ({ lead, cycle, offs }) => {
       for (let k = 0; k < 3; k++)
@@ -179,7 +179,7 @@ export async function playChapter3(page: Page) {
       offs: { nhi: heartPhaseOffset("nhi"), that: heartPhaseOffset("that") },
     },
   );
-  await expect(page.getByRole("button", { name: "Tiếp tục ➜" })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("button", { name: "Tiếp tục" })).toBeVisible({ timeout: 20000 });
   await page.emulateMedia({ reducedMotion: null });
   await levelDone(page, /phan-thuong$/);
 

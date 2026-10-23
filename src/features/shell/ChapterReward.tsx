@@ -4,12 +4,14 @@ import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAudio, useMusicScene } from "@/audio/AudioProvider";
+import { MapIcon, StarIcon } from "@/components/icons";
 import ModernButton from "@/components/ModernButton";
 import ModernPanel from "@/components/ModernPanel";
 import PageContainer from "@/components/PageContainer";
 import { getChapter } from "@/content/chapters";
 import type { ChapterSlug } from "@/content/types";
 import { chapterScore } from "@/domain/scoring";
+import RelicBadgeIcon from "@/features/certificate/RelicBadgeIcon";
 import { useProgress } from "@/storage/ProgressProvider";
 import { rewardExtras } from "./chapterExtras";
 import Confetti from "./Confetti";
@@ -49,13 +51,12 @@ export default function ChapterReward({ slug }: { slug: ChapterSlug }) {
               height: 112,
               display: "grid",
               placeItems: "center",
-              fontSize: 64,
               borderRadius: "50%",
               border: "3px solid var(--lh-relic-gold)",
               backgroundColor: "background.default",
             }}
           >
-            <span>{chapter.relicSymbol}</span>
+            <RelicBadgeIcon kind={chapter.relicKind} size={64} />
           </Box>
           <PageHeading sx={{ fontSize: { xs: "2rem", sm: "2.5rem" } }}>
             {chapter.relicName}
@@ -68,7 +69,8 @@ export default function ChapterReward({ slug }: { slug: ChapterSlug }) {
               color: "primary.main",
             }}
           >
-            ⭐ {chapterScore(state.progress, slug)} / 100 điểm
+            <StarIcon size={24} sx={{ mr: 0.75, verticalAlign: "-0.2em" }} />
+            {chapterScore(state.progress, slug)} / 100 điểm
           </Typography>
           <Typography
             sx={{
@@ -84,10 +86,11 @@ export default function ChapterReward({ slug }: { slug: ChapterSlug }) {
             Hồng Hồng: “{chapter.rewardText}”
           </Typography>
           <ModernButton
+            startIcon={<MapIcon size={20} />}
             onClick={() => router.push("/ban-do")}
             sx={{ minHeight: 48, px: 3, width: { xs: "100%", sm: "auto" } }}
           >
-            🗺️ TRỞ VỀ BẢN ĐỒ
+            TRỞ VỀ BẢN ĐỒ
           </ModernButton>
         </Box>
       </ModernPanel>

@@ -4,6 +4,7 @@ import { Box, ButtonBase, LinearProgress, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
+import CheckIcon from "@/components/icons/CheckIcon";
 import LockIcon from "@/components/icons/LockIcon";
 import PauseIcon from "@/components/icons/PauseIcon";
 import PlayIcon from "@/components/icons/PlayIcon";
@@ -341,6 +342,7 @@ export default function StoryVideo({
                 sx={{
                   display: { xs: "none", sm: "inline-flex" },
                   alignItems: "center",
+                  gap: 0.5,
                   fontWeight: 800,
                   fontSize: "0.75rem",
                   letterSpacing: "0.08em",
@@ -352,7 +354,8 @@ export default function StoryVideo({
                   borderRadius: "999px",
                 }}
               >
-                ✓ Đã xem hết câu chuyện
+                <CheckIcon size={14} />
+                Đã xem hết câu chuyện
               </Box>
 
               <Typography
@@ -539,8 +542,18 @@ export default function StoryVideo({
                 border: "1px solid var(--lh-action-soft-border)",
               }}
             >
-              <Typography sx={{ m: 0, fontWeight: 600, color: "primary.main" }}>
-                ✓ Bạn đã xem xong câu chuyện.
+              <Typography
+                sx={{
+                  m: 0,
+                  fontWeight: 600,
+                  color: "primary.main",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                }}
+              >
+                <CheckIcon size={16} />
+                Bạn đã xem xong câu chuyện.
               </Typography>
               {/* AC-B5, O11: ONLY rendered here when end-card is hidden */}
               {!showEndCard && (

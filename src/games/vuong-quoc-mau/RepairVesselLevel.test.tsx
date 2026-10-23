@@ -45,11 +45,11 @@ describe("RepairVesselLevel", () => {
   it("4 platelets then correct order → 20/20", async () => {
     const onComplete = setup();
     await plugAll();
-    expect(screen.getByText("🩹 Lượt vá: 4/4")).toBeInTheDocument();
+    expect(screen.getByText("Lượt vá: 4/4")).toBeInTheDocument();
     await sortOrder();
     await check();
     expect(screen.getByText(/Tiểu cầu tạo nút ban đầu và fibrin/)).toBeInTheDocument();
-    await click("Tiếp tục ➜");
+    await click("Tiếp tục");
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 0 });
   });
@@ -65,7 +65,7 @@ describe("RepairVesselLevel", () => {
     await plugAll();
     await sortOrder();
     await check();
-    await click("Tiếp tục ➜");
+    await click("Tiếp tục");
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 2, hints: 0 });
   });
 
@@ -77,7 +77,7 @@ describe("RepairVesselLevel", () => {
     expect(stepTexts()[0]).toContain(clot[2]);
     await sortOrder();
     await check();
-    await click("Tiếp tục ➜");
+    await click("Tiếp tục");
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 1, hints: 0 });
   });
 
@@ -90,7 +90,7 @@ describe("RepairVesselLevel", () => {
     await plugAll();
     await sortOrder();
     await check();
-    await click("Tiếp tục ➜");
+    await click("Tiếp tục");
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 0 });
   });
 
@@ -101,7 +101,7 @@ describe("RepairVesselLevel", () => {
     expect(screen.getByRole("button", { name: "Kiểm tra" })).toBeInTheDocument();
   });
 
-  it("↑/↓ buttons have accessible names", () => {
+  it("up/down arrow buttons have accessible names", () => {
     setup();
     expect(screen.getByRole("button", { name: `Đưa xuống: ${clot[2]}` })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: `Đưa lên: ${clot[1]}` })).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("RepairVesselLevel", () => {
     await plugAll();
     await sortOrder();
     await check();
-    await click("Tiếp tục ➜");
+    await click("Tiếp tục");
     expect(onComplete).toHaveBeenCalledWith({ raw: 20, max: 20, errors: 0, hints: 1 });
   });
 
@@ -141,7 +141,7 @@ describe("RepairVesselLevel", () => {
     expect(wound.querySelector('[data-part="fibrin"]')).not.toBeNull();
   });
 
-  it("↑/↓ buttons explain themselves in a tooltip", async () => {
+  it("up/down arrow buttons explain themselves in a tooltip", async () => {
     setup();
     await userEvent.hover(screen.getByRole("button", { name: `Đưa lên: ${clot[0]}` }));
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Đưa bước này lên trên một bậc");

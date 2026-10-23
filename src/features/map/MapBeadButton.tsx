@@ -1,6 +1,7 @@
 "use client";
 
 import { Box, ButtonBase } from "@mui/material";
+import CheckIcon from "@/components/icons/CheckIcon";
 import { tokens } from "@/styles/color";
 import { mapPalette } from "@/styles/mapPalette";
 import type { MapBead } from "./mapModel";
@@ -152,7 +153,9 @@ export default function MapBeadButton({ bead, isShake = false, onClick }: MapBea
         <Box
           component="span"
           sx={{
-            display: "block",
+            display: "flex",
+            alignItems: "center",
+            gap: "4px",
             fontSize: "12px",
             fontWeight: 600,
             color: isPassed
@@ -162,6 +165,7 @@ export default function MapBeadButton({ bead, isShake = false, onClick }: MapBea
                 : tokens.neutral[500],
           }}
         >
+          {bead.done ? <CheckIcon size={13} /> : null}
           {bead.status}
         </Box>
       </Box>

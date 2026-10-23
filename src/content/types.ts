@@ -1,3 +1,5 @@
+import type { BadgeKind } from "@/features/certificate/badges";
+
 export type ChapterSlug = "vuong-quoc-mau" | "phao-dai-mien-dich" | "me-cung-trai-tim";
 
 export interface LevelDef {
@@ -20,7 +22,7 @@ export interface ChapterDef {
   mp4: string;
   youtubeId: string | null;
   durationLabel: string;
-  relicSymbol: string;
+  relicKind: BadgeKind;
   relicName: string;
   mapRelicName: string;
   relicRole: string;

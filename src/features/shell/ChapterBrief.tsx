@@ -3,6 +3,7 @@
 import { Box, Typography } from "@mui/material";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import CheckIcon from "@/components/icons/CheckIcon";
 import LockIcon from "@/components/icons/LockIcon";
 import PageContainer from "@/components/PageContainer";
@@ -10,6 +11,7 @@ import { getChapter } from "@/content/chapters";
 import type { ChapterSlug } from "@/content/types";
 import { firstUnpassedLevel } from "@/domain/progression";
 import { chapterScore } from "@/domain/scoring";
+import RelicBadgeIcon from "@/features/certificate/RelicBadgeIcon";
 import { useProgress } from "@/storage/ProgressProvider";
 import QuestCtaButton from "./QuestCtaButton";
 
@@ -172,6 +174,9 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
               <Box
                 component="span"
                 sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.5,
                   fontSize: "0.78rem",
                   fontWeight: 600,
                   backgroundColor: "var(--lh-on-media-chip-bg)",
@@ -182,7 +187,8 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
                   color: "var(--lh-on-media)",
                 }}
               >
-                Bảo vật: {chapter.relicSymbol} {chapter.mapRelicName}
+                Bảo vật: <RelicBadgeIcon kind={chapter.relicKind} size={16} />{" "}
+                {chapter.mapRelicName}
               </Box>
             </Box>
           </Box>
@@ -363,7 +369,7 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
               let orbContent: React.ReactNode;
               let orbSx: Record<string, unknown>;
               let pillSx: Record<string, unknown>;
-              let statusText: string;
+              let statusText: ReactNode;
 
               if (isDone) {
                 ariaLabel = `Nhiệm vụ ${level.index}: ${level.title}, đã hoàn thành, ${res.raw} trên ${level.max} điểm`;
@@ -377,7 +383,11 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
                   backgroundColor: "var(--lh-quest-done-soft)",
                   color: "var(--lh-quest-done)",
                 };
-                statusText = `✓ ${res.raw}/${level.max} điểm`;
+                statusText = (
+                  <>
+                    <CheckIcon size={14} /> {res.raw}/{level.max} điểm
+                  </>
+                );
               } else if (isCur) {
                 ariaLabel = `Nhiệm vụ ${level.index}: ${level.title}, đang chờ bạn`;
                 orbContent = level.index;
@@ -470,7 +480,9 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
                       px: 1,
                       py: 0.25,
                       borderRadius: "999px",
-                      display: "inline-block",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 0.5,
                       ...pillSx,
                     }}
                   >
@@ -515,7 +527,7 @@ export default function ChapterBrief({ slug }: { slug: ChapterSlug }) {
                   component="span"
                   sx={isCleared ? undefined : { filter: "grayscale(1) opacity(0.5)" }}
                 >
-                  {chapter.relicSymbol}
+                  <RelicBadgeIcon kind={chapter.relicKind} size={36} />
                 </Box>
               </Box>
 

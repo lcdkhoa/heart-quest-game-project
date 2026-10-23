@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, LightbulbIcon } from "@/components/icons";
 import { Typography } from "@mui/material";
 import { useCallback, useMemo, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -58,7 +59,8 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
         id: String(i),
         label: p.name,
         icon: <BloodPartIcon part={p.icon} style={{ fontSize: 36 }} />,
-        note: usedParts.has(i) ? "✓ Đã ghép" : undefined,
+        note: usedParts.has(i) ? "Đã ghép" : undefined,
+        noteIcon: usedParts.has(i) ? <CheckIcon size={14} /> : undefined,
       })),
     [usedParts],
   );
@@ -94,7 +96,7 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
       play("success");
       setSolved(true);
       setWrong([]);
-      setFeedback({ tone: "success", text: `✅ ${MATCH_RIGHT}` });
+      setFeedback({ tone: "success", text: `${MATCH_RIGHT}` });
     } else {
       session.addError();
       session.penalize(3);
@@ -102,7 +104,7 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
       setWrong(failed);
       setFeedback({
         tone: "error",
-        text: `🔍 ${matchWrong(failed.map((i) => i + 1))} Hãy thử lại.`,
+        text: `${matchWrong(failed.map((i) => i + 1))} Hãy thử lại.`,
       });
     }
   };
@@ -110,7 +112,7 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
   const hint = () => {
     session.addHint();
     session.penalize(2);
-    setFeedback({ tone: "info", text: `💡 ${MATCH_HINT} (−2 điểm)` });
+    setFeedback({ tone: "info", text: `${MATCH_HINT} (−2 điểm)` });
   };
 
   const finish = () => {
@@ -128,16 +130,20 @@ export default function MatchFunctionsLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         solved ? (
-          <ModernButton onClick={finish} disabled={session.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={session.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : (
           <>
             <ModernButton onClick={check} disabled={count !== 4}>
               Kiểm tra
             </ModernButton>
-            <ModernButton buttonVariant="secondary" onClick={hint}>
-              💡 Gợi ý (−2 điểm)
+            <ModernButton
+              buttonVariant="secondary"
+              onClick={hint}
+              startIcon={<LightbulbIcon size={18} />}
+            >
+              Gợi ý (−2 điểm)
             </ModernButton>
           </>
         )

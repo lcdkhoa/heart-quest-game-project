@@ -12,6 +12,7 @@ import {
   type DragOverEvent,
 } from "@dnd-kit/core";
 import { Box, Tooltip, Typography } from "@mui/material";
+import { ArrowIcon } from "@/components/icons";
 import { memo, useId, useState, type CSSProperties } from "react";
 
 export interface ReorderListItem {
@@ -28,8 +29,14 @@ interface ReorderListProps {
 }
 
 const MOVES = [
-  { symbol: "↑", name: "Đưa lên", tip: "Đưa bước này lên trên một bậc", delta: -1 },
-  { symbol: "↓", name: "Đưa xuống", tip: "Đưa bước này xuống dưới một bậc", delta: 1 },
+  { id: "up", rotate: "-90deg", name: "Đưa lên", tip: "Đưa bước này lên trên một bậc", delta: -1 },
+  {
+    id: "down",
+    rotate: "90deg",
+    name: "Đưa xuống",
+    tip: "Đưa bước này xuống dưới một bậc",
+    delta: 1,
+  },
 ] as const;
 
 interface RowProps {
@@ -107,7 +114,11 @@ const Row = memo(function Row({ item, index, count, disabled, dropMark, onMove }
           opacity: disabled ? 0.3 : 0.7,
         }}
       >
-        ⠿
+        <svg viewBox="0 0 12 18" width="12" height="18" fill="currentColor" focusable="false">
+          {[3, 9].flatMap((cx) =>
+            [3, 9, 15].map((cy) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.6" />),
+          )}
+        </svg>
       </Box>
       <Typography sx={{ flex: 1, minWidth: 0 }}>
         <b>{index + 1}.</b> {item.label}
@@ -115,7 +126,7 @@ const Row = memo(function Row({ item, index, count, disabled, dropMark, onMove }
       {MOVES.map((m) => {
         const off = disabled || index + m.delta < 0 || index + m.delta >= count;
         return (
-          <Tooltip key={m.symbol} title={m.tip} describeChild arrow placement="top">
+          <Tooltip key={m.id} title={m.tip} describeChild arrow placement="top">
             {/* span keeps the tooltip working while the button is disabled */}
             <Box component="span" sx={{ display: "inline-flex", flexShrink: 0 }}>
               <Box
@@ -149,7 +160,7 @@ const Row = memo(function Row({ item, index, count, disabled, dropMark, onMove }
                   "&:disabled": { cursor: "default", opacity: 0.35, color: "text.secondary" },
                 }}
               >
-                {m.symbol}
+                <ArrowIcon size={20} sx={{ transform: `rotate(${m.rotate})` }} />
               </Box>
             </Box>
           </Tooltip>
@@ -161,7 +172,7 @@ const Row = memo(function Row({ item, index, count, disabled, dropMark, onMove }
 
 /**
  * Ordered list the player rearranges by dragging a row up/down (mouse, or press-and-hold
- * on touch) or with the ↑/↓ buttons, which carry a tooltip and an accessible name
+ * on touch) or with the up/down arrow buttons, which carry a tooltip and an accessible name
  * "Đưa lên: …" / "Đưa xuống: …" and are the keyboard path.
  */
 export default function ReorderList({ items, onMove, disabled = false }: ReorderListProps) {

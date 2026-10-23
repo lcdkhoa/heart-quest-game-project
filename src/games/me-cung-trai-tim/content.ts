@@ -31,7 +31,8 @@ export const WRONG_TEXT = "Chưa đúng, xin chọn lại.";
 export type Gas = "O₂" | "CO₂";
 
 export interface RescueStage {
-  icon: string;
+  /** Decorative art for the stage tab (public path). */
+  image: string;
   tab: string;
   sub: string;
   title: string;
@@ -45,22 +46,22 @@ export interface RescueStage {
 // "Đại giải cứu" redesign approved by Charlie on 2026-10-22 (prototype artifact WVtR5p723nfPiaJ7DpquPK).
 export const RESCUE_STAGES: readonly RescueStage[] = [
   {
-    icon: "🫁",
+    image: "/images/rescue/phe-nang.webp",
     tab: "Trạm phế nang",
     sub: "Trao đổi khí ở phổi",
     title: "Chặng 1 · Trạm phế nang",
     intro:
       "Bấm Hít vào để đưa không khí vào phế nang. Máu tới phổi đang chở nhiều CO₂. Chạm vào những bóng khí sẽ khuếch tán qua thành mỏng, rồi Thở ra nhé!",
     steps: [
-      "Bấm nút 🌬️ Hít vào để không khí tràn vào phế nang.",
+      "Bấm nút Hít vào để không khí tràn vào phế nang.",
       "Chạm vào bóng khí cần đi qua thành mỏng. Mỗi lần chạm, bóng bay sang phía bên kia.",
-      "Khi hồng cầu đã đỏ tươi, bấm 💨 Thở ra. Làm như vậy với 2 hồng cầu.",
+      "Khi hồng cầu đã đỏ tươi, bấm nút Thở ra. Làm như vậy với 2 hồng cầu.",
     ],
-    tip: "💡 Gợi nhớ: khí luôn khuếch tán từ nơi có nhiều sang nơi có ít.",
+    tip: "Gợi nhớ: khí luôn khuếch tán từ nơi có nhiều sang nơi có ít.",
     done: "Tuyệt! Hai hồng cầu đã nạp đầy O₂ ở phổi và thải hết CO₂. +10 điểm",
   },
   {
-    icon: "🩸",
+    image: "/images/rescue/te-bao.webp",
     tab: "Giao O₂",
     sub: "Trao đổi khí ở tế bào",
     title: "Chặng 2 · Giao O₂ cho tế bào",
@@ -71,22 +72,22 @@ export const RESCUE_STAGES: readonly RescueStage[] = [
       "Chạm vào tế bào đang thiếu O₂ để giao (trên máy tính có thể kéo thả bóng vào tế bào).",
       "Tế bào nhận O₂ xong sẽ thải CO₂: chạm vào CO₂ rồi chạm vào mạch máu. Làm đủ 3 tế bào.",
     ],
-    tip: "💡 Thanh dưới mỗi tế bào là lượng O₂. Tế bào cơ đang vận động nên dùng O₂ nhanh nhất.",
+    tip: "Thanh dưới mỗi tế bào là lượng O₂. Tế bào cơ đang vận động nên dùng O₂ nhanh nhất.",
     done: "Ba tế bào đã đủ O₂! Máu giờ đỏ thẫm, chở CO₂ theo tĩnh mạch về tim. +10 điểm",
   },
   {
-    icon: "💗",
+    image: "/images/rescue/nhip-tim.webp",
     tab: "Nhịp tim",
     sub: "Chu kì co dãn của tim",
     title: "Chặng 3 · Nhịp tim chiến thắng",
     intro:
       "Tim co dãn theo chu kì. Bấm Nhĩ co hoặc Thất co đúng lúc đầu khối màu chạm vạch nhịp. Cần 3 chu kì trọn vẹn!",
     steps: [
-      "Bấm ▶ Bắt đầu. Các khối màu sẽ trôi dần về vạch nhịp.",
+      "Bấm nút Bắt đầu. Các khối màu sẽ trôi dần về vạch nhịp.",
       "Khối hồng (Nhĩ) chạm vạch thì bấm Nhĩ co (phím F).",
       "Khối đỏ (Thất co) chạm vạch thì bấm Thất co (phím J). Khối xám là lúc tim nghỉ, không bấm. Đủ 3 chu kì là thắng!",
     ],
-    tip: "💡 Chu kì đầu tiên, nút cần bấm sẽ sáng viền vàng để bạn làm quen nhịp.",
+    tip: "Chu kì đầu tiên, nút cần bấm sẽ sáng viền vàng để bạn làm quen nhịp.",
     done: "Tim đập khỏe, máu lại chảy khắp cơ thể! +10 điểm",
   },
 ];
@@ -133,7 +134,7 @@ export const HEART_SLOWDOWN = 4;
 export const BEATS_TO_WIN = 3;
 /** Seconds of one slowed-down cycle on the track. */
 export const HEART_CYCLE_S = HEART_PHASES.reduce((s, p) => s + p.sec, 0) * HEART_SLOWDOWN;
-/** The first block reaches the line this long after ▶ Bắt đầu. */
+/** The first block reaches the line this long after pressing Bắt đầu. */
 export const HEART_LEAD_S = 2.2;
 /** A press counts when it is this close (seconds) to the start of the block. */
 export const HEART_HIT_WINDOW_S = 0.3;
@@ -150,9 +151,9 @@ export function heartPhaseOffset(id: HeartPhaseId): number {
 export const RESCUE_WIN = {
   title: "GIẢI CỨU THÀNH CÔNG!",
   facts: [
-    "🫁 Ở phổi, O₂ khuếch tán từ phế nang vào máu, CO₂ từ máu ra phế nang.",
-    "🩸 Ở các cơ quan, O₂ từ máu vào tế bào, CO₂ từ tế bào vào máu. Máu đỏ tươi thành đỏ thẫm.",
-    "💗 Mỗi chu kì tim khoảng 0,8 giây: nhĩ co 0,1 giây, thất co 0,3 giây, dãn chung 0,4 giây.",
+    "Ở phổi, O₂ khuếch tán từ phế nang vào máu, CO₂ từ máu ra phế nang.",
+    "Ở các cơ quan, O₂ từ máu vào tế bào, CO₂ từ tế bào vào máu. Máu đỏ tươi thành đỏ thẫm.",
+    "Mỗi chu kì tim khoảng 0,8 giây: nhĩ co 0,1 giây, thất co 0,3 giây, dãn chung 0,4 giây.",
   ],
 } as const;
 

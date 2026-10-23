@@ -1,5 +1,6 @@
 "use client";
 
+import { LockIcon } from "@/components/icons";
 import { Box, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -42,8 +43,8 @@ export default function HeartLevel({ onComplete }: LevelProps) {
         tone: "success",
         text:
           next === ANATOMY.length
-            ? "✨ Đã khám phá đủ bốn ngăn tim!"
-            : `✅ ${current.name}! Tiếp tục nào.`,
+            ? "Đã khám phá đủ bốn ngăn tim!"
+            : `${current.name}! Tiếp tục nào.`,
       });
     } else {
       session.addError();
@@ -51,7 +52,7 @@ export default function HeartLevel({ onComplete }: LevelProps) {
       setWrongId(id);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setWrongId(null), WRONG_FLASH_MS);
-      setFeedback({ tone: "error", text: `💡 ${HEART_WRONG_HINT}` });
+      setFeedback({ tone: "error", text: `${HEART_WRONG_HINT}` });
     }
   };
 
@@ -74,8 +75,8 @@ export default function HeartLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         finished ? (
-          <ModernButton onClick={finish} disabled={session.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={session.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : null
       }
@@ -112,16 +113,17 @@ export default function HeartLevel({ onComplete }: LevelProps) {
               bgcolor: "var(--lh-selection-bg)",
             }}
           >
-            {`🔑 Đã mở ${step} / ${ANATOMY.length}`}
+            <LockIcon size={16} sx={{ mr: 0.75, verticalAlign: "-3px" }} />
+            {`Đã mở ${step} / ${ANATOMY.length}`}
           </Typography>
           <Typography sx={{ fontSize: "1.16rem", fontWeight: 900, my: 1.5 }}>
             {finished ? "Bốn ngăn tim đã được mở khóa!" : current.q}
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-            👆 Chạm trực tiếp vào một buồng tim trên hình.
+            Chạm trực tiếp vào một buồng tim trên hình.
           </Typography>
           <Typography sx={{ mb: 1 }}>
-            💖 Vòng 1 chỉ gồm 4 lượt chạm ngắn gọn. Mỗi lựa chọn đúng: <b>5 điểm</b>.
+            Vòng 1 chỉ gồm 4 lượt chạm ngắn gọn. Mỗi lựa chọn đúng: <b>5 điểm</b>.
           </Typography>
           <Typography>
             Mẹo nhớ nhanh: <b>nhĩ ở trên, thất ở dưới</b>. Bên phải tim nằm ở phía trái của hình

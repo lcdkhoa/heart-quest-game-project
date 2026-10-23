@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, PlayIcon } from "@/components/icons";
 import { Box, Typography } from "@mui/material";
 import { keyframes } from "@mui/system";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -15,7 +16,7 @@ import {
   heartPhaseOffset,
   type HeartPhaseId,
 } from "./content";
-import { PointerHand, sceneSx, useLater, type RescueStageProps } from "./rescueParts";
+import { FlowLabel, PointerHand, sceneSx, useLater, type RescueStageProps } from "./rescueParts";
 
 type Lane = Exclude<HeartPhaseId, "dan">;
 
@@ -350,18 +351,23 @@ export default function HeartbeatStage({
               <circle cx={120} cy={-116} r={6} fill="var(--lh-blood-red)" />
               <circle cx={132} cy={-106} r={4} fill="var(--lh-blood-red)" />
             </g>
-            <text
-              className="hq-cap"
+            <FlowLabel
+              parts={["ĐM phổi", "phổi"]}
               x={-104}
               y={-134}
-              textAnchor="end"
-              style={{ textAnchor: "end" }}
-            >
-              ĐM phổi → phổi
-            </text>
-            <text className="hq-cap" x={116} y={-140} style={{ textAnchor: "start" }}>
-              ĐM chủ → cơ thể
-            </text>
+              anchor="end"
+              className="hq-cap"
+              fontSize={11.5}
+              stroke="var(--lh-text-secondary)"
+            />
+            <FlowLabel
+              parts={["ĐM chủ", "cơ thể"]}
+              x={116}
+              y={-140}
+              className="hq-cap"
+              fontSize={11.5}
+              stroke="var(--lh-text-secondary)"
+            />
           </g>
           {judge && (
             <text
@@ -382,26 +388,47 @@ export default function HeartbeatStage({
             <g key={b.key} opacity={b.mark === "miss" ? 0.35 : 1}>
               <rect x={b.x} y={318} width={b.w - 2} height={52} rx={8} fill={SEG_FILL[b.id]} />
               {b.id === "nhi" ? (
-                <text
-                  x={b.x + b.w / 2 - 1}
-                  y={349}
-                  textAnchor="middle"
-                  fontSize={12}
-                  fontWeight={800}
-                  fill="var(--lh-text-primary)"
-                >
-                  {b.mark === "hit" ? "✓" : "Nhĩ"}
-                </text>
+                b.mark === "hit" ? (
+                  <g
+                    aria-hidden="true"
+                    transform={`translate(${b.x + b.w / 2 - 8}, 333)`}
+                    style={{ color: "var(--lh-text-primary)" }}
+                  >
+                    <CheckIcon size={16} />
+                  </g>
+                ) : (
+                  <text
+                    x={b.x + b.w / 2 - 1}
+                    y={349}
+                    textAnchor="middle"
+                    fontSize={12}
+                    fontWeight={800}
+                    fill="var(--lh-text-primary)"
+                  >
+                    Nhĩ
+                  </text>
+                )
               ) : (
-                <text
-                  x={b.x + 10}
-                  y={349}
-                  fontSize={13}
-                  fontWeight={700}
-                  fill={b.id === "that" ? "#fff" : "var(--lh-text-secondary)"}
-                >
-                  {`${b.mark === "hit" ? "✓ " : ""}${b.id === "that" ? "Thất co" : "Dãn chung"}`}
-                </text>
+                <>
+                  {b.mark === "hit" && (
+                    <g
+                      aria-hidden="true"
+                      transform={`translate(${b.x + 8}, 335)`}
+                      style={{ color: b.id === "that" ? "#fff" : "var(--lh-text-secondary)" }}
+                    >
+                      <CheckIcon size={16} />
+                    </g>
+                  )}
+                  <text
+                    x={b.x + (b.mark === "hit" ? 28 : 10)}
+                    y={349}
+                    fontSize={13}
+                    fontWeight={700}
+                    fill={b.id === "that" ? "#fff" : "var(--lh-text-secondary)"}
+                  >
+                    {b.id === "that" ? "Thất co" : "Dãn chung"}
+                  </text>
+                </>
               )}
             </g>
           ))}
@@ -490,9 +517,10 @@ export default function HeartbeatStage({
           onClick={begin}
           disabled={running || finished}
           data-hand={!running && !finished && !paused ? "true" : undefined}
+          startIcon={!running && !finished ? <PlayIcon size={18} /> : undefined}
           sx={{ flexBasis: { xs: "100%", sm: "auto" } }}
         >
-          {finished ? "Hoàn thành!" : running ? "Đang chạy…" : "▶ Bắt đầu"}
+          {finished ? "Hoàn thành!" : running ? "Đang chạy…" : "Bắt đầu"}
         </ModernButton>
         {(["nhi", "that"] as Lane[]).map((lane) => (
           <ModernButton

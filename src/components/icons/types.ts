@@ -36,4 +36,11 @@ export type IconName =
   | "replay"
   | "lock"
   | "check"
-  | "clock";
+  | "clock"
+  | "lightbulb"
+  | "heart"
+  | "user"
+  | "map"
+  | "download"
+  | "printer"
+  | "table";

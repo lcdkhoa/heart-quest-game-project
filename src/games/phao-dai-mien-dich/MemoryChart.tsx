@@ -36,8 +36,16 @@ export default function MemoryChart({ label }: { label: string }) {
           Mức độ đáp ứng (tương đối)
         </text>
         <text x="408" y="277">
-          Thời gian →
+          Thời gian
         </text>
+        <path
+          d="M476 272 H496 M490 267 L496 272 L490 277"
+          fill="none"
+          stroke={AXIS}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <text x="270" y="264" fontSize="12">
           Tái tiếp xúc
         </text>

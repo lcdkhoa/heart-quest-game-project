@@ -5,15 +5,14 @@ import Confetti from "./Confetti";
 import { renderShell, withChapter1Cleared, withPlayer } from "./shellTestUtils";
 
 describe("ChapterReward", () => {
-  it("shows relic, score '⭐ 89 / 100 điểm' and Hồng Hồng quote", async () => {
+  it("shows relic, score '89 / 100 điểm' and Hồng Hồng quote", async () => {
     const { router } = await renderShell(<ChapterReward slug="vuong-quoc-mau" />, {
       progress: withChapter1Cleared(withPlayer()),
     });
     expect(
       await screen.findByRole("heading", { level: 1, name: "TINH THỂ MÁU" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("💎")).toBeInTheDocument();
-    expect(screen.getByText("⭐ 89 / 100 điểm")).toBeInTheDocument();
+    expect(screen.getByText("89 / 100 điểm")).toBeInTheDocument();
     expect(
       screen.getByText(
         "Hồng Hồng: “Tuyệt quá! Vương quốc Máu đã được khôi phục. Tinh thể Máu sẽ soi sáng con đường đến Pháo đài Miễn dịch!”",

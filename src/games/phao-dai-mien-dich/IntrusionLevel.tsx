@@ -1,5 +1,6 @@
 "use client";
 
+import { LightbulbIcon } from "@/components/icons";
 import { Box, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -57,7 +58,7 @@ export default function IntrusionLevel({ onComplete, rng }: LevelProps) {
       } else {
         play("success");
         setWon(true);
-        setFeedback({ tone: "success", text: `✅ HOÀN THÀNH! ${INTRUSION_WIN}` });
+        setFeedback({ tone: "success", text: `HOÀN THÀNH! ${INTRUSION_WIN}` });
       }
     } else {
       setWrongIdx(i);
@@ -65,13 +66,13 @@ export default function IntrusionLevel({ onComplete, rng }: LevelProps) {
       timer.current = setTimeout(() => setWrongIdx(null), FLASH_MS);
       level.addError();
       play("error");
-      setFeedback({ tone: "error", text: `❌ ${INTRUSION_WRONG_SAMPLE}` });
+      setFeedback({ tone: "error", text: `${INTRUSION_WRONG_SAMPLE}` });
     }
   };
 
   const takeHint = () => {
     level.takeHint();
-    setFeedback({ tone: "info", text: `💡 ${hint}` });
+    setFeedback({ tone: "info", text: `${hint}` });
   };
 
   const finish = () => {
@@ -89,12 +90,16 @@ export default function IntrusionLevel({ onComplete, rng }: LevelProps) {
       feedback={feedback}
       actions={
         won ? (
-          <ModernButton onClick={finish} disabled={level.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={level.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : (
-          <ModernButton buttonVariant="secondary" onClick={takeHint}>
-            💡 Gợi ý
+          <ModernButton
+            buttonVariant="secondary"
+            onClick={takeHint}
+            startIcon={<LightbulbIcon size={18} />}
+          >
+            Gợi ý
           </ModernButton>
         )
       }

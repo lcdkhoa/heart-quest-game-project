@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowIcon, CheckIcon, HeartIcon, HelpIcon, StarIcon } from "@/components/icons";
 import { Box, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -87,8 +88,8 @@ export default function RescueLevel({ onComplete }: LevelProps) {
       feedback={feedback}
       actions={
         finished ? (
-          <ModernButton onClick={finish} disabled={session.done}>
-            Tiếp tục ➜
+          <ModernButton onClick={finish} disabled={session.done} withArrow>
+            Tiếp tục
           </ModernButton>
         ) : null
       }
@@ -137,9 +138,28 @@ export default function RescueLevel({ onComplete }: LevelProps) {
             >
               <Box
                 aria-hidden="true"
-                sx={{ fontSize: { xs: "1.3rem", sm: "1.6rem" }, lineHeight: 1 }}
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: { xs: 28, sm: 36 },
+                  height: { xs: 28, sm: 36 },
+                  flexShrink: 0,
+                  borderRadius: "50%",
+                  overflow: "hidden",
+                  color: "var(--lh-feedback-success)",
+                }}
               >
-                {done ? "✅" : s.icon}
+                {done ? (
+                  <CheckIcon size={26} />
+                ) : (
+                  <Box
+                    component="img"
+                    src={s.image}
+                    alt=""
+                    sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                )}
               </Box>
               <Box sx={{ minWidth: 0 }}>
                 <Typography
@@ -168,8 +188,18 @@ export default function RescueLevel({ onComplete }: LevelProps) {
       </Box>
 
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 2 }}>
-        <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", whiteSpace: "nowrap" }}>
-          💓 Sinh lực cơ thể
+        <Typography
+          sx={{
+            fontWeight: 800,
+            fontSize: "0.85rem",
+            whiteSpace: "nowrap",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 0.5,
+          }}
+        >
+          <HeartIcon size={18} sx={{ color: "var(--lh-blood-red)" }} />
+          Sinh lực cơ thể
         </Typography>
         <Box
           role="progressbar"
@@ -203,9 +233,28 @@ export default function RescueLevel({ onComplete }: LevelProps) {
 
       {finished ? (
         <Box sx={{ textAlign: "center", py: 2 }}>
-          <Typography aria-hidden="true" sx={{ fontSize: "2.5rem", mb: 1 }}>
-            🫁 🩸 💗 🏆
-          </Typography>
+          <Box
+            aria-hidden="true"
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: 1,
+              mb: 1,
+              color: "var(--lh-relic-gold-text)",
+            }}
+          >
+            {RESCUE_STAGES.map((s) => (
+              <Box
+                key={s.tab}
+                component="img"
+                src={s.image}
+                alt=""
+                sx={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover" }}
+              />
+            ))}
+            <StarIcon size={36} />
+          </Box>
           <Typography component="h3" sx={{ fontSize: "1.4rem", fontWeight: 900, mb: 1.5 }}>
             {RESCUE_WIN.title}
           </Typography>
@@ -221,7 +270,8 @@ export default function RescueLevel({ onComplete }: LevelProps) {
               mb: 2,
             }}
           >
-            {`🏅 +${cleared * POINTS} điểm · Huy hiệu Tiếp sức sự sống`}
+            <StarIcon size={18} sx={{ verticalAlign: "-3px", mr: 0.75 }} />
+            {`+${cleared * POINTS} điểm · Huy hiệu Tiếp sức sự sống`}
           </Typography>
           <Box
             component="ul"
@@ -279,8 +329,13 @@ export default function RescueLevel({ onComplete }: LevelProps) {
                 <Typography component="h3" sx={{ fontSize: "1.1rem", fontWeight: 900, flex: 1 }}>
                   {current.title}
                 </Typography>
-                <ModernButton buttonVariant="secondary" size="small" onClick={() => setHelp(true)}>
-                  ❓ Cách chơi
+                <ModernButton
+                  buttonVariant="secondary"
+                  size="small"
+                  startIcon={<HelpIcon size={18} />}
+                  onClick={() => setHelp(true)}
+                >
+                  Cách chơi
                 </ModernButton>
               </Box>
               <Typography aria-live="polite" color="text.secondary" sx={{ mt: 0.5 }}>
@@ -314,7 +369,13 @@ export default function RescueLevel({ onComplete }: LevelProps) {
                         bgcolor: now ? "var(--lh-relic-gold-soft)" : "transparent",
                       }}
                     >
-                      <span aria-hidden="true">{ok ? "✅" : now ? "👉" : `${i + 1}.`}</span>
+                      <Box
+                        component="span"
+                        aria-hidden="true"
+                        sx={{ display: "inline-flex", minWidth: 20, alignItems: "center" }}
+                      >
+                        {ok ? <CheckIcon size={18} /> : now ? <ArrowIcon size={18} /> : `${i + 1}.`}
+                      </Box>
                       <span>{s}</span>
                     </Box>
                   );
@@ -336,7 +397,7 @@ export default function RescueLevel({ onComplete }: LevelProps) {
       <ModernDialog
         open={help && !finished}
         onClose={() => setHelp(false)}
-        title={`${current.icon} Cách chơi · ${current.tab}`}
+        title={`Cách chơi · ${current.tab}`}
         footer={
           <ModernButton onClick={() => setHelp(false)}>Mình hiểu rồi, chơi thôi!</ModernButton>
         }

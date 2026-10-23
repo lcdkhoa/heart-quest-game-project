@@ -1,5 +1,6 @@
 "use client";
 
+import { LightbulbIcon } from "@/components/icons";
 import { Box, Typography } from "@mui/material";
 import { useState } from "react";
 import { useAudio } from "@/audio/AudioProvider";
@@ -41,13 +42,13 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
     if (selected === clue.a) {
       session.award(POINTS);
       play("success");
-      setFeedback({ tone: "success", text: `✅ ${clue.why}` });
+      setFeedback({ tone: "success", text: `${clue.why}` });
       setLocked(true);
     } else {
       session.addError();
       session.penalize(3);
       play("error");
-      setFeedback({ tone: "error", text: `🔍 ${DECODE_WRONG} Hãy thử lại.` });
+      setFeedback({ tone: "error", text: `${DECODE_WRONG} Hãy thử lại.` });
     }
   };
 
@@ -61,7 +62,7 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
   const hint = () => {
     session.addHint();
     session.penalize(2);
-    setFeedback({ tone: "info", text: `💡 ${DECODE_HINT} (−2 điểm)` });
+    setFeedback({ tone: "info", text: `${DECODE_HINT} (−2 điểm)` });
   };
 
   const finish = () => {
@@ -80,17 +81,23 @@ export default function DecodeCellsLevel({ onComplete }: LevelProps) {
       actions={
         locked ? (
           last ? (
-            <ModernButton onClick={finish} disabled={session.done}>
-              Tiếp tục ➜
+            <ModernButton onClick={finish} disabled={session.done} withArrow>
+              Tiếp tục
             </ModernButton>
           ) : (
-            <ModernButton onClick={next}>Tiếp tục →</ModernButton>
+            <ModernButton onClick={next} withArrow>
+              Tiếp tục
+            </ModernButton>
           )
         ) : (
           <>
             <ModernButton onClick={check}>Kiểm tra</ModernButton>
-            <ModernButton buttonVariant="secondary" onClick={hint}>
-              💡 Gợi ý (−2 điểm)
+            <ModernButton
+              buttonVariant="secondary"
+              onClick={hint}
+              startIcon={<LightbulbIcon size={18} />}
+            >
+              Gợi ý (−2 điểm)
             </ModernButton>
           </>
         )

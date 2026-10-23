@@ -13,7 +13,7 @@ describe("ChapterBrief", () => {
     expect(screen.getByRole("heading", { level: 3, name: "VƯƠNG QUỐC MÁU" })).toBeInTheDocument();
     expect(screen.getByText("3 nhiệm vụ")).toBeInTheDocument();
     expect(screen.getByText("Điểm chương tối đa: 100")).toBeInTheDocument();
-    expect(screen.getByText("Bảo vật: 💎 Tinh thể Máu")).toBeInTheDocument();
+    expect(screen.getByText("Bảo vật: Tinh thể Máu")).toBeInTheDocument();
   });
 
   it("renders Hong Hong guide with speech bubble", async () => {
@@ -81,7 +81,7 @@ describe("ChapterBrief", () => {
       "aria-label",
       "Nhiệm vụ 1: Giải mã tế bào, đã hoàn thành, 38 trên 40 điểm",
     );
-    expect(items[0]).toHaveTextContent("✓ 38/40 điểm");
+    expect(items[0]).toHaveTextContent("38/40 điểm");
 
     expect(items[1]).toHaveAttribute("aria-label", "Nhiệm vụ 2: Nối mạch kiến thức, đang chờ bạn");
     expect(items[1]).toHaveTextContent("Sẵn sàng");
@@ -104,9 +104,9 @@ describe("ChapterBrief", () => {
     });
 
     const items = await screen.findAllByRole("listitem");
-    expect(items[0]).toHaveTextContent("✓ 40/40 điểm");
-    expect(items[1]).toHaveTextContent("✓ 15/15 điểm");
-    expect(items[2]).toHaveTextContent("✓ 12/20 điểm");
+    expect(items[0]).toHaveTextContent("40/40 điểm");
+    expect(items[1]).toHaveTextContent("15/15 điểm");
+    expect(items[2]).toHaveTextContent("12/20 điểm");
 
     expect(items[3]).toHaveAttribute("aria-label", "Bảo vật: Tinh thể Máu, đã nhận");
     expect(items[3]).toHaveTextContent("Đã nhận");
