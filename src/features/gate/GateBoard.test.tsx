@@ -8,6 +8,7 @@ import GateBoard from "./GateBoard";
 const cleared = () => withAllCleared(withPlayer());
 const roleBtn = (i: number) =>
   screen.getByRole("button", { name: new RegExp(CHAPTERS[i].relicRole) });
+const doorBtn = () => screen.queryByRole("button", { name: "Mở cánh cổng kho báu" });
 const relicBtn = (i: number) =>
   screen.getByRole("button", { name: new RegExp(CHAPTERS[i].mapRelicName, "i") });
 
@@ -43,7 +44,7 @@ describe("GateBoard", () => {
     expect(relicBtn(0)).toBeEnabled();
     expect(relicBtn(0)).toHaveAttribute("aria-pressed", "false");
     expect(roleBtn(1)).toHaveAttribute("data-state", "locked");
-    expect(screen.getByRole("button", { name: /CHƯA ĐỦ MẬT MÃ/ })).toBeDisabled();
+    expect(doorBtn()).toBeNull();
   });
 
   it("tapping the selected relic again puts it back", async () => {
@@ -64,7 +65,7 @@ describe("GateBoard", () => {
     expect(roleBtn(1)).toHaveAttribute("data-state", "open");
   });
 
-  it("correct matches lock pairs; after 3 the button reads 'MỞ CỔNG KHO BÁU' and dispatches solveGate", async () => {
+  it("correct matches lock pairs; after 3 the door opens on click, issues the certificate and goes to it", async () => {
     const { repo, router } = await setup();
     await userEvent.click(relicBtn(0));
     await userEvent.click(roleBtn(0));
@@ -81,10 +82,22 @@ describe("GateBoard", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Xuất sắc! Tất cả ổ khóa đã được giải mã.",
     );
+    expect(screen.getByRole("status")).toHaveTextContent("Chạm vào cánh cổng để mở!");
     await waitFor(async () => expect((await repo.load())?.gateSolvedAt).toBeTruthy());
-    await userEvent.click(screen.getByRole("button", { name: "MỞ CỔNG KHO BÁU" }));
-    expect(router.push).toHaveBeenCalledWith("/kho-bau");
-  });
+    // The gate waits for the player; the relic tray is still there.
+    expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "false");
+    expect(screen.getByRole("group", { name: "Túi bảo vật" })).toBeInTheDocument();
+
+    await userEvent.click(doorBtn()!);
+    expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "true");
+    expect(screen.getByTestId("certificate-reveal")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Túi bảo vật" })).toBeNull();
+    expect(doorBtn()).toBeNull();
+    await waitFor(async () => expect((await repo.load())?.certificateIssuedAt).toBeTruthy());
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/giay-chung-nhan"), {
+      timeout: 6000,
+    });
+  }, 15000);
 
   it("lock order is shuffled by rng (not index-aligned for the seeded rng)", async () => {
     let seed = 1;
@@ -95,7 +108,7 @@ describe("GateBoard", () => {
     order.forEach((idx, pos) => expect(locks[pos]).toContain(CHAPTERS[idx].relicRole));
   });
 
-  it("already solved gate renders open with the continue button", async () => {
+  it("already solved gate renders shut with every lock open and the door ready", async () => {
     const { router } = await setup(undefined, {
       ...cleared(),
       gateSolvedAt: "2026-10-20T08:00:00.000Z",
@@ -103,8 +116,10 @@ describe("GateBoard", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Xuất sắc! Tất cả ổ khóa đã được giải mã.",
     );
-    expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "true");
-    await userEvent.click(screen.getByRole("button", { name: "MỞ CỔNG KHO BÁU" }));
-    expect(router.push).toHaveBeenCalledWith("/kho-bau");
-  });
+    expect(screen.getByTestId("gate-scene")).toHaveAttribute("data-open", "false");
+    await userEvent.click(doorBtn()!);
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/giay-chung-nhan"), {
+      timeout: 6000,
+    });
+  }, 15000);
 });

@@ -12,9 +12,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useAudio, useMusicScene } from "@/audio/AudioProvider";
-import { LockIcon, SparkleIcon } from "@/components/icons";
+import { LockIcon } from "@/components/icons";
 import { useReducedMotion } from "@/components/icons/useReducedMotion";
-import ModernButton from "@/components/ModernButton";
 import ModernPanel from "@/components/ModernPanel";
 import PageContainer from "@/components/PageContainer";
 import { CHAPTERS } from "@/content/chapters";
@@ -25,19 +24,23 @@ import { PageHeading } from "@/features/shell/RouteGuard";
 import { shuffle } from "@/games/engine/rng";
 import { useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
 import { tokens } from "@/styles/color";
-import GateScene, { EMBLEM_CENTER, EMBLEM_SLOTS, GATE_VIEWBOX } from "./GateScene";
+import CertificateReveal, { REVEAL_MS } from "./CertificateReveal";
+import GateScene, { DOOR, EMBLEM_CENTER, EMBLEM_SLOTS, GATE_VIEWBOX } from "./GateScene";
 import { useSparks } from "./useSparks";
 
 const HINT_START = "Hãy chọn bảo vật đầu tiên!";
-const HINT_DONE = "Xuất sắc! Tất cả ổ khóa đã được giải mã.";
+const HINT_DONE = "Xuất sắc! Tất cả ổ khóa đã được giải mã. Chạm vào cánh cổng để mở!";
+const HINT_OPEN = "Cổng kho báu đã mở! Giấy chứng nhận của bạn đang bay ra…";
 
 /** Pointer travel (px) before a press on a relic becomes a drag. */
 const DRAG_THRESHOLD = 6;
 const FLY_MS = 430;
-/** Doors start opening this long after the last lock clicks open. */
-const OPEN_DELAY_MS = 1100;
+/** The emblem flares this long after the last lock clicks open (once the relic has landed). */
+const READY_DELAY_MS = 700;
 
 const RELIC_COLORS = BADGE_KINDS.map((k) => BADGE_COLORS[k]);
+/** Fairy dust shed by the pointer over the ready door. */
+const DUST_COLORS = ["#F6D27A", "#FFF4C4", "#F7A8C4", "#A8D8F7"];
 
 const shake = keyframes`
   0%, 100% { translate: 0; }
@@ -57,10 +60,6 @@ const pop = keyframes`
 `;
 const flow = keyframes`
   to { stroke-dashoffset: -1; }
-`;
-const pulse = keyframes`
-  0%, 100% { box-shadow: 0 0 0 0 rgba(31, 92, 67, .35); }
-  50% { box-shadow: 0 0 0 10px rgba(31, 92, 67, 0); }
 `;
 
 type HintKind = "" | "ok" | "err";
@@ -91,10 +90,24 @@ function RelicGlyph({ index, size }: { index: number; size: number }) {
 export default function GateBoard({ rng = Math.random }: { rng?: () => number }) {
   const state = useProgress();
   if (state.status !== "ready") return null;
-  return <Gate rng={rng} alreadySolved={state.progress.gateSolvedAt !== null} />;
+  return (
+    <Gate
+      rng={rng}
+      alreadySolved={state.progress.gateSolvedAt !== null}
+      playerName={state.progress.player?.name ?? ""}
+    />
+  );
 }
 
-function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolean }) {
+function Gate({
+  rng,
+  alreadySolved,
+  playerName,
+}: {
+  rng: () => number;
+  alreadySolved: boolean;
+  playerName: string;
+}) {
   const router = useRouter();
   const dispatch = useProgressDispatch();
   const { play } = useAudio();
@@ -119,7 +132,9 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
   const [hover, setHover] = useState(-1);
   const [away, setAway] = useState(-1);
   const [ghost, setGhost] = useState<{ relic: number; at: Pt } | null>(null);
-  const [open, setOpen] = useState(alreadySolved);
+  // The gate stays shut until the player presses the door, even on a revisit.
+  const [open, setOpen] = useState(false);
+  const [reveal, setReveal] = useState<{ from: Pt | null } | null>(null);
   const [celebrate, setCelebrate] = useState(false);
   const [beams, setBeams] = useState<{ i: number; d: string }[]>([]);
   const persisted = useRef(alreadySolved);
@@ -250,24 +265,44 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
         void dispatch({ type: "solveGate", fromMs: getSliceFrom() });
       }
       later(() => {
-        play("fanfare");
-        setOpen(true);
-        setCelebrate(true);
-        const g = stageRef.current?.querySelector("[data-testid='gate-scene']");
-        const r = g?.getBoundingClientRect();
-        if (r) {
-          burst(
-            r.left + (EMBLEM_CENTER.x / GATE_VIEWBOX.width) * r.width,
-            r.top + (EMBLEM_CENTER.y / GATE_VIEWBOX.height) * r.height,
-            "#F6D27A",
-            70,
-            1.4,
-          );
-        }
-      }, OPEN_DELAY_MS);
+        const at = gatePoint(EMBLEM_CENTER);
+        if (at) burst(at.x, at.y, "#F6D27A", 40, 1);
+      }, READY_DELAY_MS);
     } else {
       setHint({ text: "Chính xác! Tiếp tục ghép bảo vật còn lại.", kind: "ok" });
     }
+  };
+
+  /** Viewport point of a gate-artwork point (viewBox units), or null before layout. */
+  const gatePoint = (p: Pt): Pt | null => {
+    const g = stageRef.current?.querySelector("[data-testid='gate-scene']");
+    const r = g?.getBoundingClientRect();
+    if (!r || !r.width) return null;
+    return {
+      x: r.left + (p.x / GATE_VIEWBOX.width) * r.width,
+      y: r.top + (p.y / GATE_VIEWBOX.height) * r.height,
+    };
+  };
+
+  const shedDust = (x: number, y: number) =>
+    burst(x, y, DUST_COLORS[Math.floor(Math.random() * DUST_COLORS.length)], 4, 0.35);
+
+  /** Door pressed: it swings open and the certificate scroll spins out of the doorway. */
+  const openDoor = () => {
+    if (open) return;
+    setOpen(true);
+    setCelebrate(true);
+    setHint({ text: HINT_OPEN, kind: "ok" });
+    play("fanfare");
+    const emblem = gatePoint(EMBLEM_CENTER);
+    if (emblem) burst(emblem.x, emblem.y, "#F6D27A", 70, 1.4);
+    const issued = dispatch({ type: "issueCertificate" });
+    setReveal({
+      from: gatePoint({ x: DOOR.x + DOOR.width / 2, y: DOOR.y + DOOR.height / 2 }),
+    });
+    later(() => {
+      void issued.then(() => router.push("/giay-chung-nhan"));
+    }, REVEAL_MS);
   };
 
   const pickLock = (i: number) => {
@@ -343,6 +378,7 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
     <PageContainer tier="content">
       {canvas}
       {celebrate && <Confetti count={90} />}
+      {reveal && <CertificateReveal from={reveal.from} name={playerName} />}
       <ModernPanel
         sx={{
           borderTop: "4px solid var(--lh-relic-gold)",
@@ -392,7 +428,7 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
           </PageHeading>
           <Typography sx={{ color: "text.secondary", maxWidth: 560 }}>
             Cánh cổng có ba ổ khóa, mỗi ổ ghi một vai trò. Kéo mỗi bảo vật vào đúng ổ khóa của nó
-            (hoặc chạm bảo vật rồi chạm ổ khóa) để mở cổng kho báu.
+            (hoặc chạm bảo vật rồi chạm ổ khóa), rồi chạm vào cánh cổng để mở kho báu.
           </Typography>
 
           {/* ---- gate + locks ---- */}
@@ -400,7 +436,13 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
             ref={stageRef}
             sx={{ width: "100%", position: "relative", display: "grid", justifyItems: "center" }}
           >
-            <GateScene lit={matched} open={open} />
+            <GateScene
+              lit={matched}
+              open={open}
+              ready={allMatched && !open}
+              onOpen={openDoor}
+              onDust={shedDust}
+            />
             <Box
               component="svg"
               aria-hidden
@@ -593,123 +635,129 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
             </Box>
           </Box>
 
-          {/* ---- relic tray ---- */}
-          <Box
-            role="group"
-            aria-label="Túi bảo vật"
-            sx={{
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "center",
-              gap: { xs: 0.75, sm: 1.75 },
-              px: { xs: 1, sm: 2.25 },
-              py: 1.5,
-              borderRadius: { xs: "20px", sm: "999px" },
-              backgroundColor: tokens.neutral[50],
-              border: "1px solid",
-              borderColor: tokens.neutral[200],
-              boxShadow: `0 3px 0 ${tokens.neutral[200]}`,
-            }}
-          >
-            <Typography
-              component="span"
+          {/* ---- relic tray (gone once the gate is open) ---- */}
+          {!open && (
+            <Box
+              role="group"
+              aria-label="Túi bảo vật"
               sx={{
-                width: "100%",
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: "0.08em",
-                color: "text.secondary",
-                mb: -0.75,
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: { xs: 0.75, sm: 1.75 },
+                px: { xs: 1, sm: 2.25 },
+                py: 1.5,
+                borderRadius: { xs: "20px", sm: "999px" },
+                backgroundColor: tokens.neutral[50],
+                border: "1px solid",
+                borderColor: tokens.neutral[200],
+                boxShadow: `0 3px 0 ${tokens.neutral[200]}`,
               }}
             >
-              TÚI BẢO VẬT
-            </Typography>
-            {CHAPTERS.map((ch, i) => {
-              const used = matched[i];
-              const isSel = selected === i;
-              return (
-                <ButtonBase
-                  key={ch.slug}
-                  disabled={used}
-                  disableRipple
-                  aria-pressed={isSel}
-                  onPointerDown={onRelicDown(i)}
-                  onPointerMove={onRelicMove}
-                  onPointerUp={onRelicUp}
-                  onPointerCancel={onRelicUp}
-                  onClick={() => onRelicClick(i)}
-                  sx={{
-                    display: "grid",
-                    justifyItems: "center",
-                    gap: 0.75,
-                    width: { xs: 88, sm: 104 },
-                    p: 0.5,
-                    borderRadius: "14px",
-                    touchAction: "none",
-                    cursor: used ? "default" : "grab",
-                    opacity: away === i ? 0.25 : 1,
-                    "&.Mui-focusVisible": {
-                      outline: "3px solid",
-                      outlineColor: "primary.main",
-                      outlineOffset: 3,
-                    },
-                    "&:hover .medal": used
-                      ? undefined
-                      : { transform: "translateY(-3px) scale(1.05)" },
-                  }}
-                >
-                  <Box
-                    className="medal"
-                    ref={(el: HTMLElement | null) => {
-                      medalRefs.current[i] = el;
-                    }}
+              <Typography
+                component="span"
+                sx={{
+                  width: "100%",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  color: "text.secondary",
+                  mb: -0.75,
+                }}
+              >
+                TÚI BẢO VẬT
+              </Typography>
+              {CHAPTERS.map((ch, i) => {
+                const used = matched[i];
+                const isSel = selected === i;
+                return (
+                  <ButtonBase
+                    key={ch.slug}
+                    disabled={used}
+                    disableRipple
+                    aria-pressed={isSel}
+                    onPointerDown={onRelicDown(i)}
+                    onPointerMove={onRelicMove}
+                    onPointerUp={onRelicUp}
+                    onPointerCancel={onRelicUp}
+                    onClick={() => onRelicClick(i)}
                     sx={{
-                      width: { xs: 56, sm: 64 },
-                      height: { xs: 56, sm: 64 },
-                      borderRadius: "50%",
                       display: "grid",
-                      placeItems: "center",
-                      transition: "transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .25s",
-                      ...(used
-                        ? {
-                            backgroundColor: tokens.neutral[100],
-                            border: `2px dashed ${tokens.neutral[300]}`,
-                            color: "transparent",
-                          }
-                        : {
-                            background: MEDAL_BG,
-                            border: "3px solid var(--lh-relic-gold)",
-                            color: RELIC_COLORS[i],
-                            boxShadow: `0 4px 0 ${tokens.premium[700]}, inset 0 -4px 8px rgba(130,89,29,.25)`,
-                            animation:
-                              away === i ? "none" : `${bob} 3s ease-in-out ${i * -0.8}s infinite`,
-                          }),
-                      ...(isSel && {
-                        transform: "translateY(-8px) scale(1.1)",
-                        boxShadow: `0 10px 0 -2px ${tokens.premium[700]}, 0 0 0 6px color-mix(in srgb, ${tokens.premium[500]} 30%, transparent), 0 0 26px ${tokens.premium[500]}`,
-                        animation: "none",
-                      }),
-                      "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+                      justifyItems: "center",
+                      gap: 0.75,
+                      width: { xs: 88, sm: 104 },
+                      p: 0.5,
+                      borderRadius: "14px",
+                      touchAction: "none",
+                      cursor: used ? "default" : "grab",
+                      opacity: away === i ? 0.25 : 1,
+                      "&.Mui-focusVisible": {
+                        outline: "3px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: 3,
+                      },
+                      "&:hover .medal": used
+                        ? undefined
+                        : { transform: "translateY(-3px) scale(1.05)" },
                     }}
                   >
-                    <RelicGlyph index={i} size={34} />
-                  </Box>
-                  <Box
-                    component="span"
-                    sx={{
-                      fontFamily: "var(--font-display)",
-                      fontWeight: 700,
-                      fontSize: 13,
-                      lineHeight: 1.25,
-                      color: used ? "text.disabled" : isSel ? tokens.premium[700] : "text.primary",
-                    }}
-                  >
-                    {ch.mapRelicName}
-                  </Box>
-                </ButtonBase>
-              );
-            })}
-          </Box>
+                    <Box
+                      className="medal"
+                      ref={(el: HTMLElement | null) => {
+                        medalRefs.current[i] = el;
+                      }}
+                      sx={{
+                        width: { xs: 56, sm: 64 },
+                        height: { xs: 56, sm: 64 },
+                        borderRadius: "50%",
+                        display: "grid",
+                        placeItems: "center",
+                        transition: "transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .25s",
+                        ...(used
+                          ? {
+                              backgroundColor: tokens.neutral[100],
+                              border: `2px dashed ${tokens.neutral[300]}`,
+                              color: "transparent",
+                            }
+                          : {
+                              background: MEDAL_BG,
+                              border: "3px solid var(--lh-relic-gold)",
+                              color: RELIC_COLORS[i],
+                              boxShadow: `0 4px 0 ${tokens.premium[700]}, inset 0 -4px 8px rgba(130,89,29,.25)`,
+                              animation:
+                                away === i ? "none" : `${bob} 3s ease-in-out ${i * -0.8}s infinite`,
+                            }),
+                        ...(isSel && {
+                          transform: "translateY(-8px) scale(1.1)",
+                          boxShadow: `0 10px 0 -2px ${tokens.premium[700]}, 0 0 0 6px color-mix(in srgb, ${tokens.premium[500]} 30%, transparent), 0 0 26px ${tokens.premium[500]}`,
+                          animation: "none",
+                        }),
+                        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+                      }}
+                    >
+                      <RelicGlyph index={i} size={34} />
+                    </Box>
+                    <Box
+                      component="span"
+                      sx={{
+                        fontFamily: "var(--font-display)",
+                        fontWeight: 700,
+                        fontSize: 13,
+                        lineHeight: 1.25,
+                        color: used
+                          ? "text.disabled"
+                          : isSel
+                            ? tokens.premium[700]
+                            : "text.primary",
+                      }}
+                    >
+                      {ch.mapRelicName}
+                    </Box>
+                  </ButtonBase>
+                );
+              })}
+            </Box>
+          )}
 
           <Box aria-hidden sx={{ display: "flex", gap: 0.75 }}>
             {matched.map((m, k) => (
@@ -741,18 +789,6 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
           >
             {hint.text}
           </Typography>
-          <ModernButton
-            disabled={!allMatched}
-            onClick={() => router.push("/kho-bau")}
-            startIcon={allMatched ? <SparkleIcon size={18} /> : <LockIcon size={18} />}
-            sx={{
-              minHeight: 48,
-              ...(allMatched && { animation: `${pulse} 1.8s ease-in-out infinite` }),
-              "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-            }}
-          >
-            {allMatched ? "MỞ CỔNG KHO BÁU" : "CHƯA ĐỦ MẬT MÃ"}
-          </ModernButton>
         </Box>
       </ModernPanel>
 
