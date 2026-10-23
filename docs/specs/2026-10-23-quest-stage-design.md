@@ -66,6 +66,7 @@ User có thể đổi bất kỳ dòng nào. ★ = cần trả lời trước M1
 | O17 | Vùng chạm trên điện thoại | Mọi nút trên HUD kính, footer và bề mặt kính mới ≥ 44×44px; không đặt hai nút chạm sát nhau dưới 8px. |
 | O18 | Tranh dọc khi đổi hướng máy | `<source>` theo `(max-width: 700px)` như màn chào (`MOBILE_Q`); lớp nền `100lvh` để không hở khi thanh địa chỉ co giãn; `object-position` mặc định canh đáy (địa danh nằm ở 25% dưới tranh dọc). Điện thoại xoay ngang (chiều cao < 500px) dùng tranh ngang, HUD không dính. |
 | O19 | Hiệu năng máy yếu | Không animate gì trên lớp nền ngoài cross-fade khi đổi cảnh; không `backdrop-filter` trên phần tử phủ toàn màn (chỉ dùng ở viên HUD/kính nhỏ). |
+| O20 | HUD điện thoại gọn (user duyệt 2026-10-23) | Dưới `md`: ẩn phụ đề; Nhạc/Hiệu ứng chuyển vào hộp thoại Hồ sơ (từ `md` giữ trên HUD); nút Hồ sơ và Bản đồ chỉ còn icon 44×44 có `aria-label`; chip tên cắt "…", tooltip tên đầy đủ. Mục tiêu 375px, tên dài: ≤ 2 dòng, ≤ 104px. Vẫn không dính (O1). |
 
 ## 4. Kiến trúc
 
