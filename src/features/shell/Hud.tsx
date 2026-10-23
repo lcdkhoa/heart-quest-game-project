@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Typography } from "@mui/material";
+import { Box, Tooltip, Typography } from "@mui/material";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AudioToggles } from "@/audio/AudioProvider";
@@ -29,6 +29,9 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
   const player = progress?.player ?? null;
   const onLevelRoute = LEVEL_ROUTE.test(pathname ?? "");
   const showMap = player !== null && pathname !== "/" && pathname !== "/ban-do" && !onLevelRoute;
+
+  // Below md the sound switches live in the profile dialog (spec O20), but only when a profile exists to open it.
+  const audioInDialog = player !== null;
 
   if (pathname === "/" && !floating) return null;
 
@@ -87,6 +90,7 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
           <Typography
             component="p"
             sx={{
+              display: { xs: "none", md: "block" },
               fontSize: "0.6875rem",
               letterSpacing: "0.06em",
               color: "text.secondary",
@@ -97,9 +101,10 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
           </Typography>
         </Box>
 
+        {/* Below md the cluster dissolves into the pill: row 1 = brand + icon buttons, row 2 = chips (spec O20). */}
         <Box
           sx={{
-            display: "flex",
+            display: { xs: "contents", md: "flex" },
             flexWrap: "wrap",
             alignItems: "center",
             gap: 1,
@@ -108,62 +113,102 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
             "& .MuiButton-root": { minHeight: 44 },
           }}
         >
-          <ModernChip
-            tone="brand"
-            icon={<StarIcon size={16} />}
-            label={player?.name ?? "Nhà thám hiểm"}
-            sx={{ maxWidth: "100%" }}
-          />
-          {floating ? (
-            <ModernChip
-              tone="neutral"
-              label={
-                <Box
-                  component="span"
-                  sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
-                >
-                  <StarIcon
-                    size={16}
-                    sx={{ color: "var(--lh-ribbon)", stroke: "var(--lh-ribbon-shadow)" }}
-                  />
-                  {`${progress ? totalScore(progress) : 0} / 300`}
-                </Box>
-              }
-              sx={{
-                backgroundColor: "var(--lh-parchment)",
-                border: "2px solid var(--lh-parchment-edge)",
-                color: "text.primary",
-              }}
-            />
-          ) : (
-            <ModernChip
-              tone="neutral"
-              icon={<StarIcon size={16} />}
-              label={`${progress ? totalScore(progress) : 0} / 300`}
-              // The neutral tint darkens the glass over dark art: secondary text drops under 4.5:1 there.
-              sx={{ color: "text.primary" }}
-            />
-          )}
-          <RaceClock />
-          <AudioToggles />
-          {showMap ? (
-            <ModernButton
-              buttonVariant="secondary"
-              startIcon={<MapIcon size={20} />}
-              onClick={() => router.push("/ban-do")}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              minWidth: 0,
+              order: { xs: 2, md: 0 },
+              flexBasis: { xs: "100%", md: "auto" },
+              flexWrap: { xs: "nowrap", md: "wrap" },
+            }}
+          >
+            <Tooltip title={player?.name ?? "Nhà thám hiểm"} enterTouchDelay={0} arrow>
+              <ModernChip
+                tone="brand"
+                icon={<StarIcon size={16} />}
+                label={player?.name ?? "Nhà thám hiểm"}
+                sx={{ minWidth: 0, maxWidth: "100%", flex: "0 1 auto" }}
+              />
+            </Tooltip>
+            {floating ? (
+              <ModernChip
+                tone="neutral"
+                label={
+                  <Box
+                    component="span"
+                    sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+                  >
+                    <StarIcon
+                      size={16}
+                      sx={{ color: "var(--lh-ribbon)", stroke: "var(--lh-ribbon-shadow)" }}
+                    />
+                    {`${progress ? totalScore(progress) : 0} / 300`}
+                  </Box>
+                }
+                sx={{
+                  flex: "none",
+                  backgroundColor: "var(--lh-parchment)",
+                  border: "2px solid var(--lh-parchment-edge)",
+                  color: "text.primary",
+                }}
+              />
+            ) : (
+              <ModernChip
+                tone="neutral"
+                icon={<StarIcon size={16} />}
+                label={`${progress ? totalScore(progress) : 0} / 300`}
+                // The neutral tint darkens the glass over dark art: secondary text drops under 4.5:1 there.
+                sx={{ flex: "none", color: "text.primary" }}
+              />
+            )}
+            <Box sx={{ flex: "none", display: "inline-flex" }}>
+              <RaceClock />
+            </Box>
+            <Box
+              sx={{ display: audioInDialog ? { xs: "none", md: "inline-flex" } : "inline-flex" }}
             >
-              Bản đồ
-            </ModernButton>
-          ) : null}
-          {player !== null ? (
-            <ModernButton
-              buttonVariant="secondary"
-              startIcon={<UserIcon size={20} />}
-              onClick={() => setProfileOpen(true)}
-            >
-              Hồ sơ
-            </ModernButton>
-          ) : null}
+              <AudioToggles />
+            </Box>
+          </Box>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              order: { xs: 1, md: 0 },
+              ml: { xs: "auto", md: 0 },
+              // Icon-only below md: the text hides, the icon keeps a 44x44 target.
+              "& .MuiButton-root": { minWidth: 44 },
+              "& .hq-hud-btn-label": { display: { xs: "none", md: "inline" } },
+              "& .MuiButton-startIcon": { m: { xs: 0, md: "0 8px 0 -4px" } },
+              "& .MuiButton-root.hq-hud-btn": { px: { xs: 0, md: 2 } },
+            }}
+          >
+            {showMap ? (
+              <ModernButton
+                className="hq-hud-btn"
+                buttonVariant="secondary"
+                aria-label="Bản đồ"
+                startIcon={<MapIcon size={20} />}
+                onClick={() => router.push("/ban-do")}
+              >
+                <span className="hq-hud-btn-label">Bản đồ</span>
+              </ModernButton>
+            ) : null}
+            {player !== null ? (
+              <ModernButton
+                className="hq-hud-btn"
+                buttonVariant="secondary"
+                aria-label="Hồ sơ"
+                startIcon={<UserIcon size={20} />}
+                onClick={() => setProfileOpen(true)}
+              >
+                <span className="hq-hud-btn-label">Hồ sơ</span>
+              </ModernButton>
+            ) : null}
+          </Box>
         </Box>
       </Box>
       {profileOpen ? <ProfileDialog open onClose={() => setProfileOpen(false)} /> : null}

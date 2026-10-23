@@ -1,11 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen, userEvent, waitFor } from "../../../test/render";
+import { screen, userEvent, waitFor, within } from "../../../test/render";
 import ProfileDialog from "./ProfileDialog";
 import { renderShell, withChapter1Cleared, withPlayer } from "./shellTestUtils";
 
 const seeded = () => withChapter1Cleared(withPlayer("Lan", "8A1"));
 
 describe("ProfileDialog", () => {
+  it("hosts the labelled sound switches (spec O20)", async () => {
+    await renderShell(<ProfileDialog open onClose={vi.fn()} />, { progress: seeded() });
+    const group = await screen.findByRole("group", { name: "Âm thanh" });
+    const music = within(group).getByRole("button", { name: "Nhạc" });
+    expect(music).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(music);
+    expect(within(group).getByRole("button", { name: "Nhạc" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(group).getByRole("button", { name: "Hiệu ứng" })).toBeInTheDocument();
+  });
+
   it("changing name asks confirmation before creating a new profile", async () => {
     const onClose = vi.fn();
     const { repo } = await renderShell(<ProfileDialog open onClose={onClose} />, {

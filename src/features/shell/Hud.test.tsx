@@ -53,6 +53,27 @@ describe("Hud", () => {
     expect(await screen.findByLabelText(/Tên nhà thám hiểm/)).toHaveValue("Lan");
   });
 
+  it("gives the Hồ sơ and Bản đồ buttons exact accessible names (icon-only below md, O20)", async () => {
+    vi.mocked(usePathname).mockReturnValue("/vuong-quoc-mau/nhiem-vu");
+    await renderShell(<Hud />, { progress: withPlayer() });
+    const map = await screen.findByRole("button", { name: "Bản đồ" });
+    const profile = screen.getByRole("button", { name: "Hồ sơ" });
+    expect(map).toHaveAttribute("aria-label", "Bản đồ");
+    expect(profile).toHaveAttribute("aria-label", "Hồ sơ");
+    // The visible text sits in a span the stylesheet hides below md; the icon stays.
+    expect(map.querySelector(".hq-hud-btn-label")).toHaveTextContent("Bản đồ");
+    expect(profile.querySelector("svg")).not.toBeNull();
+  });
+
+  it("keeps the full player name in the accessible name and in a tooltip (O20)", async () => {
+    vi.mocked(usePathname).mockReturnValue("/ban-do");
+    const name = "Khoa Lê Châu Đăng";
+    await renderShell(<Hud />, { progress: withPlayer(name) });
+    expect(await screen.findByLabelText(name)).toHaveTextContent(name);
+    await userEvent.hover(screen.getByLabelText(name));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(name);
+  });
+
   it("hides the map and profile buttons on the welcome page", async () => {
     vi.mocked(usePathname).mockReturnValue("/");
     await renderShell(<Hud floating />, { progress: null });

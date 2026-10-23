@@ -3,6 +3,7 @@
 import { Box, Typography } from "@mui/material";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
+import { AudioToggles } from "@/audio/AudioProvider";
 import { UserIcon } from "@/components/icons";
 import ModernButton from "@/components/ModernButton";
 import ModernDialog from "@/components/ModernDialog";
@@ -118,6 +119,13 @@ function ProfileForm({
             slotProps={{ htmlInput: { maxLength: MAX_CLASS_LENGTH + 20 } }}
             fullWidth
           />
+        </Box>
+        {/* Sound switches live here below md (spec O20); shown at every width for simplicity. */}
+        <Box sx={{ mt: 3, pt: 2, borderTop: "1px solid", borderColor: "divider" }}>
+          <Typography variant="body2" sx={{ color: "text.secondary", mb: 1.5 }}>
+            Âm thanh
+          </Typography>
+          <AudioToggles showLabels />
         </Box>
         <Box sx={{ mt: 3, pt: 2, borderTop: "1px solid", borderColor: "divider" }}>
           <Typography variant="body2" sx={{ color: "text.secondary", mb: 1.5 }}>

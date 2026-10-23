@@ -686,10 +686,13 @@ test.describe("AC7 phone 375x812", () => {
         /Trở về bản đồ/.test(b.textContent ?? ""),
       )!;
       const h1 = document.querySelector("h1")!.getBoundingClientRect();
-      const targets = [...document.querySelectorAll("header button, footer button")].map((b) => {
-        const r = b.getBoundingClientRect();
-        return { name: b.textContent, w: r.width, h: r.height };
-      });
+      // Only buttons that are on screen: the sound switches are hidden below md (spec O20).
+      const targets = [...document.querySelectorAll("header button, footer button")]
+        .map((b) => {
+          const r = b.getBoundingClientRect();
+          return { name: b.getAttribute("aria-label") ?? b.textContent, w: r.width, h: r.height };
+        })
+        .filter((t) => t.w > 0 && t.h > 0);
       return {
         hudBottom: hud.bottom,
         backTop: back.getBoundingClientRect().top,
@@ -714,6 +717,79 @@ test.describe("AC7 phone 375x812", () => {
     );
     expect(topEl).toBe("Kiểm tra");
   });
+
+  // Spec O20: compact phone HUD (tagline hidden, sound in the profile dialog, icon-only buttons, truncated name).
+  for (const width of [375, 360]) {
+    for (const path of ["/vuong-quoc-mau/nhiem-vu-1", "/cua-ai-cuoi", "/ban-do"]) {
+      test(`O20: HUD is <= 2 rows and <= 104px at ${width}px on ${path}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 812 });
+        const LONG_NAME = "Khoa Lê Châu Đăng";
+        await seedProgress(page, {
+          ...allChaptersClearedProgress(),
+          player: { name: LONG_NAME, className: "8A1" },
+        });
+        await seedMapSeen(page, 3);
+        await page.goto(path);
+        await expect(page.locator("header").first()).toBeVisible();
+        await expect(page.locator("header").first().getByLabel(LONG_NAME)).toBeVisible();
+
+        const m = await page.evaluate(() => {
+          const header = document.querySelector("header")!;
+          const hud = header.querySelector(":scope > div")!.getBoundingClientRect();
+          // Rows: vertical centres of the HUD items, clustered when more than 16px apart.
+          const centres = [...header.querySelectorAll("p, button, [role=timer], .MuiChip-root")]
+            .map((el) => el.getBoundingClientRect())
+            .filter((r) => r.width > 0 && r.height > 0)
+            .map((r) => r.top + r.height / 2)
+            .sort((x, y) => x - y);
+          const rows = centres.filter((c, i) => i === 0 || c - centres[i - 1] > 16);
+          const tagline = [...header.querySelectorAll("p")].find((p) =>
+            /GIẢI CỨU CƠ THỂ/.test(p.textContent ?? ""),
+          );
+          const chip = header.querySelector(".MuiChip-root")!.getBoundingClientRect();
+          return {
+            height: hud.height,
+            right: hud.right,
+            rowCount: rows.length,
+            tagline: tagline ? getComputedStyle(tagline).display : "absent",
+            chipRight: chip.right,
+            position: getComputedStyle(header).position,
+            targets: [...header.querySelectorAll("button")]
+              .filter((b) => b.getBoundingClientRect().width > 0)
+              .map((b) => {
+                const r = b.getBoundingClientRect();
+                return {
+                  name: b.getAttribute("aria-label") ?? b.textContent,
+                  w: r.width,
+                  h: r.height,
+                };
+              }),
+          };
+        });
+        console.log(`[O20] ${width}px ${path}: hud=${m.height}px rows=${m.rowCount}`);
+        expect(m.height).toBeLessThanOrEqual(104);
+        expect(m.rowCount).toBeLessThanOrEqual(2);
+        expect(m.tagline).toBe("none");
+        expect(m.position).toBe("static");
+        expect(m.right).toBeLessThanOrEqual(width);
+        expect(m.chipRight).toBeLessThanOrEqual(width);
+        for (const t of m.targets) {
+          expect(t.w, `${t.name} width`).toBeGreaterThanOrEqual(44);
+          expect(t.h, `${t.name} height`).toBeGreaterThanOrEqual(44);
+        }
+        // No sound switches on the HUD; they live in the profile dialog.
+        await expect(
+          page.locator("header").first().getByRole("button", { name: "Nhạc" }),
+        ).toBeHidden();
+        await noHorizontalScroll(page);
+
+        await page.locator("header").first().getByRole("button", { name: "Hồ sơ" }).click();
+        const dialog = page.getByRole("dialog");
+        await expect(dialog.getByRole("button", { name: "Nhạc" })).toBeVisible();
+        await expect(dialog.getByRole("button", { name: "Hiệu ứng" })).toBeVisible();
+      });
+    }
+  }
 
   test("scene art covers the screen with the landscape file (no portrait art yet)", async ({
     page,

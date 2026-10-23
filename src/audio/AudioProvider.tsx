@@ -132,11 +132,13 @@ function DockToggle({
   on,
   onToggle,
   icon,
+  showLabel,
 }: {
   label: string;
   on: boolean;
   onToggle(): void;
   icon: ReactNode;
+  showLabel: boolean;
 }) {
   return (
     <Box
@@ -189,14 +191,19 @@ function DockToggle({
       <Box
         component="span"
         sx={{
-          // visuallyHidden below 560px (name stays accessible), normal text from 560px up.
-          position: "absolute",
-          width: "1px",
-          height: "1px",
-          margin: "-1px",
-          overflow: "hidden",
-          clip: "rect(0 0 0 0)",
-          whiteSpace: "nowrap",
+          // visuallyHidden below 560px (name stays accessible), normal text from 560px up;
+          // `showLabel` (profile dialog) keeps the text visible at every width.
+          ...(showLabel
+            ? {}
+            : {
+                position: "absolute",
+                width: "1px",
+                height: "1px",
+                margin: "-1px",
+                overflow: "hidden",
+                clip: "rect(0 0 0 0)",
+                whiteSpace: "nowrap",
+              }),
           "@media (min-width: 560px)": {
             position: "static",
             width: "auto",
@@ -241,7 +248,7 @@ function DockToggle({
 }
 
 /** Sound dock: music + sfx switches with fixed labels (state is aria-pressed); reused by the HUD. */
-export function AudioToggles() {
+export function AudioToggles({ showLabels = false }: { showLabels?: boolean } = {}) {
   const { music, sfx, toggleMusic, toggleSfx } = useAudio();
   return (
     <Box
@@ -257,8 +264,20 @@ export function AudioToggles() {
         borderColor: "divider",
       }}
     >
-      <DockToggle label="Nhạc" on={music} onToggle={toggleMusic} icon={<MusicIcon size={18} />} />
-      <DockToggle label="Hiệu ứng" on={sfx} onToggle={toggleSfx} icon={<SparkleIcon size={18} />} />
+      <DockToggle
+        label="Nhạc"
+        on={music}
+        onToggle={toggleMusic}
+        icon={<MusicIcon size={18} />}
+        showLabel={showLabels}
+      />
+      <DockToggle
+        label="Hiệu ứng"
+        on={sfx}
+        onToggle={toggleSfx}
+        icon={<SparkleIcon size={18} />}
+        showLabel={showLabels}
+      />
     </Box>
   );
 }
