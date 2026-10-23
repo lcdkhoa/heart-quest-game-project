@@ -198,12 +198,13 @@ export function semanticCssVars(): Record<string, string> {
     "--lh-veil-moment": "rgba(250,247,242,0.18)",
     "--lh-veil-moment-temp": "rgba(250,247,242,0.45)",
     "--lh-veil-calm": "rgba(250,247,242,0.72)",
-    // Top-edge colour of each scene image, shown before the image loads (spec §4.4).
-    // Provisional values measured from the temporary images; re-measure per scene in M3.
-    "--lh-scene-sky-vuong-quoc-mau": "#AE4944",
-    "--lh-scene-sky-phao-dai-mien-dich": "#903035",
-    "--lh-scene-sky-me-cung-trai-tim": "#766676",
-    "--lh-scene-sky-cua-ai-cuoi": "#FEBC46",
+    // Top-edge colour of each scene image, shown before the image loads (spec §4.4, §5).
+    // First four are measured from the painted art; kho-bau and bien-huyet-tuong come from the
+    // temporary images and are re-measured when their painted scenes arrive (M3).
+    "--lh-scene-sky-vuong-quoc-mau": "#69C2F9",
+    "--lh-scene-sky-phao-dai-mien-dich": "#5DBDFA",
+    "--lh-scene-sky-me-cung-trai-tim": "#6DC7FB",
+    "--lh-scene-sky-cua-ai-cuoi": "#9AD6F7",
     "--lh-scene-sky-kho-bau": "#FEBD49",
     "--lh-scene-sky-bien-huyet-tuong": "#F79547",
     // Height the sticky glass HUD occupies, used by `scroll-padding-top` (O16): HUD <= 64px + 8px gap.
