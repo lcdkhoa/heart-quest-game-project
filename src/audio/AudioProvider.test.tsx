@@ -16,7 +16,7 @@ function Scene() {
 }
 
 describe("AudioProvider", () => {
-  it("toggles music, relabels the button and persists", async () => {
+  it("toggles music via a fixed-label switch and persists", async () => {
     renderWithProviders(
       <AudioProvider>
         <AudioToggles />
@@ -24,8 +24,10 @@ describe("AudioProvider", () => {
         <Scene />
       </AudioProvider>,
     );
-    await userEvent.click(screen.getByRole("button", { name: /Bật nhạc/ }));
-    expect(screen.getByRole("button", { name: /Tắt nhạc/ })).toBeTruthy();
+    const music = screen.getByRole("button", { name: "Nhạc" });
+    expect(music).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(music);
+    expect(screen.getByRole("button", { name: "Nhạc" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByTestId("state").textContent).toBe("true/true");
     expect(JSON.parse(localStorage.getItem(AUDIO_KEY) ?? "{}")).toEqual({
       music: true,
@@ -39,8 +41,14 @@ describe("AudioProvider", () => {
         <AudioToggles />
       </AudioProvider>,
     );
-    await userEvent.click(screen.getByRole("button", { name: /Tắt hiệu ứng/ }));
-    expect(screen.getByRole("button", { name: /Bật hiệu ứng/ })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Âm thanh" })).toBeInTheDocument();
+    const sfx = screen.getByRole("button", { name: "Hiệu ứng" });
+    expect(sfx).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(sfx);
+    expect(screen.getByRole("button", { name: "Hiệu ứng" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     expect(JSON.parse(localStorage.getItem(AUDIO_KEY) ?? "{}").sfx).toBe(false);
   });
 

@@ -41,17 +41,38 @@ describe("Hud", () => {
   it("offers audio toggles and opens the profile dialog", async () => {
     vi.mocked(usePathname).mockReturnValue("/ban-do");
     await renderShell(<Hud />, { progress: withPlayer() });
-    expect(await screen.findByRole("button", { name: /Bật nhạc/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /hiệu ứng/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Nhạc" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Hiệu ứng" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await userEvent.click(screen.getByRole("button", { name: /Hồ sơ/ }));
     expect(await screen.findByLabelText(/Tên nhà thám hiểm/)).toHaveValue("Lan");
   });
 
   it("hides the map and profile buttons on the welcome page", async () => {
     vi.mocked(usePathname).mockReturnValue("/");
-    await renderShell(<Hud />, { progress: null });
+    await renderShell(<Hud floating />, { progress: null });
     expect(await screen.findByText("🌟 Nhà thám hiểm")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Hồ sơ/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Bản đồ/ })).not.toBeInTheDocument();
+  });
+
+  it("renders nothing on the welcome page unless floating", async () => {
+    vi.mocked(usePathname).mockReturnValue("/");
+    const { container } = await renderShell(<Hud />, { progress: null });
+    expect(container.querySelector("header")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Nhạc" })).not.toBeInTheDocument();
+  });
+
+  it("renders the floating HUD on the welcome page", async () => {
+    vi.mocked(usePathname).mockReturnValue("/");
+    const { container } = await renderShell(<Hud floating />, { progress: null });
+    expect(await screen.findByRole("button", { name: "Nhạc" })).toBeInTheDocument();
+    expect(container.querySelector("header")).not.toBeNull();
+    expect(screen.getByText("0 / 300")).toBeInTheDocument();
   });
 });

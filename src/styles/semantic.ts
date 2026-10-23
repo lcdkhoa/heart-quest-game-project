@@ -179,5 +179,18 @@ export function semanticCssVars(): Record<string, string> {
     "--lh-hero-gradient": `linear-gradient(135deg, ${primary[50]} 0%, ${accent[50]} 100%)`,
     "--lh-media-gradient": `linear-gradient(135deg, ${primary[50]} 0%, ${primary[100]} 100%)`,
     "--lh-card-glass": neutral[0],
+    // Welcome-page storybook scene (D-79): portrait sky matches the top of bg-mobile.webp;
+    // title = white fill + red outline + dark-red drop; ribbon = straw banner; parchment form card.
+    "--lh-scene-sky-portrait": "#44B6FD",
+    "--lh-title-fill": "#FFFFFF",
+    "--lh-title-stroke": accent[500],
+    "--lh-title-drop": accent[700],
+    "--lh-ribbon": premium[300],
+    "--lh-ribbon-shadow": premium[600],
+    "--lh-ribbon-text": premium[900],
+    "--lh-parchment": "#FFFDF7",
+    "--lh-parchment-edge": premium[200],
+    "--lh-parchment-shadow": "rgba(130,89,29,0.28)",
+    "--lh-hud-glass": "rgba(255,255,255,0.86)",
   };
 }

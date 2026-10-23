@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { usePathname } from "next/navigation";
+import { describe, expect, it, vi } from "vitest";
 import { screen, userEvent, waitFor } from "../../../test/render";
 import WelcomeForm from "./WelcomeForm";
 import { renderShell } from "./shellTestUtils";
@@ -27,5 +28,15 @@ describe("WelcomeForm", () => {
     expect(await screen.findByText(/Hành trình nhập vai phiêu lưu kỳ thú/)).toBeInTheDocument();
     expect(screen.getByText(/Tiến độ được lưu tự động\./)).toBeInTheDocument();
     expect(screen.queryByText(/\bAI\b/)).not.toBeInTheDocument();
+  });
+
+  it("names the h1 after the game and shows the floating HUD", async () => {
+    vi.mocked(usePathname).mockReturnValue("/");
+    await renderShell(<WelcomeForm />);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "HỒNG HỒNG PHIÊU LƯU KÍ" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Giải cứu cơ thể · Mật mã sự sống")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Âm thanh" })).toBeInTheDocument();
   });
 });
