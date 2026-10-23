@@ -1,0 +1,500 @@
+<title>Heart Quest Home Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: full-bleed painted storybook landscape (Map Map style) as the stage;
+   HUD floats on top, title + parchment form on the left, Hồng Hồng on the hill at right.
+   Below the stage: component states, tokens, and image-generation prompts. */
+:root {
+  /* Scene */
+  --sky-top: #5DB8EA;
+  --sky-low: #CDEBF8;
+  --sun: #FFF4C9;
+  --cloud: #FFFFFF;
+  --sea: #4BA3D6;
+  --sea-glint: #9AD3F0;
+  --hill-far: #9DD08A;
+  --hill-mid: #6DB863;
+  --hill-near: #4E9E57;
+  --hill-shade: #3B8248;
+  --flower: #F6D34A;
+  --blossom: #EF8FA3;
+  /* Brand (Nhà Nhỏ ramps) */
+  --pine: #1F5C43;
+  --pine-soft: #EEF5F0;
+  --son: #D34A2F;
+  --son-deep: #96311B;
+  --straw: #E1B966;
+  --straw-deep: #A67526;
+  --paper: #FFFDF7;
+  --paper-edge: #EDD298;
+  --paper-shadow: rgba(130, 89, 29, 0.28);
+  --ink: #211F1B;
+  --ink-soft: #4E4A3F;
+  --line: #E7E1D6;
+  --page: #FAF7F2;
+  --chip-bg: rgba(255, 255, 255, 0.86);
+  --title-fill: #FFFFFF;
+  --title-stroke: #D34A2F;
+  --title-drop: #96311B;
+  --error: #A62839;
+  --cta-ink: #FFFFFF;
+  --scene-filter: none;
+  --sky-portrait: #44B6FD;
+  --tagline: #FFFFFF;
+  --focus: #2E6D95;
+  --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Be Vietnam Pro', -apple-system, 'Segoe UI', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky-top: #0E2A44; --sky-low: #2C5677; --sun: #F3E6B0; --cloud: #8EA9C2;
+    --sea: #1D4D72; --sea-glint: #4E86B0;
+    --hill-far: #3F7A52; --hill-mid: #2F6744; --hill-near: #245737; --hill-shade: #1A432A;
+    --flower: #E2C04A; --blossom: #D9798F;
+    --pine: #8ABBA1; --pine-soft: #17302A;
+    --son: #E68D6F; --son-deep: #732715; --straw: #E1B966; --straw-deep: #C99339;
+    --paper: #23201B; --paper-edge: #604214; --paper-shadow: rgba(0, 0, 0, 0.45);
+    --ink: #F2EEE6; --ink-soft: #C9C2B3; --line: #3A362F; --page: #141813;
+    --chip-bg: rgba(20, 24, 19, 0.78);
+    --title-fill: #FFF8EA; --title-stroke: #C2462B; --title-drop: #521D10;
+    --error: #DE7387; --focus: #78A9C8; --cta-ink: #2A0F08; --scene-filter: brightness(0.6) saturate(0.85); --sky-portrait: #2A6A93; --tagline: #F2EEE6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sky-top: #0E2A44; --sky-low: #2C5677; --sun: #F3E6B0; --cloud: #8EA9C2;
+  --sea: #1D4D72; --sea-glint: #4E86B0;
+  --hill-far: #3F7A52; --hill-mid: #2F6744; --hill-near: #245737; --hill-shade: #1A432A;
+  --flower: #E2C04A; --blossom: #D9798F;
+  --pine: #8ABBA1; --pine-soft: #17302A;
+  --son: #E68D6F; --son-deep: #732715; --straw: #E1B966; --straw-deep: #C99339;
+  --paper: #23201B; --paper-edge: #604214; --paper-shadow: rgba(0, 0, 0, 0.45);
+  --ink: #F2EEE6; --ink-soft: #C9C2B3; --line: #3A362F; --page: #141813;
+  --chip-bg: rgba(20, 24, 19, 0.78);
+  --title-fill: #FFF8EA; --title-stroke: #C2462B; --title-drop: #521D10;
+  --error: #DE7387; --focus: #78A9C8; --cta-ink: #2A0F08; --scene-filter: brightness(0.6) saturate(0.85); --sky-portrait: #2A6A93; --tagline: #F2EEE6;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ── Stage ───────────────────────────────────────────── */
+.stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 70%);
+}
+.scene { position: absolute; inset: 0; z-index: -1; }
+.scene img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 100%; filter: var(--scene-filter); }
+.stage { min-height: clamp(640px, 56.25vw, 940px); }
+.stage-inner { padding-block: 16px 0; display: flex; flex-direction: column; gap: 24px; }
+
+/* HUD */
+.hud {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 22px;
+  background: var(--chip-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+}
+.brand { min-width: 0; }
+.brand b {
+  display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1.1;
+  color: var(--pine); letter-spacing: 0.02em;
+}
+.brand b span { color: var(--son); }
+.brand small { display: block; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--ink-soft); }
+.hud-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px;
+  border-radius: 999px; font-weight: 700; font-size: 0.85rem; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chip-player { background: var(--pine); color: var(--paper); }
+.chip-score { background: var(--paper); color: var(--ink); border: 2px solid var(--paper-edge); }
+.chip svg { width: 16px; height: 16px; flex: none; }
+
+/* Sound dock toggles */
+.dock { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--paper); border: 2px solid var(--line); }
+.tgl {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px 4px 12px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft);
+  font: 600 0.85rem/1 var(--font-body); cursor: pointer;
+}
+.tgl:hover { background: var(--pine-soft); }
+.tgl svg { width: 18px; height: 18px; }
+.tgl .off-mark { display: none; }
+.tgl .track {
+  position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--line); flex: none;
+  transition: background 0.2s;
+}
+.tgl .track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 0.2s;
+}
+.tgl[aria-pressed="true"] { color: var(--pine); }
+.tgl[aria-pressed="true"] .track { background: var(--pine); }
+.tgl[aria-pressed="true"] .track::after { transform: translateX(14px); }
+.tgl[aria-pressed="false"] .off-mark { display: inline; }
+
+/* Hero grid */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 24px; align-items: end;
+  min-height: 560px;
+}
+.copy { display: flex; flex-direction: column; gap: 18px; padding-bottom: 48px; min-width: 0; }
+.eyebrow {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+  border-radius: 999px; background: var(--chip-bg); color: var(--pine);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+}
+.title { margin: 0; transform: rotate(-3deg); transform-origin: left center; }
+.title .big {
+  display: block;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(3rem, 8.4vw, 6.4rem); line-height: 1.02; padding-top: 0.12em;
+  color: var(--title-fill);
+  -webkit-text-stroke: 0.15em var(--title-stroke);
+  paint-order: stroke fill;
+  text-shadow: 0 0.09em 0 var(--title-drop);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.ribbon {
+  display: inline-block; margin-top: 6px; margin-left: 0.4em; padding: 4px 34px 6px;
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+  letter-spacing: 0.08em; color: #422D0E;
+  background: var(--straw);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%);
+  box-shadow: inset 0 -4px 0 var(--straw-deep);
+}
+.tagline { margin: 0; align-self: flex-start; padding: 4px 14px; border-radius: 999px; background: var(--chip-bg); color: var(--ink); font-weight: 700; letter-spacing: 0.04em; }
+
+/* Parchment form card */
+.parchment {
+  position: relative; max-width: 520px;
+  padding: 20px 22px 22px;
+  border-radius: 22px;
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  box-shadow: 0 8px 0 var(--paper-shadow);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.parchment::before {
+  content: ""; position: absolute; top: -14px; right: 26px; width: 56px; height: 28px;
+  background: var(--straw); opacity: 0.85; transform: rotate(6deg); border-radius: 3px;
+}
+.parchment p { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+.field label i { color: var(--son); font-style: normal; }
+.field input {
+  min-height: 48px; padding: 0 14px; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--page); color: var(--ink);
+  font: 500 1rem var(--font-body);
+}
+.field input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent); }
+.field input[aria-invalid="true"] { border-color: var(--error); }
+.field .err { font-size: 0.78rem; font-weight: 600; color: var(--error); min-height: 1em; }
+.cta {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 10px;
+  min-height: 54px; padding: 0 28px; border: 0; border-radius: 16px;
+  background: var(--son); color: var(--cta-ink);
+  font: 800 1.1rem/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase;
+  box-shadow: 0 6px 0 var(--son-deep);
+  cursor: pointer; transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+}
+.cta:hover { filter: brightness(1.06); }
+.cta:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--son-deep); }
+.cta[disabled] { filter: grayscale(0.6); opacity: 0.6; cursor: not-allowed; }
+.cta svg { width: 22px; height: 22px; }
+.fine { font-size: 0.8rem; }
+
+/* Hồng Hồng lives in the background art; this column keeps the right side clear. */
+.hero-art { min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .cta, .tgl .track, .tgl .track::after { transition: none; }
+}
+
+/* ── Spec sections ───────────────────────────────────── */
+.sheet { padding-block: 48px 64px; display: flex; flex-direction: column; gap: 48px; }
+.sheet h2 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; color: var(--pine); text-wrap: balance; }
+.sheet h3 { margin: 0 0 8px; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.lead { margin: 0 0 18px; color: var(--ink-soft); max-width: 70ch; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.box { padding: 18px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.note { font-size: 0.82rem; color: var(--ink-soft); margin: 0; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sw { border-radius: 14px; border: 1px solid var(--line); overflow: hidden; background: var(--paper); }
+.sw i { display: block; height: 52px; }
+.sw div { padding: 8px 10px; font-size: 0.78rem; line-height: 1.35; }
+.sw code { font-size: 0.72rem; color: var(--ink-soft); }
+.prompt { border-radius: 18px; border: 1px solid var(--line); background: var(--paper); overflow: hidden; }
+.prompt header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.prompt header b { font-size: 0.95rem; }
+.prompt header span { font-size: 0.78rem; color: var(--ink-soft); }
+.prompt pre {
+  margin: 0; padding: 16px; white-space: pre-wrap; word-break: break-word;
+  font: 0.85rem/1.6 ui-monospace, 'SFMono-Regular', Menlo, monospace; color: var(--ink);
+  background: var(--page);
+}
+.copy-btn {
+  min-height: 36px; padding: 0 14px; border-radius: 10px; border: 2px solid var(--pine);
+  background: transparent; color: var(--pine); font: 700 0.8rem var(--font-body); cursor: pointer;
+}
+.copy-btn:hover { background: var(--pine-soft); }
+.prompts { display: flex; flex-direction: column; gap: 16px; }
+.list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.list code, .note code, .lead code { font-size: 0.85em; background: var(--pine-soft); padding: 1px 5px; border-radius: 5px; }
+footer.foot { padding-block: 20px; text-align: center; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--ink-soft); border-top: 1px solid var(--line); }
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .copy { padding-bottom: 0; }
+  .hero-art { min-height: 0; }
+  .grid3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  /* Portrait art: Hồng Hồng stands bottom-centre, so reserve that band below the form. */
+  .stage { background: var(--sky-portrait); }
+  .scene img { position: absolute; inset: auto 0 0; height: auto; object-fit: fill; -webkit-mask-image: linear-gradient(transparent, #000 10%); mask-image: linear-gradient(transparent, #000 10%); }
+  .hero-art { min-height: 78vw; }
+}
+@media (max-width: 560px) {
+  .tgl .lbl { display: none; }
+  .tgl { padding-left: 8px; }
+  .fields { grid-template-columns: minmax(0, 1fr); }
+  .cta { align-self: stretch; justify-content: center; }
+  .hud { padding: 10px 12px; }
+}
+</style>
+
+<!-- Inline icon sprites -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.2 6.3 6.3 2.2-6.3 2.2L12 19.5l-2.2-6.3L3.5 11l6.3-2.2z" fill="currentColor"/><circle cx="19" cy="19" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-slash" viewBox="0 0 24 24"><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="#E1B966" stroke="#A67526" stroke-width="1.2"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z" fill="currentColor"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.4-9.3C1.2 8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.8 3.5 4.4 7.2C19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>
+</svg>
+
+<section class="stage" aria-label="Màn chào">
+  <picture class="scene" aria-hidden="true">
+    <source media="(max-width: 700px)" srcset="../../../public/images/home/bg-mobile.webp">
+    <img src="../../../public/images/home/bg-desktop.webp" alt="">
+  </picture>
+
+  <div class="wrap stage-inner">
+    <header class="hud">
+      <div class="brand">
+        <b><span aria-hidden="true">♥</span> HEART QUEST</b>
+        <small>GIẢI CỨU CƠ THỂ · MẬT MÃ SỰ SỐNG</small>
+      </div>
+      <div class="hud-right">
+        <span class="chip chip-player">🌟 Nhà thám hiểm</span>
+        <span class="chip chip-score"><svg aria-hidden="true"><use href="#i-star"/></svg>0 / 300</span>
+        <div class="dock" role="group" aria-label="Âm thanh">
+          <button class="tgl" id="tglMusic" type="button" aria-pressed="false" title="Nhạc nền">
+            <span style="position:relative;display:inline-flex">
+              <svg aria-hidden="true"><use href="#i-note"/></svg>
+              <svg class="off-mark" aria-hidden="true" style="position:absolute;inset:0"><use href="#i-slash"/></svg>
+            </span>
+            <span class="lbl">Nhạc</span>
+            <span class="track" aria-hidden="true"></span>
+          </button>
+          <button class="tgl" id="tglSfx" type="button" aria-pressed="true" title="Hiệu ứng âm thanh">
+            <span style="position:relative;display:inline-flex">
+              <svg aria-hidden="true"><use href="#i-spark"/></svg>
+              <svg class="off-mark" aria-hidden="true" style="position:absolute;inset:0"><use href="#i-slash"/></svg>
+            </span>
+            <span class="lbl">Hiệu ứng</span>
+            <span class="track" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="copy">
+        <span class="eyebrow"><svg width="14" height="14" aria-hidden="true"><use href="#i-compass"/></svg>TRÒ CHƠI PHIÊU LƯU TƯƠNG TÁC · KHTN 8</span>
+        <h1 class="title">
+          <span class="big">HỒNG HỒNG</span>
+          <span class="ribbon">PHIÊU LƯU KÍ</span>
+        </h1>
+        <p class="tagline">Giải cứu cơ thể · Mật mã sự sống</p>
+
+        <form class="parchment" id="welcome" novalidate>
+          <p>Ba nguồn năng lượng duy trì sự sống đã bị phong ấn! Cùng Hồng Hồng du hành qua Vương quốc Máu, Pháo đài Miễn dịch và Mê cung Trái tim để tìm đủ ba bảo vật và mở kho báu cuối cùng.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="studentName">Tên nhà thám hiểm <i>*</i></label>
+              <input id="studentName" autocomplete="name" placeholder="Nhập họ và tên" aria-describedby="nameErr">
+              <span class="err" id="nameErr"></span>
+            </div>
+            <div class="field">
+              <label for="studentClass">Lớp</label>
+              <input id="studentClass" placeholder="Ví dụ: 8A1">
+              <span class="err"></span>
+            </div>
+          </div>
+          <button class="cta" type="submit"><svg aria-hidden="true"><use href="#i-compass"/></svg>Bắt đầu phiêu lưu</button>
+          <p class="fine">Hành trình nhập vai phiêu lưu kỳ thú bên trong cơ thể người, nơi bạn cùng Hồng Hồng vượt qua các chặng thử thách kiến thức để giải mã mật mã sự sống. Tiến độ được lưu tự động.</p>
+        </form>
+      </div>
+
+      <div class="hero-art" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap sheet">
+  <section>
+    <h2>Trạng thái thành phần</h2>
+    <p class="lead">Các thành phần trên màn chào, vẽ lại theo phong cách mới. Bấm thử hai nút âm thanh ở HUD hoặc ở đây.</p>
+    <div class="grid3">
+      <div class="box">
+        <h3>Nút âm thanh</h3>
+        <div class="row">
+          <div class="dock">
+            <button class="tgl" type="button" aria-pressed="true"><span style="position:relative;display:inline-flex"><svg aria-hidden="true"><use href="#i-note"/></svg><svg class="off-mark" aria-hidden="true" style="position:absolute;inset:0"><use href="#i-slash"/></svg></span><span class="lbl">Nhạc</span><span class="track" aria-hidden="true"></span></button>
+          </div>
+          <div class="dock">
+            <button class="tgl" type="button" aria-pressed="false"><span style="position:relative;display:inline-flex"><svg aria-hidden="true"><use href="#i-note"/></svg><svg class="off-mark" aria-hidden="true" style="position:absolute;inset:0"><use href="#i-slash"/></svg></span><span class="lbl">Nhạc</span><span class="track" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <p class="note">Nhãn cố định ("Nhạc", "Hiệu ứng"); bật/tắt thể hiện bằng công tắc, gạch chéo trên icon và <code>aria-pressed</code>. Hiện tại nút đổi chữ giữa "Bật nhạc" / "Tắt nhạc" nên dễ nhầm đó là trạng thái hay hành động. Dưới 560px chỉ còn icon + công tắc.</p>
+      </div>
+      <div class="box">
+        <h3>Nút hành động chính</h3>
+        <div class="row">
+          <button class="cta" type="button"><svg aria-hidden="true"><use href="#i-compass"/></svg>Bắt đầu</button>
+          <button class="cta" type="button" disabled>Đang lưu…</button>
+        </div>
+        <p class="note">Nút "khối" có bóng đáy 6px, nhấn xuống 4px khi bấm, cảm giác nút game. Màu son của Nhà Nhỏ, chỉ dùng cho hành động chính.</p>
+      </div>
+      <div class="box">
+        <h3>Ô nhập lỗi</h3>
+        <div class="field">
+          <label for="demoErr">Tên nhà thám hiểm <i>*</i></label>
+          <input id="demoErr" aria-invalid="true" placeholder="Nhập họ và tên">
+          <span class="err">Hãy nhập tên của bạn.</span>
+        </div>
+        <p class="note">Nhãn đặt trên ô (không float) để chữ có dấu không bị cắt; thông báo lỗi giữ nguyên câu chữ của <code>validatePlayer</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Token đề xuất</h2>
+    <p class="lead">Giữ nguyên ramp Nhà Nhỏ (thông, son, rơm, linen). Thêm một nhóm token "scene" cho bầu trời, biển, đồi, chỉ dùng ở màn chào và bản đồ. Chế độ tối chuyển thành cảnh đêm.</p>
+    <div class="swatches">
+      <div class="sw"><i style="background:linear-gradient(var(--sky-top),var(--sky-low))"></i><div><b>scene.sky</b><br><code>#5DB8EA → #CDEBF8</code></div></div>
+      <div class="sw"><i style="background:var(--sea)"></i><div><b>scene.sea</b><br><code>#4BA3D6</code></div></div>
+      <div class="sw"><i style="background:linear-gradient(90deg,var(--hill-far),var(--hill-mid),var(--hill-near))"></i><div><b>scene.hill 1–3</b><br><code>#9DD08A · #6DB863 · #4E9E57</code></div></div>
+      <div class="sw"><i style="background:var(--son)"></i><div><b>accent 500 · title.stroke</b><br><code>#D34A2F</code></div></div>
+      <div class="sw"><i style="background:var(--straw)"></i><div><b>premium 300 · ribbon</b><br><code>#E1B966</code></div></div>
+      <div class="sw"><i style="background:var(--pine)"></i><div><b>primary 600 · chip, toggle</b><br><code>#1F5C43</code></div></div>
+      <div class="sw"><i style="background:var(--paper);border-bottom:2px solid var(--paper-edge)"></i><div><b>parchment</b><br><code>#FFFDF7 / viền #EDD298</code></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Prompt tạo hình nền</h2>
+    <p class="lead">Đã có ảnh từ prompt 1 và 2 (đang dùng ở trên); giao diện tối tạm làm tối ảnh ngày, chờ ảnh từ prompt 3. Viết bằng tiếng Anh vì các mô hình tạo ảnh hiểu tốt hơn. Bố cục chừa trống nửa trái cho tiêu đề và form. Không cho mô hình vẽ chữ; chữ do app dựng.</p>
+    <div class="prompts">
+      <article class="prompt">
+        <header><div><b>1. Nền desktop 16:9</b><br><span>Midjourney: thêm <code>--ar 16:9 --style raw</code> · DALL·E/Imagen: 1792×1024</span></div><button class="copy-btn" type="button" data-copy="p1">Sao chép</button></header>
+        <pre id="p1">Hand-painted storybook illustration in the style of a cozy indie adventure game key art: soft gouache and watercolor textures, clean cel-shaded shapes, warm sunlight, gentle grain. Bright blue sky with big fluffy white clouds, a calm sea on the horizon and rolling green meadow hills dotted with small yellow and pink flowers and a few pink butterflies.
+
+On the horizon, three small fantasy islands seen from far away, left to right: a cozy kingdom with a winding crimson river and a little castle with red roofs; a white fortress on a cliff with tall white towers and a blue shield banner; a mountain shaped like a big red heart. A large red map pin floats above the heart mountain, and a dotted cream-colored trail winds from the foreground toward it.
+
+Foreground, right third of the frame, standing on a grassy hill: Hong Hong, a cute round red blood cell mascot, glossy bright red biconcave disc body (a smooth donut-like disc with a shallow dimple in the center, no hole), big friendly brown eyes, rosy cheeks, small smile, thin red arms and short red legs. Seen in three-quarter back view, holding open a large parchment treasure map in both hands and looking toward the heart mountain.
+
+Composition: wide 16:9, the left 45% of the image is calm open sky and soft meadow with no important detail (space for title and UI). Horizon at about 58% height. Colors: sky blue #5DB8EA, meadow greens #9DD08A to #4E9E57, accents vermillion #D34A2F and straw gold #E1B966. No text, no letters, no logo, no watermark.</pre>
+      </article>
+      <article class="prompt">
+        <header><div><b>2. Nền mobile 9:16</b><br><span><code>--ar 9:16</code> · 1024×1792</span></div><button class="copy-btn" type="button" data-copy="p2">Sao chép</button></header>
+        <pre id="p2">Same hand-painted storybook adventure style, soft gouache textures, cel-shaded, warm daylight. Vertical 9:16 composition. Top 55% is open bright blue sky with fluffy clouds and plenty of empty space (for title and form). Middle: calm sea horizon with three tiny distant islands — a kingdom with a crimson river and red-roofed castle, a white fortress on a cliff, a red heart-shaped mountain with a big red map pin floating above it. Bottom 30%: green meadow hill with yellow and pink flowers; Hong Hong the cute round red blood cell mascot (glossy red biconcave disc body with a shallow center dimple, big brown eyes, rosy cheeks, thin red arms and legs) stands at the bottom center, waving with one hand and holding a rolled parchment map in the other. No text, no letters, no logo, no watermark.</pre>
+      </article>
+      <article class="prompt">
+        <header><div><b>3. Biến thể đêm (chế độ tối)</b><br><span>Dùng cùng seed/ảnh tham chiếu với prompt 1</span></div><button class="copy-btn" type="button" data-copy="p3">Sao chép</button></header>
+        <pre id="p3">Same scene, same composition and camera as the reference image, but at a calm starry night: deep navy-blue sky (#0E2A44 to #2C5677) with soft stars and a pale moon on the upper right, clouds lit in muted blue-grey, sea reflecting moonlight, meadow in deep green tones. The castle windows glow warm gold, the white fortress has small lanterns, the heart mountain glows faintly red, and the map pin softly shines. Hong Hong holds a small lantern next to the map. Keep the left 45% calm and empty. No text, no logo, no watermark.</pre>
+      </article>
+      <article class="prompt">
+        <header><div><b>4. Negative prompt + nhân vật nhất quán</b><br><span>Stable Diffusion / Leonardo: dán vào ô negative</span></div><button class="copy-btn" type="button" data-copy="p4">Sao chép</button></header>
+        <pre id="p4">Negative: text, letters, words, logo, watermark, signature, photorealistic, 3D render, horror, blood splatter, gore, wounds, needles, anatomical organs, dark gloomy palette, cluttered left side, extra limbs, hole through the cell body, multiple main characters, frame border.
+
+Character consistency tip: upload public/images/hong-hong.webp as a character/style reference (Midjourney --cref, Leonardo Character Reference, or image-to-image at 35–45% strength) and keep the description "glossy red biconcave disc, shallow center dimple, no hole" in every prompt — a red blood cell has no nucleus and no hole.</pre>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ghi chú triển khai</h2>
+    <ul class="list">
+      <li><code>src/features/shell/WelcomeForm.tsx</code>: bỏ khung <code>ModernPanel</code> + ảnh 16:9, thay bằng stage toàn bề rộng (ảnh nền đặt ở <code>public/images/home/bg-desktop.webp</code> và <code>bg-mobile.webp</code>, dựng <code>&lt;picture&gt;</code> từ <code>getImageProps</code> của <code>next/image</code> để đổi ảnh theo bề rộng, có <code>priority</code>).</li>
+      <li><code>src/features/shell/Hud.tsx</code>: trên route <code>/</code> HUD nổi trong suốt trên trời; các route khác giữ HUD hiện tại.</li>
+      <li><code>src/audio/AudioProvider.tsx</code> → <code>AudioToggles</code>: đổi thành <code>SoundToggle</code> với <code>aria-pressed</code>, nhãn cố định.</li>
+      <li><code>src/styles/semantic.ts</code>: thêm biến <code>--lh-scene-*</code>; title outline dùng <code>-webkit-text-stroke</code> + <code>paint-order</code>.</li>
+      <li>Tiêu đề đổi từ "GIẢI CỨU CƠ THỂ / MẬT MÃ SỰ SỐNG" sang tên game "HỒNG HỒNG phiêu lưu kí" (câu cũ thành tagline): cần duyệt trước khi làm.</li>
+    </ul>
+  </section>
+</main>
+<footer class="foot wrap">HỒNG HỒNG PHIÊU LƯU KÍ · HÀNH TRÌNH KHÁM PHÁ SỰ SỐNG · KHTN 8</footer>
+
+<script>
+  document.querySelectorAll('.tgl').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    });
+  });
+  document.getElementById('welcome').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('studentName');
+    var err = document.getElementById('nameErr');
+    if (!name.value.trim()) {
+      name.setAttribute('aria-invalid', 'true');
+      err.textContent = 'Hãy nhập tên của bạn.';
+      name.focus();
+      return;
+    }
+    name.removeAttribute('aria-invalid');
+    err.textContent = '';
+    var cta = e.target.querySelector('.cta');
+    cta.disabled = true;
+    cta.lastChild.textContent = 'Đang mở bản đồ…';
+    setTimeout(function () { cta.disabled = false; cta.lastChild.textContent = 'Bắt đầu phiêu lưu'; }, 1600);
+  });
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = document.getElementById(btn.dataset.copy);
+      var done = function () { btn.textContent = 'Đã sao chép'; setTimeout(function () { btn.textContent = 'Sao chép'; }, 1500); };
+      var fallback = function () { var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Đã chọn, nhấn Ctrl+C'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent).then(done, fallback); else fallback();
+    });
+  });
+</script>

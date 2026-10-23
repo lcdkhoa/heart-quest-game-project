@@ -10,7 +10,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import ModernButton from "@/components/ModernButton";
+import { Box } from "@mui/material";
+import { MusicIcon, SparkleIcon } from "@/components/icons";
 import { playSfx, startMusic, stopMusic, unlockAudio, type Sfx } from "./engine";
 import {
   DEFAULT_AUDIO_SETTINGS,
@@ -125,17 +126,139 @@ export function useMusicScene(): void {
   useEffect(() => registerScene(), [registerScene]);
 }
 
-/** Music + sfx toggle buttons (labels from baseline idx:21/65); reused by the HUD. */
+/** Single switch-style toggle of the sound dock: fixed label, icon (slashed when off) and a small track. */
+function DockToggle({
+  label,
+  on,
+  onToggle,
+  icon,
+}: {
+  label: string;
+  on: boolean;
+  onToggle(): void;
+  icon: ReactNode;
+}) {
+  return (
+    <Box
+      component="button"
+      type="button"
+      aria-pressed={on}
+      onClick={onToggle}
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 1,
+        minHeight: 40,
+        pl: { xs: 1, sm: 1.5 },
+        pr: 0.75,
+        py: 0.5,
+        border: 0,
+        borderRadius: 999,
+        backgroundColor: "transparent",
+        color: on ? "primary.main" : "text.secondary",
+        font: "inherit",
+        fontSize: "0.85rem",
+        fontWeight: 600,
+        lineHeight: 1,
+        cursor: "pointer",
+        "&:hover": { backgroundColor: "var(--lh-action-soft)" },
+        "&:focus-visible": { outline: "3px solid", outlineColor: "primary.main", outlineOffset: 2 },
+        "@media (prefers-reduced-motion: reduce)": {
+          "& .track, & .track::after": { transition: "none" },
+        },
+      }}
+    >
+      <Box
+        component="span"
+        aria-hidden
+        sx={{ position: "relative", display: "inline-flex", width: 18, height: 18 }}
+      >
+        {icon}
+        {on ? null : (
+          <Box
+            component="svg"
+            viewBox="0 0 24 24"
+            focusable="false"
+            sx={{ position: "absolute", inset: 0, width: 18, height: 18 }}
+          >
+            <path d="M3 3 21 21" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" />
+          </Box>
+        )}
+      </Box>
+      {/* Below 560px the text stays as the accessible name only. */}
+      <Box
+        component="span"
+        sx={{
+          // visuallyHidden below 560px (name stays accessible), normal text from 560px up.
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          margin: "-1px",
+          overflow: "hidden",
+          clip: "rect(0 0 0 0)",
+          whiteSpace: "nowrap",
+          "@media (min-width: 560px)": {
+            position: "static",
+            width: "auto",
+            height: "auto",
+            margin: 0,
+            overflow: "visible",
+            clip: "auto",
+          },
+        }}
+      >
+        {label}
+      </Box>
+      <Box
+        component="span"
+        aria-hidden
+        className="track"
+        sx={{
+          position: "relative",
+          flex: "none",
+          width: 34,
+          height: 20,
+          borderRadius: 999,
+          backgroundColor: on ? "primary.main" : "divider",
+          transition: "background-color 0.2s",
+          "&::after": {
+            content: '""',
+            position: "absolute",
+            top: 3,
+            left: 3,
+            width: 14,
+            height: 14,
+            borderRadius: "50%",
+            backgroundColor: "background.paper",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
+            transform: on ? "translateX(14px)" : "none",
+            transition: "transform 0.2s",
+          },
+        }}
+      />
+    </Box>
+  );
+}
+
+/** Sound dock: music + sfx switches with fixed labels (state is aria-pressed); reused by the HUD. */
 export function AudioToggles() {
   const { music, sfx, toggleMusic, toggleSfx } = useAudio();
   return (
-    <>
-      <ModernButton buttonVariant="secondary" onClick={toggleMusic}>
-        {music ? "♫ Tắt nhạc" : "♫ Bật nhạc"}
-      </ModernButton>
-      <ModernButton buttonVariant="secondary" onClick={toggleSfx}>
-        {sfx ? "🔕 Tắt hiệu ứng" : "🔔 Bật hiệu ứng"}
-      </ModernButton>
-    </>
+    <Box
+      role="group"
+      aria-label="Âm thanh"
+      sx={{
+        display: "inline-flex",
+        gap: 0.5,
+        p: 0.5,
+        borderRadius: 999,
+        backgroundColor: "background.paper",
+        border: "2px solid",
+        borderColor: "divider",
+      }}
+    >
+      <DockToggle label="Nhạc" on={music} onToggle={toggleMusic} icon={<MusicIcon size={18} />} />
+      <DockToggle label="Hiệu ứng" on={sfx} onToggle={toggleSfx} icon={<SparkleIcon size={18} />} />
+    </Box>
   );
 }

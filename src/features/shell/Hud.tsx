@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AudioToggles } from "@/audio/AudioProvider";
 import ModernButton from "@/components/ModernButton";
+import { StarIcon } from "@/components/icons";
 import ModernChip from "@/components/ModernChip";
 import { totalScore } from "@/domain/scoring";
 import RaceClock from "@/features/clock/RaceClock";
@@ -14,7 +15,11 @@ import ProfileDialog from "./ProfileDialog";
 /** Level routes have their own guarded "Trở về bản đồ" (leave dialog); the HUD shortcut would bypass it. */
 const LEVEL_ROUTE = /^\/[^/]+\/nhiem-vu-\d+$/;
 
-export default function Hud() {
+/**
+ * `floating` is the glass HUD the welcome page renders inside its painted stage;
+ * the layout's HUD renders nothing on "/" so the stage can run edge to edge.
+ */
+export default function Hud({ floating = false }: { floating?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const state = useProgress();
@@ -25,26 +30,38 @@ export default function Hud() {
   const onLevelRoute = LEVEL_ROUTE.test(pathname ?? "");
   const showMap = player !== null && pathname !== "/" && pathname !== "/ban-do" && !onLevelRoute;
 
+  if (pathname === "/" && !floating) return null;
+
   return (
     <Box
       component="header"
       className="no-print"
-      sx={{
-        position: { xs: "static", md: "sticky" },
-        top: 0,
-        zIndex: (t) => t.zIndex.appBar,
-        backgroundColor: "background.paper",
-        borderBottom: "1px solid",
-        borderColor: "divider",
-        borderTop: "3px solid var(--lh-blood-red)",
-      }}
+      sx={
+        floating
+          ? {
+              borderRadius: "22px",
+              backgroundColor: "var(--lh-hud-glass)",
+              backdropFilter: "blur(10px)",
+              WebkitBackdropFilter: "blur(10px)",
+              boxShadow: "0 4px 0 rgba(0,0,0,0.08)",
+            }
+          : {
+              position: { xs: "static", md: "sticky" },
+              top: 0,
+              zIndex: (t) => t.zIndex.appBar,
+              backgroundColor: "background.paper",
+              borderBottom: "1px solid",
+              borderColor: "divider",
+              borderTop: "3px solid var(--lh-blood-red)",
+            }
+      }
     >
       <Box
         sx={{
-          maxWidth: 1280,
+          maxWidth: floating ? "none" : 1280,
           mx: "auto",
-          px: { xs: 2, md: 3 },
-          py: 1,
+          px: floating ? { xs: 1.5, sm: 2.25 } : { xs: 2, md: 3 },
+          py: floating ? 1.25 : 1,
           display: "flex",
           flexWrap: "wrap",
           alignItems: "center",
@@ -97,7 +114,30 @@ export default function Hud() {
             label={`🌟 ${player?.name ?? "Nhà thám hiểm"}`}
             sx={{ maxWidth: "100%" }}
           />
-          <ModernChip tone="neutral" label={`⭐ ${progress ? totalScore(progress) : 0} / 300`} />
+          {floating ? (
+            <ModernChip
+              tone="neutral"
+              label={
+                <Box
+                  component="span"
+                  sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
+                >
+                  <StarIcon
+                    size={16}
+                    sx={{ color: "var(--lh-ribbon)", stroke: "var(--lh-ribbon-shadow)" }}
+                  />
+                  {`${progress ? totalScore(progress) : 0} / 300`}
+                </Box>
+              }
+              sx={{
+                backgroundColor: "var(--lh-parchment)",
+                border: "2px solid var(--lh-parchment-edge)",
+                color: "text.primary",
+              }}
+            />
+          ) : (
+            <ModernChip tone="neutral" label={`⭐ ${progress ? totalScore(progress) : 0} / 300`} />
+          )}
           <RaceClock />
           <AudioToggles />
           {showMap ? (
