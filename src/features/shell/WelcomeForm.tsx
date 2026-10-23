@@ -18,6 +18,16 @@ const MOBILE_Q = `(max-width: ${MOBILE_MAX}px)`;
 
 const hudGlass = "var(--lh-hud-glass)";
 
+/** Mockup field: linen fill, 2px border, 14px radius, 48px tall. */
+const fieldSx = {
+  "& .MuiOutlinedInput-root": {
+    minHeight: 48,
+    borderRadius: "14px",
+    backgroundColor: "background.default",
+  },
+  "& .MuiOutlinedInput-notchedOutline": { borderWidth: 2, borderColor: "divider" },
+} as const;
+
 export default function WelcomeForm() {
   const router = useRouter();
   const dispatch = useProgressDispatch();
@@ -270,6 +280,8 @@ export default function WelcomeForm() {
                 >
                   <ModernTextField
                     id="studentName"
+                    labelPlacement="above"
+                    sx={fieldSx}
                     label="Tên nhà thám hiểm"
                     placeholder="Nhập họ và tên"
                     required
@@ -282,6 +294,8 @@ export default function WelcomeForm() {
                   />
                   <ModernTextField
                     id="studentClass"
+                    labelPlacement="above"
+                    sx={fieldSx}
                     label="Lớp"
                     placeholder="Ví dụ: 8A1"
                     inputRef={classRef}
