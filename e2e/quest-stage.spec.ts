@@ -285,8 +285,8 @@ test.describe("AC1 at 1366x600", () => {
   const PRIMARY = [
     { slug: "vuong-quoc-mau", name: "Kiểm tra", whole: true },
     { slug: "phao-dai-mien-dich", name: "Mẫu vật 1", whole: true },
-    // The heart picture is taller than the 600px web area, so only the top of a chamber is on screen.
-    { slug: "me-cung-trai-tim", name: "Ngăn số 1", whole: false },
+    // T15: the heart picture is sized to the viewport height, so the whole chamber is on screen.
+    { slug: "me-cung-trai-tim", name: "Ngăn số 1", whole: true },
   ] as const;
 
   for (const ch of CHAPTERS) {
@@ -337,6 +337,64 @@ test.describe("AC1 at 1366x600", () => {
       expect(box).not.toBeNull();
       const visible = p.whole ? box!.height : Math.min(box!.height, 44);
       expect(box!.y + visible).toBeLessThanOrEqual(600);
+    });
+  }
+});
+
+test.describe("T15 heart fits the viewport (chapter 3 level 1)", () => {
+  const CHAMBER_NAMES = ["Ngăn số 1", "Ngăn số 2", "Ngăn số 3", "Ngăn số 4"];
+  const heart = (page: Page) => page.getByRole("group", { name: /Hình trái tim/ });
+
+  async function openLevel(page: Page) {
+    await seedProgress(page, allChaptersClearedProgress());
+    await seedMapSeen(page, 3);
+    await page.goto("/me-cung-trai-tim/nhiem-vu-1");
+    await ready(page, "me-cung-trai-tim");
+    await page.getByRole("button", { name: "Ngăn số 1", exact: true }).waitFor();
+  }
+
+  test.describe("at 1366x600", () => {
+    test.use({ viewport: { width: 1366, height: 600 } });
+
+    test("whole heart and every chamber are on screen without scrolling, each >= 44px", async ({
+      page,
+    }) => {
+      await openLevel(page);
+      const heartBox = await heart(page).boundingBox();
+      expect(heartBox).not.toBeNull();
+      console.log(`[T15] heart 1366x600: ${JSON.stringify(heartBox)}`);
+      expect(heartBox!.y + heartBox!.height).toBeLessThanOrEqual(600);
+      for (const name of CHAMBER_NAMES) {
+        const box = await page.getByRole("button", { name, exact: true }).boundingBox();
+        console.log(`[T15] ${name}: ${JSON.stringify(box)}`);
+        expect(box).not.toBeNull();
+        expect(box!.y + box!.height).toBeLessThanOrEqual(600);
+        expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
+      }
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await noHorizontalScroll(page);
+    });
+  });
+
+  // Sizes measured at HEAD ae2e932 before T15: the cap must not change tall screens or portrait phones.
+  for (const vp of [
+    { name: "phone", width: 375, height: 812, touch: true, w: 281, h: 344.8 },
+    { name: "tablet", width: 810, height: 1080, touch: false, w: 452, h: 554.6 },
+  ]) {
+    test.describe(`at ${vp.name} ${vp.width}x${vp.height}`, () => {
+      test.use({
+        viewport: { width: vp.width, height: vp.height },
+        hasTouch: vp.touch,
+        isMobile: vp.touch,
+      });
+
+      test("heart size is unchanged from before T15", async ({ page }) => {
+        await openLevel(page);
+        const box = await heart(page).boundingBox();
+        expect(box).not.toBeNull();
+        expect(Math.abs(box!.width - vp.w)).toBeLessThanOrEqual(1);
+        expect(Math.abs(box!.height - vp.h)).toBeLessThanOrEqual(1);
+      });
     });
   }
 });

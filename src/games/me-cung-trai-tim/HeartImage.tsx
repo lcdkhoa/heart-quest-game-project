@@ -15,6 +15,8 @@ export const HEART_BG = "#f8f4f0";
 // The heart spans x 196–1032, y 79–1123 of the picture; frame it with an even 40 px margin.
 const VIEW = { x: 156, y: 39, w: 916, h: 1124 };
 const ZOOM = 1.18;
+/** Width ÷ height of the framed picture (the SVG viewBox). */
+export const HEART_ASPECT = VIEW.w / VIEW.h;
 
 /**
  * Chamber outlines traced from the illustration itself: each region is filled from inside up to

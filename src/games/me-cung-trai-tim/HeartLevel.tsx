@@ -9,11 +9,25 @@ import LevelShell, { type LevelFeedback } from "@/games/engine/LevelShell";
 import type { LevelProps } from "@/games/engine/types";
 import { useLevelSession } from "@/games/engine/useLevelSession";
 import { ANATOMY, HEART_WRONG_HINT, LEVEL_NAMES, type ChamberId } from "./content";
-import HeartImage, { HEART_BG, type ChamberState } from "./HeartImage";
+import HeartImage, { HEART_ASPECT, HEART_BG, type ChamberState } from "./HeartImage";
 
 const POINTS = 5;
 const MAX = ANATOMY.length * POINTS;
 const WRONG_FLASH_MS = 520;
+
+// Fit the heart to the viewport height so the whole picture (and every chamber) shows without
+// scrolling on a short laptop screen. Everything above the heart frame at md+ (HUD, stage padding,
+// panel padding, level heading) is about 281px at 1366x600 (measured: frame top = 280.5px).
+const HEART_FRAME_TOP = 281;
+// The frame adds a 2px border and 12px padding on each side around the picture.
+const HEART_FRAME_CHROME = 2 * (2 + 12);
+const HEART_BOTTOM_SLACK = 8;
+// Picture height = 100dvh - frame top - frame chrome (top + bottom) - slack = 100dvh - 317px.
+const HEART_TOP_OFFSET = HEART_FRAME_TOP + HEART_FRAME_CHROME + HEART_BOTTOM_SLACK;
+const HEART_MIN_WIDTH = 200;
+// Frame width = picture height x aspect + chrome; never above 480 (so tall screens and portrait
+// phones are unchanged) and never below a usable minimum.
+const HEART_FRAME_MAX_WIDTH = `max(${HEART_MIN_WIDTH}px, min(480px, calc((100dvh - ${HEART_TOP_OFFSET}px) * ${HEART_ASPECT} + ${HEART_FRAME_CHROME}px)))`;
 
 export default function HeartLevel({ onComplete }: LevelProps) {
   const session = useLevelSession(MAX);
@@ -95,7 +109,7 @@ export default function HeartLevel({ onComplete }: LevelProps) {
             borderRadius: 3,
             p: 1.5,
             bgcolor: HEART_BG,
-            maxWidth: 480,
+            maxWidth: HEART_FRAME_MAX_WIDTH,
             width: "100%",
             mx: "auto",
           }}
