@@ -8,6 +8,7 @@ import PageContainer from "@/components/PageContainer";
 import { PageHeading } from "@/features/shell/RouteGuard";
 import { useProgress } from "@/storage/ProgressProvider";
 import { tokens } from "@/styles/color";
+import { glassSurfaceSx } from "@/styles/glass";
 import { mapPalette } from "@/styles/mapPalette";
 import HongHongSprite from "./HongHongSprite";
 import { LANDSCAPE_VIEWBOX, PORTRAIT_VIEWBOX, buildWaypoints } from "./layout";
@@ -283,6 +284,10 @@ export default function AdventureMap() {
           alignItems: "flex-end",
           gap: { xs: 2, sm: "16px 24px" },
           mb: { xs: 2, sm: "20px" },
+          // Heading and greeting sit on the page, not on a card: give them a glass surface (spec O11).
+          ...glassSurfaceSx,
+          px: { xs: 2, sm: 3 },
+          py: { xs: 1.5, sm: 2 },
         }}
       >
         <Box sx={{ minWidth: 0 }}>

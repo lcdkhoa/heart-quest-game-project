@@ -10,6 +10,7 @@ import ModernChip from "@/components/ModernChip";
 import { stageColumnSx } from "@/components/PageContainer";
 import { totalScore } from "@/domain/scoring";
 import RaceClock from "@/features/clock/RaceClock";
+import { glassSurfaceSx } from "@/styles/glass";
 import { useProgress } from "@/storage/ProgressProvider";
 import ProfileDialog from "./ProfileDialog";
 
@@ -39,13 +40,7 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
       className="no-print"
       sx={
         floating
-          ? {
-              borderRadius: "22px",
-              backgroundColor: "var(--lh-hud-glass)",
-              backdropFilter: "blur(10px)",
-              WebkitBackdropFilter: "blur(10px)",
-              boxShadow: "0 4px 0 rgba(0,0,0,0.08)",
-            }
+          ? glassSurfaceSx
           : {
               // Sticky from md only (spec O1): phones keep the HUD in the flow because it wraps to 2-3 lines.
               // The header itself is a transparent strip; only the glass pill inside takes pointer events.
@@ -73,11 +68,7 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
                 px: { xs: 1.5, md: 2.25 },
                 py: 0.75,
                 pointerEvents: "auto",
-                borderRadius: "22px",
-                backgroundColor: "var(--lh-hud-glass)",
-                backdropFilter: "blur(10px)",
-                WebkitBackdropFilter: "blur(10px)",
-                boxShadow: "0 4px 0 rgba(0,0,0,0.08)",
+                ...glassSurfaceSx,
               },
         ]}
       >
@@ -193,11 +184,7 @@ export function AppFooter() {
           letterSpacing: "0.05em",
           color: "text.secondary",
           overflowWrap: "anywhere",
-          borderRadius: "22px",
-          backgroundColor: "var(--lh-hud-glass)",
-          backdropFilter: "blur(10px)",
-          WebkitBackdropFilter: "blur(10px)",
-          boxShadow: "0 4px 0 rgba(0,0,0,0.08)",
+          ...glassSurfaceSx,
         }}
       >
         HỒNG HỒNG PHIÊU LƯU KÍ · HÀNH TRÌNH KHÁM PHÁ SỰ SỐNG · KHTN 8

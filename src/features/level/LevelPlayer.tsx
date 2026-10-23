@@ -15,6 +15,7 @@ import type { LevelOutcome, LevelProps } from "@/games/engine/types";
 import { useLeaveGuard } from "@/games/engine/useLeaveGuard";
 import { getLevelComponent } from "@/games/registry";
 import { useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
+import { glassSurfaceSx } from "@/styles/glass";
 import { isStageLocked } from "@/domain/stageClock";
 import { useStageTimer } from "@/features/clock/useStageTimer";
 
@@ -86,6 +87,10 @@ export default function LevelPlayer({
           gap: 1.5,
           flexWrap: "wrap",
           mb: 2,
+          // The ghost button would otherwise sit straight on the page/scene: glass row (spec O11).
+          ...glassSurfaceSx,
+          px: 1.5,
+          py: 1,
         }}
       >
         <ModernButton
