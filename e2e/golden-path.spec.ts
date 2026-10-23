@@ -1,9 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { openTreasure, playChapter1, playChapter2, playChapter3 } from "./helpers/chapters";
 
-test("golden path: welcome -> 3 chapters -> gate -> treasure -> certificate PDF", async ({
-  page,
-}) => {
+test("golden path: welcome -> 3 chapters -> gate -> certificate PDF", async ({ page }) => {
   test.setTimeout(180_000);
 
   await page.goto("/");

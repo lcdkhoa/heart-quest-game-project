@@ -67,11 +67,16 @@ test.describe("Race Clock and Video E2E", () => {
     await page.clock.install();
     await seedProgress(page, playerWatchedChapter1);
     await page.goto("/vuong-quoc-mau/nhiem-vu-1");
+    // Only advance the fake clock once the page has hydrated and the stage timer is live;
+    // time run before that is never counted.
+    await expect(page.getByRole("timer", { name: "Đồng hồ thi đua" })).toContainText("Đang chạy");
     const clockStart = await page.evaluate(() => Date.now());
     await page.clock.runFor(13_000);
-    const hudBefore = await page.getByTestId("race-clock-value").textContent();
-    const totalBefore = parseClockSeconds(hudBefore!);
-    expect(totalBefore).toBeGreaterThanOrEqual(12);
+    const clockValue = page.getByTestId("race-clock-value");
+    await expect
+      .poll(async () => parseClockSeconds((await clockValue.textContent()) ?? ""))
+      .toBeGreaterThanOrEqual(12);
+    const totalBefore = parseClockSeconds((await clockValue.textContent())!);
 
     await page.reload();
     await expect(page.getByTestId("race-clock-value")).toBeVisible();
