@@ -97,12 +97,14 @@ export default function AdventureMap() {
     };
   }, []);
 
-  // Escape key closes hover card, focus remains on currently focused element
+  // Escape key closes hover card, focus remains on currently focused element.
+  // The bottom sheet handles its own Escape (close + restore focus to its node): closing it
+  // here too would re-render between the two window listeners and unregister the sheet's
+  // listener before it runs, dropping focus to <body>.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActivePreviewNodeId(null);
-        setActiveSheetNode(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
