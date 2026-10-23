@@ -791,6 +791,31 @@ test.describe("AC7 phone 375x812", () => {
     }
   }
 
+  // Spec O20 on the welcome page (guest, floating HUD): the guest chip and score are never truncated.
+  for (const width of [375, 360]) {
+    test(`O20: welcome HUD shows the guest chip in full at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto("/");
+      const chip = page.locator("header .MuiChip-root").first();
+      await expect(chip).toBeVisible();
+      await expect(chip).toContainText("Nhà thám hiểm");
+      const m = await page.evaluate(() => {
+        const header = document.querySelector("header")!;
+        const label = header.querySelector(".MuiChip-label")!;
+        const chips = [...header.querySelectorAll(".MuiChip-label")];
+        return {
+          label: label.scrollWidth <= label.clientWidth,
+          all: chips.every((l) => l.scrollWidth <= l.clientWidth),
+          height: header.getBoundingClientRect().height,
+        };
+      });
+      console.log(`[O20] welcome ${width}px: header=${m.height}px`);
+      expect(m.label).toBe(true);
+      expect(m.all).toBe(true);
+      await noHorizontalScroll(page);
+    });
+  }
+
   test("scene art covers the screen with the landscape file (no portrait art yet)", async ({
     page,
   }) => {

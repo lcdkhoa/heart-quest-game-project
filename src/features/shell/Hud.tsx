@@ -166,11 +166,6 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
             <Box sx={{ flex: "none", display: "inline-flex" }}>
               <RaceClock />
             </Box>
-            <Box
-              sx={{ display: audioInDialog ? { xs: "none", md: "inline-flex" } : "inline-flex" }}
-            >
-              <AudioToggles />
-            </Box>
           </Box>
           <Box
             sx={{
@@ -186,6 +181,12 @@ export default function Hud({ floating = false }: { floating?: boolean }) {
               "& .MuiButton-root.hq-hud-btn": { px: { xs: 0, md: 2 } },
             }}
           >
+            {/* Row 1 below md (beside the brand) when there is no profile dialog to move it into. */}
+            <Box
+              sx={{ display: audioInDialog ? { xs: "none", md: "inline-flex" } : "inline-flex" }}
+            >
+              <AudioToggles />
+            </Box>
             {showMap ? (
               <ModernButton
                 className="hq-hud-btn"
