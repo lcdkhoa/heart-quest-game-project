@@ -44,14 +44,18 @@ describe("SCENES", () => {
     }
   });
 
-  it("gives every scene the shared temporary portrait (940x1672) for phones", () => {
+  it("gives every scene its own portrait (-doc, about 9:16) for phones", () => {
+    const seen = new Set<string>();
     for (const id of SCENE_IDS) {
-      expect(SCENES[id].mobile).toEqual({
-        src: "/images/scenes/vuong-quoc-mau-doc.webp",
-        width: 940,
-        height: 1672,
-      });
+      const mobile = SCENES[id].mobile;
+      expect(mobile, id).toBeDefined();
+      expect(mobile!.src, id).toBe(`/images/scenes/${id}-doc.webp`);
+      expect(mobile!.width, id).toBeGreaterThanOrEqual(940);
+      expect(mobile!.width, id).toBeLessThanOrEqual(941);
+      expect(mobile!.height, id).toBe(1672);
+      seen.add(mobile!.src);
     }
+    expect(seen.size).toBe(SCENE_IDS.length);
   });
 
   it("covers every scene that resolveStage can return", () => {

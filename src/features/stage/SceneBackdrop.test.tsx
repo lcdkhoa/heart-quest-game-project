@@ -142,7 +142,7 @@ describe("SceneBackdrop", () => {
     });
   });
 
-  it("offers the shared portrait art through a phone <source>", async () => {
+  it("offers the scene's own portrait art through a phone <source>", async () => {
     await renderAt("/vuong-quoc-mau", withPlayer());
     const source = root().querySelector("picture source")!;
     expect(source.getAttribute("media")).toBe("(max-width: 700px)");

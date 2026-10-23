@@ -27,55 +27,52 @@ export interface SceneDef {
 
 export const DEFAULT_OBJECT_POSITION = "50% 100%";
 /**
- * Measured on the shared temporary portrait `vuong-quoc-mau-doc.webp`: its castle sits at 45 to 60%
- * from the top, centred. Re-measure per scene when the real portraits arrive.
+ * Portraits are 9:16 and phones are taller (about 9:19.5), so `cover` fits the image to the height and
+ * trims the sides: only the horizontal anchor matters. Landmarks sit in the bottom 30 to 40%, centred
+ * except the maze (about 60% across) and the chest (about 75% across), which override it per scene.
  */
 export const DEFAULT_MOBILE_OBJECT_POSITION = "50% 70%";
 
-// One temporary portrait (940x1672) serves every scene on phones until per-scene portraits arrive.
-const SHARED_PORTRAIT: SceneImage = {
-  src: "/images/scenes/vuong-quoc-mau-doc.webp",
-  width: 940,
-  height: 1672,
-};
-
-const RAW_SCENES: Record<SceneId, SceneDef> = {
-  // Landscape art per scene; phones all use the shared temporary portrait.
+const RAW_SCENES = {
+  // Landscape + portrait art per scene (portrait `-doc`, landscape `-ngang`).
   "vuong-quoc-mau": {
     desktop: { src: "/images/scenes/vuong-quoc-mau-ngang.webp", width: 1672, height: 941 },
+    mobile: { src: "/images/scenes/vuong-quoc-mau-doc.webp", width: 940, height: 1672 },
     sky: "var(--lh-scene-sky-vuong-quoc-mau)",
     objectPosition: "15% 60%",
   },
   "phao-dai-mien-dich": {
     desktop: { src: "/images/scenes/phao-dai-mien-dich-ngang.webp", width: 1671, height: 941 },
+    mobile: { src: "/images/scenes/phao-dai-mien-dich-doc.webp", width: 940, height: 1672 },
     sky: "var(--lh-scene-sky-phao-dai-mien-dich)",
     objectPosition: "82% 55%",
   },
   "me-cung-trai-tim": {
     desktop: { src: "/images/scenes/me-cung-trai-tim-ngang.webp", width: 1671, height: 941 },
+    mobile: { src: "/images/scenes/me-cung-trai-tim-doc.webp", width: 941, height: 1672 },
+    mobileObjectPosition: "70% 70%",
     sky: "var(--lh-scene-sky-me-cung-trai-tim)",
     objectPosition: "20% 50%",
   },
   "cua-ai-cuoi": {
     desktop: { src: "/images/scenes/cua-ai-cuoi-ngang.webp", width: 1671, height: 941 },
+    mobile: { src: "/images/scenes/cua-ai-cuoi-doc.webp", width: 941, height: 1672 },
     sky: "var(--lh-scene-sky-cua-ai-cuoi)",
     objectPosition: "50% 60%",
   },
   "kho-bau": {
     desktop: { src: "/images/scenes/kho-bau-ngang.webp", width: 1672, height: 941 },
+    mobile: { src: "/images/scenes/kho-bau-doc.webp", width: 940, height: 1672 },
+    mobileObjectPosition: "80% 70%",
     sky: "var(--lh-scene-sky-kho-bau)",
   },
   "bien-huyet-tuong": {
     desktop: { src: "/images/scenes/bien-huyet-tuong-ngang.webp", width: 1671, height: 941 },
+    mobile: { src: "/images/scenes/bien-huyet-tuong-doc.webp", width: 940, height: 1672 },
     sky: "var(--lh-scene-sky-bien-huyet-tuong)",
   },
-};
+} satisfies Record<SceneId, SceneDef>;
 
-export const SCENES = Object.fromEntries(
-  Object.entries(RAW_SCENES).map(([id, def]) => [
-    id,
-    { ...def, mobile: def.mobile ?? SHARED_PORTRAIT },
-  ]),
-) as Record<SceneId, SceneDef & { mobile: SceneImage }>;
+export const SCENES: Record<SceneId, SceneDef> = RAW_SCENES;
 
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];

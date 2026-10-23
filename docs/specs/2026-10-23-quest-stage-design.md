@@ -121,11 +121,11 @@ User có thể đổi bất kỳ dòng nào. ★ = cần trả lời trước M1
 - Quy cách file:
   - `public/images/scenes/<id>-ngang.webp` (1672×941) và `<id>-doc.webp` (941×1672), q80, mỗi file ≤ 300 KB;
   - `<id>` ∈ `vuong-quoc-mau`, `phao-dai-mien-dich`, `me-cung-trai-tim`, `cua-ai-cuoi`, `kho-bau`, `bien-huyet-tuong`.
-- Tranh thật đã nhận (2026-10-23), cả 6 cảnh có bản ngang 16:9:
+- Tranh thật đã nhận (2026-10-23), cả 6 cảnh có đủ bản ngang 16:9 và bản dọc 9:16:
   - `vuong-quoc-mau-ngang.webp` (S1), `phao-dai-mien-dich-ngang.webp` (S2), `me-cung-trai-tim-ngang.webp` (S3, **đã thay bản sửa**, hồng cầu không còn vẽ như vòng phao), `cua-ai-cuoi-ngang.webp` (S4), `kho-bau-ngang.webp` (S5, thật), `bien-huyet-tuong-ngang.webp` (S6, thật, dùng cho `/ban-do`);
   - màu `sky` (hàng điểm ảnh trên cùng): S1 `#69C2F9`, S2 `#5DBDFA`, S3 `#70C5F4`, S4 `#9AD6F7`, S5 `#5CBEF9`, S6 `#88D2F2`;
   - `object-position` bản ngang giữ như cũ: S1 `15% 60%`, S2 `82% 55%`, S3 `20% 50%`, S4 `50% 60%`; S5, S6 mặc định `50% 100%`.
-- **Một bản dọc tạm dùng chung:** `vuong-quoc-mau-doc.webp` (940×1672) là tranh điện thoại (≤ 700px) của **cả 6 cảnh** cho tới khi có bản dọc riêng từng cảnh. Lâu đài nằm khoảng 45–60% từ trên xuống, giữa ngang, nên `object-position` điện thoại là `50% 70%` (`DEFAULT_MOBILE_OBJECT_POSITION`, trường `mobileObjectPosition` ghi đè theo cảnh). **Phải đo lại khi có bản dọc thật.** Màu `sky` chỉ có một giá trị mỗi cảnh (của bản ngang), điện thoại dùng chung.
+- **Bản dọc riêng từng cảnh** (940×1672, S3 và S4 là 941×1672): `<id>-doc.webp` cho cả 6 cảnh, là tranh điện thoại (≤ 700px); không còn bản dọc dùng chung. Điện thoại cao hơn 9:16 nên `cover` khớp chiều cao và cắt hai bên, chỉ toạ độ ngang có tác dụng. Điểm mốc nằm ở khoảng 30–40% dưới cùng. `object-position` điện thoại (`DEFAULT_MOBILE_OBJECT_POSITION` = `50% 70%`, `mobileObjectPosition` ghi đè theo cảnh): S1, S2, S4, S6 mặc định `50% 70%`; S3 (mê cung lệch phải, khoảng 60% ngang) `70% 70%`; S5 (rương lệch phải, khoảng 75% ngang) `80% 70%`. Màu `sky` chỉ có một giá trị mỗi cảnh (của bản ngang), điện thoại dùng chung.
 - Không còn ảnh tạm: thư mục `public/images/scenes/tam/` đã xóa; khả năng `tempBlur` trong registry vẫn giữ (không cảnh nào dùng). Ảnh gốc `chapter.image` vẫn dùng ở banner và bản đồ.
 
 ## 6. Tiêu chí chấp nhận

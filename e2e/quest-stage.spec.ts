@@ -909,7 +909,7 @@ test.describe("AC7 phone 375x812", () => {
     });
   }
 
-  test("scene art covers the screen with the shared portrait file", async ({ page }) => {
+  test("scene art covers the screen with the scene's own portrait file", async ({ page }) => {
     await seedProgress(page, allChaptersClearedProgress());
     await page.goto("/vuong-quoc-mau");
     await ready(page, "vuong-quoc-mau");
@@ -924,6 +924,30 @@ test.describe("AC7 phone 375x812", () => {
       "/images/scenes/vuong-quoc-mau-doc.webp",
     );
   });
+
+  // Every scene has its own portrait and its own horizontal anchor (sceneRegistry.ts).
+  const PORTRAITS = [
+    { path: "/vuong-quoc-mau", scene: "vuong-quoc-mau", position: "50% 70%", full: false },
+    { path: "/phao-dai-mien-dich", scene: "phao-dai-mien-dich", position: "50% 70%", full: false },
+    { path: "/me-cung-trai-tim", scene: "me-cung-trai-tim", position: "70% 70%", full: false },
+    { path: "/cua-ai-cuoi", scene: "cua-ai-cuoi", position: "50% 70%", full: false },
+    { path: "/kho-bau", scene: "kho-bau", position: "80% 70%", full: true },
+    { path: "/ban-do", scene: "bien-huyet-tuong", position: "50% 70%", full: false },
+  ];
+  for (const p of PORTRAITS) {
+    test(`${p.path} loads ${p.scene}-doc.webp on a phone`, async ({ page }) => {
+      // The treasure route needs a solved gate; the others only need the three chapters cleared.
+      await seedProgress(page, p.full ? completedProgress() : allChaptersClearedProgress());
+      await seedMapSeen(page, 3);
+      await page.goto(p.path);
+      await ready(page, p.scene);
+      const img = page.locator(`[data-scene-layer='${p.scene}'] img`);
+      await expect(img).toHaveCSS("object-position", p.position);
+      await expect
+        .poll(() => img.evaluate((el) => (el as HTMLImageElement).currentSrc))
+        .toContain(`/images/scenes/${p.scene}-doc.webp`);
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------------------
