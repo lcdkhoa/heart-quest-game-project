@@ -25,7 +25,7 @@ import { PageHeading } from "@/features/shell/RouteGuard";
 import { shuffle } from "@/games/engine/rng";
 import { useProgress, useProgressDispatch } from "@/storage/ProgressProvider";
 import { tokens } from "@/styles/color";
-import GateScene, { EMBLEM_SLOTS, GATE_VIEWBOX } from "./GateScene";
+import GateScene, { EMBLEM_CENTER, EMBLEM_SLOTS, GATE_VIEWBOX } from "./GateScene";
 import { useSparks } from "./useSparks";
 
 const HINT_START = "Hãy chọn bảo vật đầu tiên!";
@@ -151,7 +151,7 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
   // ---- energy beams: filled socket → its emblem slot (wide layouts only) ----
   const measureBeams = useCallback(() => {
     const stage = stageRef.current;
-    const gate = stage?.querySelector("svg[data-testid='gate-scene']");
+    const gate = stage?.querySelector("[data-testid='gate-scene']");
     if (!stage || !gate) return;
     const box = stage.getBoundingClientRect();
     const g = gate.getBoundingClientRect();
@@ -253,12 +253,12 @@ function Gate({ rng, alreadySolved }: { rng: () => number; alreadySolved: boolea
         play("fanfare");
         setOpen(true);
         setCelebrate(true);
-        const g = stageRef.current?.querySelector("svg[data-testid='gate-scene']");
+        const g = stageRef.current?.querySelector("[data-testid='gate-scene']");
         const r = g?.getBoundingClientRect();
         if (r) {
           burst(
-            r.left + (300 / GATE_VIEWBOX.width) * r.width,
-            r.top + (192 / GATE_VIEWBOX.height) * r.height,
+            r.left + (EMBLEM_CENTER.x / GATE_VIEWBOX.width) * r.width,
+            r.top + (EMBLEM_CENTER.y / GATE_VIEWBOX.height) * r.height,
             "#F6D27A",
             70,
             1.4,
