@@ -120,6 +120,12 @@ User có thể đổi bất kỳ dòng nào. ★ = cần trả lời trước M1
 - Quy cách file:
   - `public/images/scenes/<id>-ngang.webp` (1672×941) và `<id>-doc.webp` (941×1672), q80, mỗi file ≤ 300 KB;
   - `<id>` ∈ `vuong-quoc-mau`, `phao-dai-mien-dich`, `me-cung-trai-tim`, `cua-ai-cuoi`, `kho-bau`, `bien-huyet-tuong`.
+- Tranh thật đã nhận (2026-10-23), chỉ có bản ngang 16:9:
+  - `vuong-quoc-mau-ngang.webp` (S1), `phao-dai-mien-dich-ngang.webp` (S2), `me-cung-trai-tim-ngang.webp` (S3), `cua-ai-cuoi-ngang.webp` (S4);
+  - **S3 là bản tạm user chấp nhận:** hồng cầu trên dòng máu vẽ như vòng phao (giữa lõm sâu, nhìn như thủng lỗ), sai so với `SKILL.md`. User sẽ gửi bản thay;
+  - chưa có bản dọc 9:16: điện thoại dùng tranh ngang `object-fit: cover`, `object-position` theo cảnh để giữ địa danh (S1 lâu đài trái ≈ `15% 60%`, S2 pháo đài phải ≈ `82% 55%`, S3 mê cung trái ≈ `20% 50%`, S4 giữa `50% 60%`);
+  - màu `sky` (hàng điểm ảnh trên cùng): S1 `#69C2F9`, S2 `#5DBDFA`, S3 `#6DC7FB`, S4 `#9AD6F7`.
+- S5 kho báu, S6 biển huyết tương: chưa có, dùng ảnh tạm làm mờ.
 - Ảnh tạm chép vào `public/images/scenes/tam/`, không xóa ảnh gốc (`chapter.image` vẫn dùng ở banner và bản đồ).
 
 ## 6. Tiêu chí chấp nhận
