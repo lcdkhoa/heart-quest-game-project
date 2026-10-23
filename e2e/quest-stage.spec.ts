@@ -542,19 +542,22 @@ test.describe("AC5 gate", () => {
             expect(lBox.y + lBox.height, "lock on screen").toBeLessThanOrEqual(vp.height);
             if (i === 0) expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
-            // The previous lock's sparks must have faded so only this drop paints the canvas.
-            await canvas.evaluate(async (cv) => {
-              const el = cv as HTMLCanvasElement;
-              const ctx = el.getContext("2d")!;
-              const t0 = performance.now();
-              while (performance.now() - t0 < 4000) {
-                const d = ctx.getImageData(0, 0, el.width, el.height).data;
-                let any = false;
-                for (let k = 3; k < d.length; k += 16) if (d[k] > 0) any = true;
-                if (!any) return;
-                await new Promise((r) => requestAnimationFrame(r));
-              }
-            });
+            // The previous lock's sparks, and the dust the pointer sheds over the door while dragging,
+            // must have faded so only this drop paints the canvas.
+            const waitCanvasEmpty = () =>
+              canvas.evaluate(async (cv) => {
+                const el = cv as HTMLCanvasElement;
+                const ctx = el.getContext("2d")!;
+                const t0 = performance.now();
+                while (performance.now() - t0 < 4000) {
+                  const d = ctx.getImageData(0, 0, el.width, el.height).data;
+                  let any = false;
+                  for (let k = 3; k < d.length; k += 16) if (d[k] > 0) any = true;
+                  if (!any) return;
+                  await new Promise((r) => requestAnimationFrame(r));
+                }
+              });
+            await waitCanvasEmpty();
 
             const from = { x: rBox.x + rBox.width / 2, y: rBox.y + rBox.height / 2 };
             const to = { x: lBox.x + lBox.width / 2, y: lBox.y + lBox.height / 2 };
@@ -578,69 +581,99 @@ test.describe("AC5 gate", () => {
                   touchPoints: pt(p),
                 });
               }
-              await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
             } else {
               await page.mouse.move(from.x, from.y);
               await page.mouse.down();
               for (const p of path) await page.mouse.move(p.x, p.y);
-              await page.mouse.up();
             }
 
-            await expect(lock).toHaveAttribute("data-state", "open");
-
-            // Sparks are painted on the fixed canvas around the (scrolled) lock socket.
+            await waitCanvasEmpty();
+            // Sparks are painted on the fixed canvas around the (scrolled) lock socket. The sampler is
+            // installed in the page and confirmed running BEFORE the pointer is released (a bare
+            // locator.evaluate resolves the element asynchronously, so the drop could otherwise land
+            // first). It measures the burst at birth: only pixels that were not lit in the previous frame
+            // count, so the fairy dust the pointer sheds over the ready door (a few sparks per frame,
+            // which can appear before the burst once the layout shifts under the pointer) is ignored,
+            // and the burst is the first frame that lights a large number of new pixels. The best frame
+            // of its first 100 ms is kept, before the sparks fan out and fall.
             // Dropping the last relic removes the tray; the shorter page can clamp the scroll and move
-            // the lock row while the burst is already in the air. So the burst is placed where the
-            // socket was or where it ends up: keep the best frame of the first 400 ms of sparks.
-            const spread = await canvas.evaluate(
-              async (cv, arg) => {
+            // the lock row, so the burst is anchored to wherever the socket was since before the drop.
+            const started = canvas.evaluate(
+              (cv, arg) => {
                 const el = cv as HTMLCanvasElement;
                 const ctx = el.getContext("2d")!;
-                const t0 = performance.now();
-                let first = 0;
-                let best = { n: 0, off: Infinity, before: Infinity, now: Infinity };
-                while (performance.now() - t0 < 3000) {
-                  const w = el.width;
-                  const h = el.height;
-                  const data = ctx.getImageData(0, 0, w, h).data;
-                  const k = w / window.innerWidth;
-                  let n = 0;
-                  let sx = 0;
-                  let sy = 0;
-                  for (let y = 0; y < h; y += 2) {
-                    for (let x = 0; x < w; x += 2) {
-                      if (data[(y * w + x) * 4 + 3] > 40) {
-                        n++;
-                        sx += x / k;
-                        sy += y / k;
+                const run = async () => {
+                  const t0 = performance.now();
+                  let first = 0;
+                  let prev: Uint8Array | null = null;
+                  const seen: { x: number; y: number }[] = [{ ...arg.before }];
+                  let best = { n: 0, off: Infinity, before: Infinity, now: Infinity };
+                  while (performance.now() - t0 < 8000) {
+                    const w = el.width;
+                    const h = el.height;
+                    const data = ctx.getImageData(0, 0, w, h).data;
+                    const k = w / window.innerWidth;
+                    const lit = new Uint8Array(Math.ceil(w / 2) * Math.ceil(h / 2));
+                    let n = 0;
+                    let sx = 0;
+                    let sy = 0;
+                    for (let y = 0, i = 0; y < h; y += 2) {
+                      for (let x = 0; x < w; x += 2, i++) {
+                        if (data[(y * w + x) * 4 + 3] > 40) {
+                          lit[i] = 1;
+                          if (prev && !prev[i]) {
+                            n++;
+                            sx += x / k;
+                            sy += y / k;
+                          }
+                        }
                       }
                     }
-                  }
-                  if (n > 12) {
-                    first ||= performance.now();
+                    prev = lit;
                     const r = document.querySelector(arg.sel)!.getBoundingClientRect();
-                    const dBefore = Math.hypot(sx / n - arg.before.x, sy / n - arg.before.y);
-                    const dNow = Math.hypot(
-                      sx / n - (r.x + r.width / 2),
-                      sy / n - (r.y + r.height / 2),
-                    );
-                    const off = Math.min(dBefore, dNow);
-                    if (off < best.off) best = { n, off, before: dBefore, now: dNow };
+                    seen.push({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+                    if (n > 40) {
+                      first ||= performance.now();
+                      const dBefore = Math.hypot(sx / n - arg.before.x, sy / n - arg.before.y);
+                      const dNow = Math.hypot(sx / n - seen.at(-1)!.x, sy / n - seen.at(-1)!.y);
+                      // The burst is anchored to the socket as it was when the flight started, so any
+                      // position the socket held since before the drop is a valid anchor.
+                      const off = Math.min(
+                        ...seen.map((q) => Math.hypot(sx / n - q.x, sy / n - q.y)),
+                      );
+                      if (off < best.off) best = { n, off, before: dBefore, now: dNow };
+                    }
+                    if (first && performance.now() - first > 100) break;
+                    await new Promise((r) => requestAnimationFrame(r));
                   }
-                  if (first && performance.now() - first > 400) break;
-                  await new Promise((r) => requestAnimationFrame(r));
-                }
-                return best;
+                  return best;
+                };
+                (window as unknown as { __gateSpark: Promise<unknown> }).__gateSpark = run();
               },
               { sel: socketSel, before },
+            );
+            await started;
+            if (cdp) {
+              await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+            } else {
+              await page.mouse.up();
+            }
+            await expect(lock).toHaveAttribute("data-state", "open");
+            const spread = await page.evaluate(
+              () =>
+                (
+                  window as unknown as {
+                    __gateSpark: Promise<{ n: number; off: number; before: number; now: number }>;
+                  }
+                ).__gateSpark,
             );
             console.log(
               `[AC5] ${vp.name}/${input} lock ${i}: spark px=${spread.n}, best offset from the socket=${spread.off.toFixed(0)}px (before drop ${spread.before.toFixed(0)}, after layout ${spread.now.toFixed(0)})`,
             );
-            expect(spread.n).toBeGreaterThan(12);
-            // Sparks fan out and fall, and the last drop also shifts the page, so the last lock reads up to
-            // ~75px. A burst anchored to the wrong frame (scroll offset) misses by 130px or more.
-            expect(spread.off).toBeLessThan(100);
+            expect(spread.n).toBeGreaterThan(40);
+            // Measured at birth the offset is a few px; a burst anchored to the wrong frame (scroll
+            // offset) misses by 130px or more.
+            expect(spread.off).toBeLessThan(60);
           }
 
           // Door: the confetti layer is fixed to the viewport even though the page is scrolled.
