@@ -782,6 +782,9 @@
     { "id":"D-91", "date":"2026-10-23", "decision":"**Tài liệu hướng dẫn chơi cho học sinh (theo yêu cầu ban giám hiệu).** `docs/huong-dan/index.html`: bìa (tên game, KHTN 8, giáo viên thực hiện), 30 bước tuần tự từ màn chào → 3 chương → Cửa ải cuối → giấy chứng nhận, giọng \"cô – các em\", mỗi bước một ảnh lúc **vừa vào màn** kèm lời dẫn; bảng điểm/danh hiệu ở cuối. Dàn trang A4 dọc, in/lưu PDF bằng trình duyệt (21 trang). Ảnh Full HD 1920×1080 (JPEG q82, `docs/huong-dan/img/`) chụp tự động bằng `guide/capture.spec.ts` (`npx playwright test -c guide`), người chơi mẫu \"Nguyễn Văn A – 8B\".",
       "notes":"Bộ chơi `e2e/helpers/chapters.ts` nhận thêm hook tùy chọn `shot` (mặc định no-op) để chụp ở từng mốc, nên ảnh và test e2e dùng chung một đường đáp án. Cố ý **không** chụp trạng thái đã giải (lộ đáp án), không chụp video/khung chơi lặp lại của chương 2–3. Config riêng `guide/` để `npm run test:e2e` không ghi đè ảnh; biến `PW_CHROMIUM` cho máy có Chromium khác bản Playwright. Khi UI đổi thì chạy lại script chụp và rà lời dẫn.",
       "tags":["Docs","Testing"] },
+    { "id":"D-92", "date":"2026-10-23", "decision":"**Xuất bản PDF chính thức của hướng dẫn chơi.** `docs/huong-dan/huong-dan-choi.pdf` (A4 dọc, 18 trang) sinh bằng `guide/export-pdf.spec.ts` (`npx playwright test -c guide export-pdf`). Khi in, ảnh thu còn 82% bề ngang để mỗi trang chứa hai bước. Tên giáo viên giữ đúng như user xác nhận: \"Lê Thị Cẫm Tú\" (dấu ngã).",
+      "notes":"Config `guide/` chạy `workers: 1` để chụp ảnh xong mới xuất PDF khi chạy cả thư mục. Xuất PDF cần mạng tới Google Fonts (Baloo 2, Be Vietnam Pro); không có mạng thì PDF rơi về font hệ thống. Nhớ xuất lại PDF sau mỗi lần sửa `index.html` hoặc chụp lại ảnh.",
+      "tags":["Docs"] },
   ];
 
   // <</DECISIONS>>

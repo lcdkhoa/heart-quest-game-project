@@ -6,6 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: ".",
+  // capture.spec.ts must finish before export-pdf.spec.ts lays the screenshots out.
+  workers: 1,
   projects: [
     {
       name: "chromium",
