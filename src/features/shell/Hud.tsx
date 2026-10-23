@@ -10,12 +10,10 @@ import ModernChip from "@/components/ModernChip";
 import { stageColumnSx } from "@/components/PageContainer";
 import { totalScore } from "@/domain/scoring";
 import RaceClock from "@/features/clock/RaceClock";
+import { LEVEL_ROUTE } from "@/features/stage/stageRoutes";
 import { glassSurfaceSx } from "@/styles/glass";
 import { useProgress } from "@/storage/ProgressProvider";
 import ProfileDialog from "./ProfileDialog";
-
-/** Level routes have their own guarded "Trở về bản đồ" (leave dialog); the HUD shortcut would bypass it. */
-const LEVEL_ROUTE = /^\/[^/]+\/nhiem-vu-\d+$/;
 
 /**
  * `floating` is the glass HUD the welcome page renders inside its painted stage;
