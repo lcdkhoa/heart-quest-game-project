@@ -1,6 +1,6 @@
 # Heart Quest: khung trang chung QuestStage và cảnh nền theo nhiệm vụ (2026-10-23)
 
-**Trạng thái:** bản nháp, chờ user duyệt §3 (các dòng ★ phải chốt trước M1).
+**Trạng thái:** user duyệt 2026-10-23, nhận toàn bộ mặc định §3 (O1–O5 ★ và O6–O19).
 
 **Nguồn:**
 - user phản hồi: màn chào có nền đẹp, các màn khác nền nhợt; container lúc to lúc nhỏ;
@@ -63,6 +63,9 @@ User có thể đổi bất kỳ dòng nào. ★ = cần trả lời trước M1
 | O14 | Làm mờ ảnh tạm | CSS `filter: blur(10px)` + `scale(1.06)` **trên lớp ảnh nền** (không phải tổ tiên của nội dung). Bỏ khi có tranh thật. |
 | O15 | Footer | Bỏ viền trên, chữ nằm trong viên kính căn theo cột 1200. |
 | O16 | HUD che phần tử khi Tab | `html { scroll-padding-top: var(--lh-hud-offset) }`. |
+| O17 | Vùng chạm trên điện thoại | Mọi nút trên HUD kính, footer và bề mặt kính mới ≥ 44×44px; không đặt hai nút chạm sát nhau dưới 8px. |
+| O18 | Tranh dọc khi đổi hướng máy | `<source>` theo `(max-width: 700px)` như màn chào (`MOBILE_Q`); lớp nền `100lvh` để không hở khi thanh địa chỉ co giãn; `object-position` mặc định canh đáy (địa danh nằm ở 25% dưới tranh dọc). Điện thoại xoay ngang (chiều cao < 500px) dùng tranh ngang, HUD không dính. |
+| O19 | Hiệu năng máy yếu | Không animate gì trên lớp nền ngoài cross-fade khi đổi cảnh; không `backdrop-filter` trên phần tử phủ toàn màn (chỉ dùng ở viên HUD/kính nhỏ). |
 
 ## 4. Kiến trúc
 
