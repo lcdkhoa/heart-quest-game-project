@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useReducedMotion } from "@/components/icons";
 import { canAccess } from "@/domain/progression";
 import { useProgress } from "@/storage/ProgressProvider";
-import { DEFAULT_OBJECT_POSITION, SCENES } from "./sceneRegistry";
+import { DEFAULT_MOBILE_OBJECT_POSITION, DEFAULT_OBJECT_POSITION, SCENES } from "./sceneRegistry";
 import { resolveStage, type SceneId, type StageVeil } from "./stageRoutes";
 
 // Full-screen painted scene behind every quest screen (docs/specs/2026-10-23-quest-stage-design.md §4).
@@ -171,6 +171,10 @@ function SceneLayer({
             height: "100%",
             objectFit: "cover",
             objectPosition: scene.objectPosition ?? DEFAULT_OBJECT_POSITION,
+            // Same breakpoint as the portrait <source>: the portrait art needs its own anchor.
+            [`@media ${MOBILE_Q}`]: {
+              objectPosition: scene.mobileObjectPosition ?? DEFAULT_MOBILE_OBJECT_POSITION,
+            },
             // Temporary art only (O14): the blur lives on the image, never on an ancestor of content.
             ...(scene.tempBlur
               ? { filter: "blur(10px) saturate(1.08)", transform: "scale(1.06)" }

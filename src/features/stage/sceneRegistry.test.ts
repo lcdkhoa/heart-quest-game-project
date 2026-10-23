@@ -37,10 +37,21 @@ describe("SCENES", () => {
     expect(readFileSync(SEMANTIC, "utf8")).toContain(`"${token}"`);
   });
 
-  it("flags the temporary art (kho-bau, bien-huyet-tuong) and only that", () => {
-    const temp = SCENE_IDS.filter((id) => SCENES[id].tempBlur).sort();
-    expect(temp).toEqual(["bien-huyet-tuong", "kho-bau"]);
-    for (const id of temp) expect(SCENES[id].desktop.src).toContain("/scenes/tam/");
+  it("uses real art everywhere: no scene is flagged temporary and nothing points at tam/", () => {
+    for (const id of SCENE_IDS) {
+      expect(SCENES[id].tempBlur, id).toBeFalsy();
+      expect(SCENES[id].desktop.src, id).not.toContain("/scenes/tam/");
+    }
+  });
+
+  it("gives every scene the shared temporary portrait (940x1672) for phones", () => {
+    for (const id of SCENE_IDS) {
+      expect(SCENES[id].mobile).toEqual({
+        src: "/images/scenes/vuong-quoc-mau-doc.webp",
+        width: 940,
+        height: 1672,
+      });
+    }
   });
 
   it("covers every scene that resolveStage can return", () => {

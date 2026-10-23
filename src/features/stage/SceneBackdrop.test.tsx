@@ -132,16 +132,23 @@ describe("SceneBackdrop", () => {
     expect(images()).toHaveLength(0);
   });
 
-  it("blurs only the image layer of temporary art and uses the denser veil", async () => {
+  it("shows the real map art unblurred under the normal veil", async () => {
     await renderAt("/ban-do", withPlayer());
     expect(root()).toHaveAttribute("data-scene", "bien-huyet-tuong");
-    expect(srcOf(images()[0])).toContain("/images/scenes/tam/ban-do-ngang.webp");
-    expect(images()[0]).toHaveStyle({ filter: "blur(10px) saturate(1.08)" });
-    expect(layers()[0]).not.toHaveStyle({ filter: "blur(10px) saturate(1.08)" });
-    expect(root()).not.toHaveStyle({ filter: "blur(10px) saturate(1.08)" });
+    expect(srcOf(images()[0])).toContain("/images/scenes/bien-huyet-tuong-ngang.webp");
+    expect(images()[0]).not.toHaveStyle({ filter: "blur(10px) saturate(1.08)" });
     expect(screen.getByTestId("scene-veil")).toHaveStyle({
-      backgroundColor: "var(--lh-veil-moment-temp)",
+      backgroundColor: "var(--lh-veil-moment)",
     });
+  });
+
+  it("offers the shared portrait art through a phone <source>", async () => {
+    await renderAt("/vuong-quoc-mau", withPlayer());
+    const source = root().querySelector("picture source")!;
+    expect(source.getAttribute("media")).toBe("(max-width: 700px)");
+    expect(decodeURIComponent(source.getAttribute("srcset") ?? "")).toContain(
+      "/images/scenes/vuong-quoc-mau-doc.webp",
+    );
   });
 
   it("does not blur painted art", async () => {

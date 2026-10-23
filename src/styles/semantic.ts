@@ -207,10 +207,10 @@ export function semanticCssVars(): Record<string, string> {
     // temporary images and are re-measured when their painted scenes arrive (M3).
     "--lh-scene-sky-vuong-quoc-mau": "#69C2F9",
     "--lh-scene-sky-phao-dai-mien-dich": "#5DBDFA",
-    "--lh-scene-sky-me-cung-trai-tim": "#6DC7FB",
+    "--lh-scene-sky-me-cung-trai-tim": "#70C5F4",
     "--lh-scene-sky-cua-ai-cuoi": "#9AD6F7",
-    "--lh-scene-sky-kho-bau": "#FEBD49",
-    "--lh-scene-sky-bien-huyet-tuong": "#F79547",
+    "--lh-scene-sky-kho-bau": "#5CBEF9",
+    "--lh-scene-sky-bien-huyet-tuong": "#88D2F2",
     // Height the sticky glass HUD occupies, used by `scroll-padding-top` (O16): HUD <= 64px + 8px gap.
     "--lh-hud-offset": "72px",
   };

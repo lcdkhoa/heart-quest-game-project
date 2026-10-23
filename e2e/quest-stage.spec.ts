@@ -351,7 +351,7 @@ test.describe("AC3 locked scenes", () => {
     { path: "/me-cung-trai-tim/nhiem-vu-1", forbidden: ["me-cung-trai-tim-ngang"] },
     { path: "/cua-ai-cuoi", forbidden: ["cua-ai-cuoi-ngang"] },
     // /kho-bau redirects to the gate and then to the map: neither S4 nor S5 may be fetched.
-    { path: "/kho-bau", forbidden: ["tam/kho-bau", "cua-ai-cuoi-ngang"] },
+    { path: "/kho-bau", forbidden: ["kho-bau-ngang", "cua-ai-cuoi-ngang"] },
   ];
 
   for (const { path, forbidden } of LOCKED) {
@@ -365,7 +365,9 @@ test.describe("AC3 locked scenes", () => {
       await expect(page).toHaveURL(/\/ban-do$/);
       await ready(page, "bien-huyet-tuong");
       // Positive control: the allowed map scene is requested by the same listener.
-      await expect.poll(() => requested.some((u) => u.includes("tam/ban-do-ngang"))).toBe(true);
+      await expect
+        .poll(() => requested.some((u) => u.includes("bien-huyet-tuong-ngang")))
+        .toBe(true);
       for (const f of forbidden) {
         expect(
           requested.filter((u) => u.includes(f)),
@@ -816,21 +818,19 @@ test.describe("AC7 phone 375x812", () => {
     });
   }
 
-  test("scene art covers the screen with the landscape file (no portrait art yet)", async ({
-    page,
-  }) => {
+  test("scene art covers the screen with the shared portrait file", async ({ page }) => {
     await seedProgress(page, allChaptersClearedProgress());
     await page.goto("/vuong-quoc-mau");
     await ready(page, "vuong-quoc-mau");
     const img = page.locator("[data-scene-layer='vuong-quoc-mau'] img");
     await expect(img).toHaveCSS("object-fit", "cover");
-    await expect(img).toHaveCSS("object-position", "15% 60%");
+    await expect(img).toHaveCSS("object-position", "50% 70%");
     const box = (await img.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(375);
     expect(box.height).toBeGreaterThanOrEqual(812);
     // `src` has no query: images are unoptimized (next.config.ts).
     expect(await img.evaluate((el) => (el as HTMLImageElement).currentSrc)).toContain(
-      "/images/scenes/vuong-quoc-mau-ngang.webp",
+      "/images/scenes/vuong-quoc-mau-doc.webp",
     );
   });
 });

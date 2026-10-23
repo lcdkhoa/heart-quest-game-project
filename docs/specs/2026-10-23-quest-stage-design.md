@@ -121,13 +121,12 @@ User có thể đổi bất kỳ dòng nào. ★ = cần trả lời trước M1
 - Quy cách file:
   - `public/images/scenes/<id>-ngang.webp` (1672×941) và `<id>-doc.webp` (941×1672), q80, mỗi file ≤ 300 KB;
   - `<id>` ∈ `vuong-quoc-mau`, `phao-dai-mien-dich`, `me-cung-trai-tim`, `cua-ai-cuoi`, `kho-bau`, `bien-huyet-tuong`.
-- Tranh thật đã nhận (2026-10-23), chỉ có bản ngang 16:9:
-  - `vuong-quoc-mau-ngang.webp` (S1), `phao-dai-mien-dich-ngang.webp` (S2), `me-cung-trai-tim-ngang.webp` (S3), `cua-ai-cuoi-ngang.webp` (S4);
-  - **S3 là bản tạm user chấp nhận:** hồng cầu trên dòng máu vẽ như vòng phao (giữa lõm sâu, nhìn như thủng lỗ), sai so với `SKILL.md`. User sẽ gửi bản thay;
-  - chưa có bản dọc 9:16: điện thoại dùng tranh ngang `object-fit: cover`, `object-position` theo cảnh để giữ địa danh (S1 lâu đài trái ≈ `15% 60%`, S2 pháo đài phải ≈ `82% 55%`, S3 mê cung trái ≈ `20% 50%`, S4 giữa `50% 60%`);
-  - màu `sky` (hàng điểm ảnh trên cùng): S1 `#69C2F9`, S2 `#5DBDFA`, S3 `#6DC7FB`, S4 `#9AD6F7`.
-- S5 kho báu, S6 biển huyết tương: chưa có, dùng ảnh tạm làm mờ.
-- Ảnh tạm chép vào `public/images/scenes/tam/`, không xóa ảnh gốc (`chapter.image` vẫn dùng ở banner và bản đồ).
+- Tranh thật đã nhận (2026-10-23), cả 6 cảnh có bản ngang 16:9:
+  - `vuong-quoc-mau-ngang.webp` (S1), `phao-dai-mien-dich-ngang.webp` (S2), `me-cung-trai-tim-ngang.webp` (S3, **đã thay bản sửa**, hồng cầu không còn vẽ như vòng phao), `cua-ai-cuoi-ngang.webp` (S4), `kho-bau-ngang.webp` (S5, thật), `bien-huyet-tuong-ngang.webp` (S6, thật, dùng cho `/ban-do`);
+  - màu `sky` (hàng điểm ảnh trên cùng): S1 `#69C2F9`, S2 `#5DBDFA`, S3 `#70C5F4`, S4 `#9AD6F7`, S5 `#5CBEF9`, S6 `#88D2F2`;
+  - `object-position` bản ngang giữ như cũ: S1 `15% 60%`, S2 `82% 55%`, S3 `20% 50%`, S4 `50% 60%`; S5, S6 mặc định `50% 100%`.
+- **Một bản dọc tạm dùng chung:** `vuong-quoc-mau-doc.webp` (940×1672) là tranh điện thoại (≤ 700px) của **cả 6 cảnh** cho tới khi có bản dọc riêng từng cảnh. Lâu đài nằm khoảng 45–60% từ trên xuống, giữa ngang, nên `object-position` điện thoại là `50% 70%` (`DEFAULT_MOBILE_OBJECT_POSITION`, trường `mobileObjectPosition` ghi đè theo cảnh). **Phải đo lại khi có bản dọc thật.** Màu `sky` chỉ có một giá trị mỗi cảnh (của bản ngang), điện thoại dùng chung.
+- Không còn ảnh tạm: thư mục `public/images/scenes/tam/` đã xóa; khả năng `tempBlur` trong registry vẫn giữ (không cảnh nào dùng). Ảnh gốc `chapter.image` vẫn dùng ở banner và bản đồ.
 
 ## 6. Tiêu chí chấp nhận
 

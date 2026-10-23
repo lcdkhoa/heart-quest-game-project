@@ -1,9 +1,9 @@
 import type { SceneId } from "./stageRoutes";
 
 // One entry per quest-stage scene (docs/specs/2026-10-23-quest-stage-design.md §4.1, §5).
-// Swapping temporary art for painted art touches only this file and `public/images/scenes/`:
-// drop the `tam/` path, delete `tempBlur`, add `mobile` when a 9:16 version exists, and
-// re-measure `--lh-scene-sky-<id>` (src/styles/semantic.ts) from the top pixel row.
+// Swapping art touches only this file and `public/images/scenes/`: point `desktop`/`mobile` at the
+// new file and re-measure `--lh-scene-sky-<id>` (src/styles/semantic.ts) from the top pixel row.
+// `tempBlur` is kept as a capability for future placeholder art; no scene uses it now.
 
 export interface SceneImage {
   src: string;
@@ -13,20 +13,34 @@ export interface SceneImage {
 
 export interface SceneDef {
   desktop: SceneImage;
-  /** Portrait (9:16) art for phones. Missing = phones use `desktop` with `object-fit: cover`. */
+  /** Portrait (9:16) art for phones (max-width 700px). Missing = phones use `desktop` with `object-fit: cover`. */
   mobile?: SceneImage;
   /** Colour shown before the image loads (the top edge of the art). */
   sky: string;
   /** Temporary art: blurred on the image layer and covered by the denser `moment-temp` veil (O9, O14). */
   tempBlur?: boolean;
-  /** `object-position` of the image (one value for both sources); default keeps the bottom edge. */
+  /** `object-position` of the landscape image; default keeps the bottom edge. */
   objectPosition?: string;
+  /** `object-position` of the portrait image on phones; default `DEFAULT_MOBILE_OBJECT_POSITION`. */
+  mobileObjectPosition?: string;
 }
 
 export const DEFAULT_OBJECT_POSITION = "50% 100%";
+/**
+ * Measured on the shared temporary portrait `vuong-quoc-mau-doc.webp`: its castle sits at 45 to 60%
+ * from the top, centred. Re-measure per scene when the real portraits arrive.
+ */
+export const DEFAULT_MOBILE_OBJECT_POSITION = "50% 70%";
 
-export const SCENES: Record<SceneId, SceneDef> = {
-  // S1 to S3: landscape art only. objectPosition keeps the landmark in view when phones crop to portrait.
+// One temporary portrait (940x1672) serves every scene on phones until per-scene portraits arrive.
+const SHARED_PORTRAIT: SceneImage = {
+  src: "/images/scenes/vuong-quoc-mau-doc.webp",
+  width: 940,
+  height: 1672,
+};
+
+const RAW_SCENES: Record<SceneId, SceneDef> = {
+  // Landscape art per scene; phones all use the shared temporary portrait.
   "vuong-quoc-mau": {
     desktop: { src: "/images/scenes/vuong-quoc-mau-ngang.webp", width: 1672, height: 941 },
     sky: "var(--lh-scene-sky-vuong-quoc-mau)",
@@ -37,7 +51,6 @@ export const SCENES: Record<SceneId, SceneDef> = {
     sky: "var(--lh-scene-sky-phao-dai-mien-dich)",
     objectPosition: "82% 55%",
   },
-  // Known issue: the red cells on the stream are painted as rings (spec §5); the user will send a replacement.
   "me-cung-trai-tim": {
     desktop: { src: "/images/scenes/me-cung-trai-tim-ngang.webp", width: 1671, height: 941 },
     sky: "var(--lh-scene-sky-me-cung-trai-tim)",
@@ -48,17 +61,21 @@ export const SCENES: Record<SceneId, SceneDef> = {
     sky: "var(--lh-scene-sky-cua-ai-cuoi)",
     objectPosition: "50% 60%",
   },
-  // S5 and S6: temporary art (O10), blurred until painted scenes arrive.
   "kho-bau": {
-    desktop: { src: "/images/scenes/tam/kho-bau.webp", width: 640, height: 360 },
+    desktop: { src: "/images/scenes/kho-bau-ngang.webp", width: 1672, height: 941 },
     sky: "var(--lh-scene-sky-kho-bau)",
-    tempBlur: true,
   },
   "bien-huyet-tuong": {
-    desktop: { src: "/images/scenes/tam/ban-do-ngang.webp", width: 1736, height: 906 },
+    desktop: { src: "/images/scenes/bien-huyet-tuong-ngang.webp", width: 1671, height: 941 },
     sky: "var(--lh-scene-sky-bien-huyet-tuong)",
-    tempBlur: true,
   },
 };
+
+export const SCENES = Object.fromEntries(
+  Object.entries(RAW_SCENES).map(([id, def]) => [
+    id,
+    { ...def, mobile: def.mobile ?? SHARED_PORTRAIT },
+  ]),
+) as Record<SceneId, SceneDef & { mobile: SceneImage }>;
 
 export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
