@@ -165,8 +165,6 @@ export const space = {
 
 export const layout = {
   reading: 720, // optimal lesson measure (~70ch)
-  content: 1080, // standard content column
-  wide: 1280, // full-width shell
   gutter: 24,
   // Quest stage (docs/specs/2026-10-23-quest-stage-design.md §4.2): one outer column
   // `min(stage, 100% - 2*gutter)`; `focus` nests a narrower inner column.

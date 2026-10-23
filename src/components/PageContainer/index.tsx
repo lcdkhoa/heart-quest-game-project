@@ -2,24 +2,16 @@ import { Box, type SxProps, type Theme } from "@mui/material";
 import { tokens } from "@/styles/color";
 
 // ─── PageContainer — the one tiered content column ───────────────────────────
-// Every app screen (admin / teach / account / detail pages) wraps its content in
-// this instead of hand-rolling a max-width. Three tiers only, read straight from
-// `tokens.layout` — see docs/design_philosophy.md §7:
-//   reading 720  · single-column read/entry (forms, settings, auth, lesson body)
-//   content 1080 · standard lists & detail (dashboards, editors, detail panels)
-//   wide    1280 · dense tables & browse grids (admin tables, course browse)
-// Gutter + vertical rhythm are fixed: px {16,24}, py 40 (tokens.space.10).
-//
-// Quest stage tiers (docs/specs/2026-10-23-quest-stage-design.md §4.2) — used by every
-// Heart Quest screen so the HUD, footer and content share one column:
-//   stage 1200 · map, final gate
-//   focus 1000 · video, brief, level, reward, treasure (a 1000 column nested in the 1200 one)
-// Outer width is `min(1200px, 100% - 2 * gutter)` (gutter 16 below md, 24 from md); py 24.
+// Every app screen wraps its content in this instead of hand-rolling a max-width. Tiers read
+// straight from `tokens.layout` (docs/specs/2026-10-23-quest-stage-design.md §4.2):
+//   reading 720  · single-column read (not-found, the certificate)
+//   stage  1200  · map, final gate: the column HUD and footer share
+//   focus  1000  · video, brief, level, reward, treasure: a 1000 column nested in the 1200 one
+// `stage` and `focus` use `min(1200px, 100% - 2 * gutter)` (gutter 16 below md, 24 from md), py 24;
+// `reading` keeps px {16, 24} and py 40.
 
 const TIER_MAX_WIDTH = {
   reading: tokens.layout.reading,
-  content: tokens.layout.content,
-  wide: tokens.layout.wide,
 } as const;
 
 const GUTTER_MOBILE = tokens.layout.gutterMobile;
@@ -38,7 +30,7 @@ export const stageColumnSx = {
 export type PageTier = keyof typeof TIER_MAX_WIDTH | "stage" | "focus";
 
 interface PageContainerProps {
-  tier?: PageTier;
+  tier: PageTier;
   children: React.ReactNode;
   /** Rendered element — defaults to <main> for the primary content region. */
   component?: React.ElementType;
@@ -46,7 +38,7 @@ interface PageContainerProps {
 }
 
 export default function PageContainer({
-  tier = "content",
+  tier,
   children,
   component = "main",
   sx,
